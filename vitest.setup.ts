@@ -1,13 +1,5 @@
 import { vi, beforeEach } from "vitest";
-
-// ─────────────────────────────────────────────────────────────────────────
-// Tone.js Mock - 重置状态
-// ─────────────────────────────────────────────────────────────────────────
-
-// 导入 mock 模块以访问 mockTransport
 import { mockTransport } from "./src/__mocks__/tone";
-
-// 每个测试前重置 Transport 状态
 beforeEach(() => {
   mockTransport.bpm.value = 120;
   mockTransport.seconds = 0;
@@ -16,16 +8,9 @@ beforeEach(() => {
   mockTransport.loop = false;
   mockTransport.loopStart = 0;
   mockTransport.loopEnd = 0;
-  // 清理 rAF Map 避免溢出
   rafCallbacks.clear();
   rafId = 0;
 });
-
-// ─────────────────────────────────────────────────────────────────────────
-// Canvas Mock - 为 jsdom 环境提供 Canvas 2D Context
-// ─────────────────────────────────────────────────────────────────────────
-
-// Mock Canvas 2D Context
 const mockCanvasContext = {
   fillStyle: "",
   strokeStyle: "",
@@ -35,7 +20,6 @@ const mockCanvasContext = {
   textBaseline: "top" as const,
   globalAlpha: 1,
   globalCompositeOperation: "source-over" as const,
-
   clearRect: vi.fn(),
   fillRect: vi.fn(),
   strokeRect: vi.fn(),
@@ -72,8 +56,6 @@ const mockCanvasContext = {
   getLineDash: vi.fn(() => []),
   lineDashOffset: 0,
 };
-
-// Mock HTMLCanvasElement.getContext
 HTMLCanvasElement.prototype.getContext = vi.fn(function (
   this: HTMLCanvasElement,
   contextId: string,
@@ -84,44 +66,28 @@ HTMLCanvasElement.prototype.getContext = vi.fn(function (
   }
   return null;
 }) as typeof HTMLCanvasElement.prototype.getContext;
-
-// Mock requestAnimationFrame for animation loop tests
 let rafId = 0;
 const rafCallbacks = new Map<number, FrameRequestCallback>();
 const MAX_RAF_CALLBACKS = 1000; // 防止 Map 溢出
-
 globalThis.requestAnimationFrame = vi.fn((cb: FrameRequestCallback): number => {
   const id = ++rafId;
-  // 防止 Map 溢出：超过限制时清理旧的回调
   if (rafCallbacks.size >= MAX_RAF_CALLBACKS) {
     rafCallbacks.clear();
   }
   rafCallbacks.set(id, cb);
-  // 不立即调用回调，避免无限微任务循环
-  // 测试应使用 vi.advanceTimersByTime() 来推进帧
   return id;
 });
-
 globalThis.cancelAnimationFrame = vi.fn((id: number) => {
   rafCallbacks.delete(id);
 });
-
-// Mock performance.now()
 if (!globalThis.performance) {
   globalThis.performance = {
     now: () => Date.now(),
   } as Performance;
 }
-
-// ─────────────────────────────────────────────────────────────────────────
-// Helper to advance time in tests
-// ─────────────────────────────────────────────────────────────────────────
-
 declare global {
   var advanceTestTime: (ms: number) => void;
 }
-
-// 用于测试中手动推进 Transport 时间
 globalThis.advanceTestTime = (ms: number) => {
   const secondsAdvance = ms / 1000;
   mockTransport.seconds += secondsAdvance;

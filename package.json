@@ -1,7 +1,7 @@
 {
   "name": "midi-jar",
   "version": "2.0.0",
-  "description": "MIDI 键盘工具 — 和弦检测、瀑布流钢琴、MIDI 文件播放",
+  "description": "MIDI 键盘工具",
   "keywords": [
     "typescript",
     "vite",

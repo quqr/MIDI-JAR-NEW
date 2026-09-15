@@ -1,23 +1,11 @@
-/// <reference types="vitest/config" />
 import { fileURLToPath, URL } from "node:url";
 import { resolve } from "path";
 import { writeFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import Vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
-
 const isDevEnv = process.env.NODE_ENV === "development";
 const isWebBuild = !!process.env.VITE_WEB;
-
-/**
- * Dev-only helper for Tauri.
- *
- * When `npm run dev` runs as Tauri's `beforeDevCommand`, Vite may auto-switch
- * away from the configured port (5173) if it is already occupied. Tauri's
- * `devUrl` is a static string, so the webview would otherwise load the wrong
- * port. We capture the *resolved* port after the server starts and write it to
- * `src-tauri/dev-server-port`; the Rust side reads it and navigates there.
- */
 function writeResolvedDevPort() {
   return {
     name: "write-resolved-dev-port",
@@ -42,7 +30,6 @@ function writeResolvedDevPort() {
     },
   };
 }
-
 export default defineConfig(() => {
   return {
     resolve: {
@@ -55,7 +42,6 @@ export default defineConfig(() => {
     clearScreen: false,
     server: {
       port: 5173,
-      // 端口被占用时自动切换到下一个可用端口（如 5174、5175…）
       strictPort: false,
       watch: {
         ignored: ["**/src-tauri/target/**"],
@@ -64,7 +50,6 @@ export default defineConfig(() => {
     },
     preview: {
       port: 4173,
-      // 同上：preview 端口被占用时也自动切换
       strictPort: false,
     },
     build: {
@@ -95,9 +80,6 @@ export default defineConfig(() => {
       environment: "jsdom",
       globals: true,
       setupFiles: ["./vitest.setup.ts"],
-      // 测试统一放顶层 test/ 目录（按 src/ 结构镜像分层）。
-      // 保留 src/**/*.test.ts 兜底：误放在源码旁的测试也能跑起来，
-      // 而不是被静默忽略。项目规则禁止 __tests__ 目录，故不再匹配该路径。
       include: ["test/**/*.test.ts", "src/**/*.test.ts"],
       exclude: ["node_modules", "dist"],
       server: {
