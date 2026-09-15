@@ -1,0 +1,23 @@
+# 统一行尾为 LF，避免 core.autocrlf 造成的「stat 幽灵改动」
+# 见 ADR 0030 动工前置第 1 条。
+* text=auto eol=lf
+# 二进制文件不做行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.sf2 binary
+*.m4a binary
+*.wav binary
+*.mp3 binary
+*.pdf binary
+# Windows 脚本保留 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# lock 文件不参与 diff 统计噪声
+package-lock.json -diff linguist-generated
