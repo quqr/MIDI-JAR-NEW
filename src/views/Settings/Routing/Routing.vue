@@ -1,6 +1,5 @@
 <template>
   <div class="flex flex-col h-full gap-4">
-    
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <button class="btn btn-sm btn-outline text-sm" @click="handleRefresh">
@@ -29,7 +28,7 @@
           {{ t("settings.routingSettings.clearAll") }}
         </button>
       </div>
-      
+
       <div
         class="flex items-center gap-1 p-1 rounded-lg bg-base-200/50"
         role="tablist"
@@ -57,7 +56,7 @@
         </button>
       </div>
     </div>
-    
+
     <div
       v-if="inputs.length === 0 && outputs.length === 0"
       class="flex-1 flex flex-col items-center justify-center gap-4 text-base-content/70"
@@ -76,7 +75,7 @@
         {{ t("settings.routingSettings.refreshDevices") }}
       </button>
     </div>
-    
+
     <div
       v-else-if="viewMode === 'matrix'"
       class="flex-1 overflow-x-auto overflow-y-auto rounded-box border border-base-200 bg-base-100"
@@ -160,7 +159,7 @@
         </tbody>
       </table>
     </div>
-    
+
     <div
       v-else
       class="flex-1 h-0 p-4 rounded-xl overflow-hidden border border-base-200 bg-base-100"
@@ -174,7 +173,7 @@
         :on-delete-route="handleDeleteRoute"
       />
     </div>
-    
+
     <ConfirmDialog
       v-model="showClearConfirm"
       :title="t('settings.routingSettings.clearConfirmTitle')"
@@ -184,7 +183,7 @@
       variant="error"
       @confirm="doClearAndRefresh"
     />
-    
+
     <dialog
       :class="['modal', { 'modal-open': showVirtualPortModal }]"
       @close="showVirtualPortModal = false"

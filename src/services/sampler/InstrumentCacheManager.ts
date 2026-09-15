@@ -241,8 +241,7 @@ export class InstrumentCacheManager {
         if (p && p.total > 0) {
           onProgress(Math.round((p.loaded / p.total) * 100));
         }
-      } catch {
-      }
+      } catch {}
     }, PROGRESS_POLL_MS);
     return () => clearInterval(handle);
   }

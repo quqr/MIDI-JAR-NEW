@@ -1,6 +1,8 @@
 <template>
   <dialog v-if="open" class="modal modal-open" aria-modal="true">
-    <div class="modal-box flex h-[760px] max-h-[760px] w-[520px] max-w-[520px] flex-col">
+    <div
+      class="modal-box flex h-[760px] max-h-[760px] w-[520px] max-w-[520px] flex-col"
+    >
       <h3 class="text-lg font-bold">{{ t("chordSheet.importPreview") }}</h3>
       <textarea
         v-model="text"
@@ -11,14 +13,20 @@
       <p v-if="preview?.error" class="mt-2 shrink-0 text-sm text-error">
         {{ t("chordSheet.importFailed") }}: {{ preview.error }}
       </p>
-      <div v-else-if="preview" class="mt-2 flex min-h-0 flex-1 items-stretch gap-1">
+      <div
+        v-else-if="preview"
+        class="mt-2 flex min-h-0 flex-1 items-stretch gap-1"
+      >
         <button
           class="btn btn-circle btn-sm shrink-0 self-center"
           @click="prevSong"
         >
           <Icon name="angle-left" :size="14" />
         </button>
-        <div ref="wrapEl" class="min-w-0 flex-1 overflow-y-auto rounded-box bg-base-100 ring-1 ring-base-content/10">
+        <div
+          ref="wrapEl"
+          class="min-w-0 flex-1 overflow-y-auto rounded-box bg-base-100 ring-1 ring-base-content/10"
+        >
           <canvas ref="canvasEl" class="mx-auto block"></canvas>
         </div>
         <button
@@ -60,7 +68,11 @@ import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import { decodeIrealb } from "../codec/irealb";
 import type { ChordSheetSong } from "../domain/types";
-import { computeLayout, loadMusicFont, renderSheet } from "../render/sheetRenderer";
+import {
+  computeLayout,
+  loadMusicFont,
+  renderSheet,
+} from "../render/sheetRenderer";
 import { useChordSheetStore } from "../stores/chordSheet";
 
 const { t } = useI18n();
@@ -82,15 +94,17 @@ watch(
   },
 );
 
-const preview = computed<{ songs: ChordSheetSong[]; error: string } | null>(() => {
-  const value = text.value.trim();
-  if (!value) return null;
-  try {
-    return { songs: decodeIrealb(value), error: "" };
-  } catch (e) {
-    return { songs: [], error: e instanceof Error ? e.message : String(e) };
-  }
-});
+const preview = computed<{ songs: ChordSheetSong[]; error: string } | null>(
+  () => {
+    const value = text.value.trim();
+    if (!value) return null;
+    try {
+      return { songs: decodeIrealb(value), error: "" };
+    } catch (e) {
+      return { songs: [], error: e instanceof Error ? e.message : String(e) };
+    }
+  },
+);
 
 const songCount = computed(() =>
   preview.value && preview.value.error === "" ? preview.value.songs.length : 0,
@@ -102,11 +116,14 @@ watch(preview, () => {
 });
 
 function prevSong(): void {
-  if (songCount.value > 0) currentIndex.value = (currentIndex.value - 1 + songCount.value) % songCount.value;
+  if (songCount.value > 0)
+    currentIndex.value =
+      (currentIndex.value - 1 + songCount.value) % songCount.value;
 }
 
 function nextSong(): void {
-  if (songCount.value > 0) currentIndex.value = (currentIndex.value + 1) % songCount.value;
+  if (songCount.value > 0)
+    currentIndex.value = (currentIndex.value + 1) % songCount.value;
 }
 
 // 谱面预览：按 480 逻辑宽渲染，静态等比缩放（无交互缩放）
@@ -149,7 +166,12 @@ function importCurrent(): void {
 }
 
 function importAll(): void {
-  if (!preview.value || preview.value.error !== "" || preview.value.songs.length <= 1) return;
+  if (
+    !preview.value ||
+    preview.value.error !== "" ||
+    preview.value.songs.length <= 1
+  )
+    return;
   store.importSongs(preview.value.songs);
   emit("close");
 }

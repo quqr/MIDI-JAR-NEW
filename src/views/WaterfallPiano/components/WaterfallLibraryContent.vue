@@ -3,7 +3,6 @@
        纯内容组件——抽屉外壳（遮罩/滑入/关闭）由 WaterfallSidePanel 提供，
        本组件只负责分组内容与事件上报，可在任意容器里复用。 -->
   <div class="p-4 space-y-5">
-    
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -27,7 +26,7 @@
         </button>
       </div>
     </section>
-    
+
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -58,7 +57,7 @@
         {{ fileName }}
       </p>
     </section>
-    
+
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -98,7 +97,7 @@
         />
       </div>
     </section>
-    
+
     <section v-if="tracks.length > 0" class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"

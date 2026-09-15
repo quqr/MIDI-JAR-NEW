@@ -2,9 +2,7 @@
   <div
     class="chord-dictionary-toolbar flex flex-col gap-2 px-4 py-2 border-b border-base-300 flex-shrink-0"
   >
-    
     <div class="flex items-center gap-2">
-      
       <button
         v-if="showDrawerToggle"
         class="btn btn-sm btn-ghost btn-square lg:hidden"
@@ -13,10 +11,9 @@
       >
         <Icon name="menu" :size="18" />
       </button>
-      
+
       <ChordSearch :on-select="handleChordSelect" mode="inline" />
       <template v-if="!disableUpdate">
-        
         <div class="relative hidden sm:block">
           <button
             class="btn btn-sm btn-outline gap-1"
@@ -80,7 +77,7 @@
             @click="menuOpen = false"
           ></div>
         </div>
-        
+
         <div class="hidden md:flex items-center gap-3 ml-1">
           <label
             class="flex items-center gap-1.5 cursor-pointer text-xs text-base-content/70 whitespace-nowrap"
@@ -137,7 +134,7 @@
         <ChordDictionarySettings />
       </SettingsDrawer>
     </div>
-    
+
     <div
       class="grid gap-1"
       style="grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr))"

@@ -67,8 +67,7 @@ async function copyResult(): Promise<void> {
     copiedTimer = window.setTimeout(() => {
       copied.value = false;
     }, 1400);
-  } catch {
-  }
+  } catch {}
 }
 function dictionaryTo(symbol: string): string {
   return `/chord-dictionary/${encodeURIComponent(symbol)}`;
@@ -106,7 +105,7 @@ function dictionaryTo(symbol: string): string {
           autocomplete="off"
         />
       </label>
-      
+
       <div class="flex items-center gap-2 flex-wrap">
         <template v-if="sourceLabel">
           <span class="badge badge-sm badge-outline gap-1">
@@ -129,7 +128,7 @@ function dictionaryTo(symbol: string): string {
           {{ t("circleOfFifths.transpose.pinSource", { key: targetLabel }) }}
         </button>
       </div>
-      
+
       <div v-if="result" class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <template

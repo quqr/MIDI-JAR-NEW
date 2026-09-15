@@ -48,7 +48,8 @@ function obfuscate(plain: string): string {
       return true;
     });
     if (hit) {
-      for (let k = 0; k < hit.coded.length; k++) out[i + OBFUSCATION_TAG.length + k] = hit.coded[k];
+      for (let k = 0; k < hit.coded.length; k++)
+        out[i + OBFUSCATION_TAG.length + k] = hit.coded[k];
       i += hit.plain.length;
     } else {
       i++;
@@ -97,7 +98,10 @@ function deobfuscate(text: string): string {
 }
 
 function newSongId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `chord-sheet-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -135,7 +139,16 @@ function buildSong(
 
 function parseModernSongSegment(segment: string): ChordSheetSong | null {
   const f = segment.split("=");
-  return buildSong(f[0] ?? "", f[1] ?? "", f[3] ?? "", f[4] ?? "", f[5], f[6] ?? "", toInt(f[8], 120), toInt(f[9], 1));
+  return buildSong(
+    f[0] ?? "",
+    f[1] ?? "",
+    f[3] ?? "",
+    f[4] ?? "",
+    f[5],
+    f[6] ?? "",
+    toInt(f[8], 120),
+    toInt(f[9], 1),
+  );
 }
 
 function parseLegacySongFields(fields: string[]): ChordSheetSong | null {
@@ -185,7 +198,9 @@ export function decodeIrealb(input: string): ChordSheetSong[] {
   }
 
   if (songs.length === 0) {
-    throw new Error(`no valid songs found in ${legacy ? "irealbook" : "irealb"} URL`);
+    throw new Error(
+      `no valid songs found in ${legacy ? "irealbook" : "irealb"} URL`,
+    );
   }
   return songs;
 }
@@ -195,7 +210,10 @@ export interface EncodeIrealbOptions {
   obfuscated?: boolean;
 }
 
-export function encodeIrealb(songs: ChordSheetSong[], options: EncodeIrealbOptions = {}): string {
+export function encodeIrealb(
+  songs: ChordSheetSong[],
+  options: EncodeIrealbOptions = {},
+): string {
   const segments = songs.map((song) => {
     const progression = serializeProgression(song.progression);
     const stored = options.obfuscated ? obfuscate(progression) : progression;

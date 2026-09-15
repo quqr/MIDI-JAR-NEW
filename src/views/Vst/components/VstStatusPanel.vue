@@ -56,7 +56,6 @@ function onSlide(value: RangeSliderValue) {
       <div
         class="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] lg:items-center"
       >
-        
         <div class="flex flex-col gap-2 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-semibold">{{ t("vst.toneSource") }}</h2>
@@ -86,9 +85,8 @@ function onSlide(value: RangeSliderValue) {
           />
           <p class="text-xs text-base-content/60">{{ toneSourceHint }}</p>
         </div>
-        
+
         <div v-if="isVstActive" class="min-w-0">
-          
           <div v-if="isError" class="flex items-start gap-2 min-w-0">
             <Icon
               name="alert-circle"
@@ -106,7 +104,7 @@ function onSlide(value: RangeSliderValue) {
               </span>
             </div>
           </div>
-          
+
           <div
             v-else-if="isRunning && props.pluginInfo"
             class="flex items-center gap-2 min-w-0"
@@ -134,7 +132,7 @@ function onSlide(value: RangeSliderValue) {
               </p>
             </div>
           </div>
-          
+
           <div
             v-else-if="props.isLoading"
             class="flex items-center gap-2 text-sm text-base-content/70"
@@ -142,12 +140,12 @@ function onSlide(value: RangeSliderValue) {
             <span class="loading loading-spinner loading-sm"></span>
             <span>{{ t("vst.loading") }}</span>
           </div>
-          
+
           <p v-else class="text-sm text-base-content/60">
             {{ t("vst.noPluginSelected") }}
           </p>
         </div>
-        
+
         <div v-if="isVstActive" class="flex flex-wrap gap-2 lg:justify-end">
           <button
             class="btn btn-outline btn-xs sm:btn-sm"

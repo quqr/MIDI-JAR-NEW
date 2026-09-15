@@ -97,8 +97,7 @@ export class WebMidiBackend implements IMidiBackend {
       if (idx >= 0) this.deviceChangeCallbacks.splice(idx, 1);
     };
   }
-  async refreshDevices(): Promise<void> {
-  }
+  async refreshDevices(): Promise<void> {}
   isVirtualPortSupported(): boolean {
     return false;
   }

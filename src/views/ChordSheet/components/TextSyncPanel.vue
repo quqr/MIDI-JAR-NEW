@@ -1,6 +1,12 @@
 <template>
-  <details v-if="song" class="collapse collapse-arrow bg-base-200" @toggle="onToggle">
-    <summary class="collapse-title text-sm min-h-0 py-2">{{ t("chordSheet.textSync") }}</summary>
+  <details
+    v-if="song"
+    class="collapse collapse-arrow bg-base-200"
+    @toggle="onToggle"
+  >
+    <summary class="collapse-title text-sm min-h-0 py-2">
+      {{ t("chordSheet.textSync") }}
+    </summary>
     <div class="collapse-content text-sm">
       <textarea
         v-model="text"
@@ -9,7 +15,9 @@
       ></textarea>
       <span v-if="error" class="text-error text-xs">{{ error }}</span>
       <div class="mt-1 flex flex-wrap items-center gap-1.5">
-        <button class="btn btn-sm btn-primary" @click="apply">{{ t("chordSheet.apply") }}</button>
+        <button class="btn btn-sm btn-primary" @click="apply">
+          {{ t("chordSheet.apply") }}
+        </button>
         <div class="join">
           <button
             v-for="mode in EXPORT_MODES"
@@ -90,8 +98,11 @@ function apply(): void {
 function exportText(): string {
   const song = store.currentSong;
   if (!song) return "";
-  if (exportMode.value === "plain") return serializeProgression(song.progression);
-  return encodeIrealb([song], { obfuscated: exportMode.value === "obfuscated" });
+  if (exportMode.value === "plain")
+    return serializeProgression(song.progression);
+  return encodeIrealb([song], {
+    obfuscated: exportMode.value === "obfuscated",
+  });
 }
 
 async function copyOut(): Promise<void> {

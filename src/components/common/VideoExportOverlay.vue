@@ -1,5 +1,4 @@
 <template>
-  
   <dialog v-if="open" class="modal modal-open" aria-modal="true">
     <div class="modal-box max-w-sm text-center">
       <span
@@ -31,7 +30,7 @@
         </button>
       </div>
     </div>
-    
+
     <div class="modal-backdrop bg-black/60"></div>
   </dialog>
 </template>

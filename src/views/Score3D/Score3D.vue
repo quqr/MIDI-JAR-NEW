@@ -1,20 +1,20 @@
 <template>
   <div class="relative h-full w-full overflow-hidden">
     <Score3dCanvas @ready="onEngineReady" />
-    
+
     <div
       ref="osmdContainer"
       aria-hidden="true"
       class="pointer-events-none absolute -left-[10000px] top-0 w-[1200px] opacity-0"
     />
-    
+
     <div
       v-if="error"
       class="alert alert-error absolute left-1/2 top-4 z-20 w-[min(92%,36rem)] -translate-x-1/2"
     >
       <span class="text-sm">{{ error }}</span>
     </div>
-    
+
     <div
       v-if="!loaded"
       class="absolute inset-0 flex items-center justify-center pointer-events-none"
@@ -23,14 +23,14 @@
         {{ $t("score3d.emptyHint") }}
       </p>
     </div>
-    
+
     <div
       v-if="loading"
       class="absolute inset-0 flex items-center justify-center bg-black/30"
     >
       <span class="loading loading-spinner loading-lg text-primary" />
     </div>
-    
+
     <div
       class="absolute bottom-0 left-0 right-0 z-10 bg-base-200/80 backdrop-blur px-4 py-3 space-y-3"
     >
@@ -92,7 +92,7 @@
           {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
         </span>
       </div>
-      
+
       <p
         v-if="loaded"
         class="text-[11px] leading-none text-base-content/40 select-none"

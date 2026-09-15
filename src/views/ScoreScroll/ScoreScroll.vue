@@ -202,7 +202,6 @@ watch(
 </script>
 <template>
   <div class="flex-1 min-h-0 flex flex-col bg-base-300">
-    
     <div class="flex-1 flex min-h-0">
       <div class="flex-1 min-w-0">
         <ScoreViewport
@@ -240,7 +239,7 @@ watch(
           @update:zoom="onZoomChange"
         />
       </div>
-      
+
       <aside
         class="w-72 shrink-0 overflow-y-auto border-l border-base-content/10 bg-base-100 p-3 flex flex-col gap-4"
       >
@@ -260,7 +259,7 @@ watch(
             />
           </div>
         </details>
-        
+
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -271,7 +270,7 @@ watch(
             <ScoreDisplaySettings />
           </div>
         </details>
-        
+
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -282,7 +281,7 @@ watch(
             <ScoreAppearanceSettings />
           </div>
         </details>
-        
+
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -295,7 +294,7 @@ watch(
         </details>
       </aside>
     </div>
-    
+
     <TransportBar
       :playback-state="sync.playbackState.value"
       :current-time="sync.currentTime.value"
@@ -309,7 +308,7 @@ watch(
       @seek="onSeek"
       @export="onExportVideo"
     />
-    
+
     <VideoExportOverlay
       :open="videoExport.isExporting.value"
       :progress="videoExport.progress.value"

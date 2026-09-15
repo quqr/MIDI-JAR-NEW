@@ -21,8 +21,7 @@ export function ensureAudioReady(): void {
       try {
         await Tone.start();
         audioReady.value = true;
-      } catch {
-      }
+      } catch {}
       document.removeEventListener("click", startAudio);
       document.removeEventListener("keydown", startAudio);
       document.removeEventListener("touchstart", startAudio);

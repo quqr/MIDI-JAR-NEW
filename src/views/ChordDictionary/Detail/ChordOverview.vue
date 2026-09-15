@@ -1,6 +1,5 @@
 <template>
   <div class="flex flex-col items-center p-4 max-w-[1200px] mx-auto">
-    
     <div class="text-center mb-6">
       <Icon
         name="music"
@@ -14,7 +13,7 @@
         {{ t("chordDictionary.emptyHelp") }}
       </p>
     </div>
-    
+
     <section v-if="recentChords.length" class="w-full mb-6">
       <h3
         class="text-xs font-semibold text-base-content/70 uppercase tracking-wide mb-2 flex items-center gap-2"
@@ -35,7 +34,7 @@
         </button>
       </div>
     </section>
-    
+
     <div class="w-full">
       <div
         v-for="category in commonChordCategories"
@@ -180,8 +179,7 @@ const recentChords = computed<TChord[]>(() => {
         .filter((c): c is TChord => c !== null && c.tonic !== null)
         .slice(0, 10);
     }
-  } catch {
-  }
+  } catch {}
   return [];
 });
 function goToChord(name: string) {
@@ -195,8 +193,7 @@ function goToChord(name: string) {
       "chord-dictionary-recent",
       JSON.stringify(recent.slice(0, 20)),
     );
-  } catch {
-  }
+  } catch {}
   router.push({ path: `/chord-dictionary/${encodeURIComponent(name)}` });
 }
 </script>

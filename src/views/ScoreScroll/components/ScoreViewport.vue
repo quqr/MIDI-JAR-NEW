@@ -33,7 +33,7 @@
       -->
       <div ref="osmdEl" class="score-osmd-source" aria-hidden="true"></div>
     </div>
-    
+
     <div
       class="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-xl border border-base-content/10 bg-base-100/90 px-1 py-1"
     >
@@ -66,7 +66,7 @@
         <Icon name="reset" :size="14" aria-hidden="true" />
       </button>
     </div>
-    
+
     <div
       v-if="loading"
       class="absolute inset-0 z-20 flex items-center justify-center bg-base-100"

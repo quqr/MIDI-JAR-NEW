@@ -16,7 +16,6 @@
       @select-chroma="handleChromaChange"
     />
     <div class="flex flex-1 min-h-0 overflow-hidden relative">
-      
       <div class="xl:hidden">
         <template v-if="drawerOpen">
           <div
@@ -50,7 +49,7 @@
           </aside>
         </template>
       </div>
-      
+
       <aside
         v-if="sidebarVisible"
         class="hidden sm:flex xl:hidden flex-shrink-0 overflow-hidden border-r border-base-300"
@@ -62,12 +61,11 @@
           />
         </div>
       </aside>
-      
+
       <div
         class="hidden xl:grid flex-1 min-h-0"
         style="grid-template-columns: minmax(180px, 240px) 3fr"
       >
-        
         <div
           class="min-h-0 overflow-y-auto min-w-full border-r border-base-300"
         >
@@ -76,12 +74,12 @@
             @select="handleChordTypeChange"
           />
         </div>
-        
+
         <div class="min-h-0 overflow-y-auto">
           <RouterView />
         </div>
       </div>
-      
+
       <div class="xl:hidden flex-1 min-h-0 overflow-y-auto">
         <RouterView />
       </div>

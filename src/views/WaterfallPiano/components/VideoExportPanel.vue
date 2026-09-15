@@ -1,11 +1,9 @@
 <template>
   <div class="flex flex-col gap-2">
-    
     <p v-if="!hasContent" class="text-sm text-base-content/60">
       {{ t("videoExport.noContent") }}
     </p>
     <template v-else>
-      
       <div
         v-if="!webCodecsSupported"
         class="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning"
@@ -13,7 +11,6 @@
         {{ t("videoExport.unsupported") }}
       </div>
       <template v-else>
-        
         <SettingsSelect
           v-if="supportedCodecOptions.length > 0"
           :model-value="codec"
@@ -39,7 +36,7 @@
           :disabled="isExporting"
           @update:model-value="(v) => (fps = Number(v))"
         />
-        
+
         <div
           v-if="encodingMode"
           class="flex items-center gap-2 text-sm text-base-content/70"
@@ -56,7 +53,7 @@
             }}
           </span>
         </div>
-        
+
         <button
           v-if="!isExporting"
           class="btn btn-primary btn-sm"
@@ -84,7 +81,7 @@
             </button>
           </div>
         </div>
-        
+
         <p
           v-if="done"
           class="rounded-lg bg-success/10 px-3 py-2 text-sm text-success"
@@ -94,7 +91,7 @@
             （×{{ realtimeFactor.toFixed(1) }} {{ t("videoExport.realtime") }}）
           </template>
         </p>
-        
+
         <p
           v-if="error"
           class="rounded-lg bg-error/10 px-3 py-2 text-sm text-error"

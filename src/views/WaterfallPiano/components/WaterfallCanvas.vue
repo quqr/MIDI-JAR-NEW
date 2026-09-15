@@ -8,11 +8,9 @@
     class="absolute inset-0 overflow-hidden z-0"
     :style="{ backgroundColor: settings.background.solidColor }"
   >
-    
-    
     <!-- w-full h-full 必需：canvas 是 replaced element，inset:0 不会拉伸其 CSS 尺寸，
          必须显式设置 width/height:100% 以防止 canvas.width 属性反噬 CSS 尺寸导致指数级增长 -->
-    
+
     <canvas
       v-if="showFluidCanvas"
       ref="fluidRef"
@@ -194,8 +192,7 @@ defineExpose({
       try {
         await soundEngine.init();
         audioInitialized = true;
-      } catch {
-      }
+      } catch {}
     }
   },
 });

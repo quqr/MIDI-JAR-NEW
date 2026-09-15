@@ -115,7 +115,6 @@ onUnmounted(() => {
       class="w-full max-w-md"
       :class="active ? 'opacity-100' : 'opacity-60'"
     >
-      
       <g class="text-base-content/40">
         <template v-for="(tick, i) in ticks" :key="i">
           <line
@@ -140,7 +139,7 @@ onUnmounted(() => {
           </text>
         </template>
       </g>
-      
+
       <path
         :d="exactArc"
         class="stroke-success"
@@ -155,8 +154,7 @@ onUnmounted(() => {
         fill="none"
         stroke-linecap="round"
       />
-      
-      
+
       <circle
         ref="inTuneDot"
         :cx="CX"

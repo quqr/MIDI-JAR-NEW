@@ -71,7 +71,6 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="flex flex-col h-full">
-    
     <div
       v-if="samplerStore.toneSource === 'vst'"
       class="shrink-0 p-3 border-b border-base-300"
@@ -96,9 +95,8 @@ onUnmounted(() => {
         </RouterLink>
       </div>
     </div>
-    
+
     <div class="flex-1 overflow-y-auto p-4">
-      
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-sm font-semibold text-base-content/70">
           {{ t("sampler.categories") }}
@@ -119,7 +117,7 @@ onUnmounted(() => {
           />
         </button>
       </div>
-      
+
       <div class="fieldset mb-4">
         <input
           :value="searchQuery"
@@ -134,7 +132,7 @@ onUnmounted(() => {
           "
         />
       </div>
-      
+
       <ul class="menu menu-sm rounded-lg">
         <li v-for="cat in categories" :key="cat.id">
           <button
@@ -157,7 +155,7 @@ onUnmounted(() => {
         </li>
       </ul>
     </div>
-    
+
     <div class="flex flex-col border-t border-base-300 p-4 gap-3">
       <div class="flex items-baseline justify-between">
         <h3 class="text-sm font-semibold text-base-content/70">

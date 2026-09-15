@@ -1,6 +1,5 @@
 <template>
   <div class="flex flex-col gap-3">
-    
     <div class="rounded-xl border border-base-content/10 bg-base-200/50 p-3">
       <div class="mb-1 flex items-center justify-between">
         <span class="text-sm font-medium">
@@ -31,7 +30,7 @@
         {{ t("scoreScroll.source.loaded", { name: scoreName }) }}
       </p>
     </div>
-    
+
     <div v-if="errorText" class="alert alert-error py-2 px-3 text-sm">
       <Icon name="alert-circle" :size="16" aria-hidden="true" />
       <span>{{ errorText }}</span>

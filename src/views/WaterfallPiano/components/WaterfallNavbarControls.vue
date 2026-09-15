@@ -5,7 +5,6 @@
        过窄时 range 先收缩（min-w-0），时间显示逐级隐藏（sm/md 断点），
        不与面包屑、延迟圆点、音源标签、主题切换、窗口控制按钮争抢空间 -->
   <div class="mx-auto flex items-center gap-1.5 w-full max-w-xl min-w-0">
-    
     <button
       class="btn btn-sm btn-circle shrink-0"
       :class="isPlaying ? 'btn-warning' : 'btn-primary'"
@@ -28,7 +27,7 @@
         aria-hidden="true"
       />
     </button>
-    
+
     <button
       class="btn btn-sm btn-circle btn-ghost shrink-0"
       :disabled="(!isPlaying && !isPaused) || exporting"
@@ -38,7 +37,7 @@
     >
       <Icon name="stop" :size="13" aria-hidden="true" />
     </button>
-    
+
     <span
       class="text-xs tabular-nums text-base-content/70 w-9 text-right shrink-0 hidden sm:inline"
     >
@@ -60,7 +59,7 @@
     >
       {{ formatTime(duration) }}
     </span>
-    
+
     <button
       class="btn btn-sm btn-circle shrink-0"
       :class="isRecording ? 'btn-error' : 'btn-ghost'"
@@ -71,7 +70,7 @@
     >
       <Icon name="circle" :size="12" aria-hidden="true" />
     </button>
-    
+
     <button
       class="btn btn-sm btn-circle shrink-0"
       :class="panelOpen ? 'btn-primary' : 'btn-ghost'"

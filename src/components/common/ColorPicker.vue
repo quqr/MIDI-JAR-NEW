@@ -28,7 +28,6 @@
       :style="panelStyle"
       @keydown.stop
     >
-      
       <div class="cp-header">
         <span
           class="cp-preview"
@@ -87,7 +86,7 @@
           </svg>
         </button>
       </div>
-      
+
       <div ref="wheelRef" class="cp-wheel" @pointerdown="onWheelDown">
         <canvas
           ref="triCanvasRef"
@@ -104,7 +103,7 @@
           @click.stop="applyHex(compHex)"
         />
       </div>
-      
+
       <input
         v-if="alpha"
         ref="alphaSliderRef"
@@ -117,7 +116,7 @@
         :aria-label="t('colorPicker.channels.a')"
         @input="onAlphaSlider"
       />
-      
+
       <div class="tabs tabs-box tabs-sm">
         <button
           v-for="m in modes"
@@ -130,7 +129,7 @@
           {{ t(`colorPicker.modes.${m}`) }}
         </button>
       </div>
-      
+
       <div class="cp-sliders">
         <label v-for="ch in sliderChannels" :key="ch.key" class="cp-slider-row">
           <span class="cp-slider-label">{{ ch.key }}</span>
@@ -154,7 +153,7 @@
           />
         </label>
       </div>
-      
+
       <template v-if="recents.length > 0">
         <p class="cp-section-label">{{ t("colorPicker.palette.recent") }}</p>
         <div class="cp-swatches cp-swatches--6">
@@ -170,7 +169,7 @@
           />
         </div>
       </template>
-      
+
       <p class="cp-section-label">{{ t("colorPicker.harmonies.title") }}</p>
       <div class="cp-harmonies">
         <div v-for="h in harmonyGroups" :key="h.name" class="cp-harmony-row">
@@ -195,7 +194,7 @@
           </div>
         </div>
       </div>
-      
+
       <p class="cp-section-label">
         {{ t("colorPicker.scales.tints") }} /
         {{ t("colorPicker.scales.shades") }}
@@ -649,8 +648,7 @@ async function copyFormat(): Promise<void> {
     await navigator.clipboard.writeText(formatString());
     copied.value = true;
     setTimeout(() => (copied.value = false), 1200);
-  } catch {
-  }
+  } catch {}
 }
 async function onEyedropper(): Promise<void> {
   const hex = await pickColorWithEyeDropper();

@@ -42,8 +42,7 @@ async function bootstrapVst() {
     ) {
       void vstStore
         .selectPlugin(vstStore.selectedPluginPath, true)
-        .catch(() => {
-        });
+        .catch(() => {});
     }
   } catch (err) {
     logger.warn("[App] VST bootstrap failed: %s", err);
@@ -67,7 +66,7 @@ async function bootstrapVst() {
       ✕
     </button>
   </div>
-  
+
   <div class="grid grid-rows-[auto_1fr_auto] h-screen w-full bg-base-200">
     <AppNavbar />
     <RouterView />

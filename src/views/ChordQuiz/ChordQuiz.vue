@@ -1,7 +1,6 @@
 <template>
   <div class="h-full overflow-y-auto">
     <div class="max-w-2xl mx-auto px-4 py-6 sm:px-6 flex flex-col gap-6">
-      
       <header class="flex items-center gap-3">
         <div
           class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -30,7 +29,7 @@
           </p>
         </div>
       </header>
-      
+
       <section
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5"
       >
@@ -100,7 +99,7 @@
             />
           </fieldset>
         </div>
-        
+
         <div
           class="mt-4 pt-4 border-t border-base-content/10 flex flex-wrap items-center justify-between gap-3"
         >
@@ -145,7 +144,7 @@
           </button>
         </div>
       </section>
-      
+
       <section
         v-if="sessionDone"
         class="card bg-base-100 shadow-sm border border-base-content/10 p-6 sm:p-8 space-y-6"
@@ -168,7 +167,7 @@
           </svg>
           {{ $t("quiz.sessionDone") }}
         </h2>
-        
+
         <div class="flex flex-wrap items-center justify-center gap-6">
           <div
             class="radial-progress text-primary"
@@ -210,7 +209,7 @@
             </div>
           </div>
         </div>
-        
+
         <div
           v-if="perQuestion.length"
           class="flex items-end justify-center gap-1 h-14"
@@ -258,12 +257,11 @@
           </button>
         </div>
       </section>
-      
+
       <section
         v-if="!sessionDone && currentQuestion"
         class="card bg-base-100 shadow-sm border border-base-content/10 p-4 sm:p-6 space-y-5"
       >
-        
         <div class="flex items-center gap-3">
           <span class="badge badge-soft badge-sm whitespace-nowrap">
             {{ $t(`quiz.mode.${currentQuestion.mode}`) }}
@@ -336,7 +334,7 @@
             }}</span>
           </span>
         </div>
-        
+
         <div class="flex items-center justify-between gap-3 pt-1">
           <button
             type="button"
@@ -360,7 +358,7 @@
           </button>
         </div>
       </section>
-      
+
       <section
         v-if="!sessionDone && !currentQuestion"
         class="card bg-base-100 shadow-sm border border-base-content/10 py-14 flex flex-col items-center gap-3 text-center"

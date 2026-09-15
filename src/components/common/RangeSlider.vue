@@ -10,7 +10,6 @@
         :style="trackStyle"
         @pointerdown="onTrackPointerDown"
       >
-        
         <div v-if="showTicks" class="rs-dots" aria-hidden="true">
           <span
             v-for="i in tickCount"
@@ -19,7 +18,7 @@
             :style="{ left: tickPos(i - 1) }"
           />
         </div>
-        
+
         <div
           v-if="dual && !noFill"
           class="rs-segment"
@@ -43,7 +42,7 @@
           @pointerdown="topThumb = 0"
           @input="onInput(0, $event)"
         />
-        
+
         <span
           v-if="showTooltip"
           class="rs-tooltip rounded bg-neutral px-2 py-0.5 text-xs text-neutral-content shadow"
@@ -75,7 +74,7 @@
           aria-hidden="true"
           >{{ hiText }}</span
         >
-        
+
         <div v-if="showTicks" class="rs-labels">
           <button
             v-for="i in visibleLabelIndices"

@@ -108,8 +108,7 @@ export class DisplayPass {
       this.updateKeywords();
     }
   }
-  destroy() {
-  }
+  destroy() {}
 }
 function normalizeColor(input: { r: number; g: number; b: number }) {
   return {

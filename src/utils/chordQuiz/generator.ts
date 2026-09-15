@@ -39,8 +39,7 @@ export function buildSymbol(root: string, type: string): string {
   try {
     const chord = getChord(type, root);
     if (chord.symbol) return chord.symbol;
-  } catch {
-  }
+  } catch {}
   return `${root}${type}`;
 }
 export function getChordNoteNames(root: string, type: string): string[] {

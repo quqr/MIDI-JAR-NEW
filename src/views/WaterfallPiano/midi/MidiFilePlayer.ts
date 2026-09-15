@@ -215,8 +215,7 @@ export class MidiFilePlayer {
       waterfallPianoEvents.onScheduledNotesReady.internalInvoke({
         notes: this.notes,
       });
-    }
-    else if (this.externalNotes) {
+    } else if (this.externalNotes) {
       this.applyExternalFilter();
     }
   }

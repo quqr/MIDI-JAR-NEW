@@ -29,7 +29,6 @@ export class ExportSuspension {
   private safe(fn: () => void): void {
     try {
       fn();
-    } catch {
-    }
+    } catch {}
   }
 }

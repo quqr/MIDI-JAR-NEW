@@ -15,54 +15,88 @@
         :style="{ width: `${leftW}px`, minWidth: '200px', maxWidth: '500px' }"
       >
         <div class="flex items-center justify-between px-1">
-          <span class="text-[13px] font-semibold uppercase tracking-wide opacity-60">
+          <span
+            class="text-[13px] font-semibold uppercase tracking-wide opacity-60"
+          >
             {{ t("chordSheet.library") }}
           </span>
-          <button class="btn btn-ghost btn-square btn-xs" :title="t('chordSheet.unpin')" @click="pinned = false">
+          <button
+            class="btn btn-ghost btn-square btn-xs"
+            :title="t('chordSheet.unpin')"
+            @click="pinned = false"
+          >
             <Icon name="unpin" :size="12" />
           </button>
         </div>
         <div class="flex flex-col gap-0.5 text-sm">
-          <div class="flex min-h-[32px] items-center gap-2 rounded bg-base-200 px-2 py-1">
+          <div
+            class="flex min-h-[32px] items-center gap-2 rounded bg-base-200 px-2 py-1"
+          >
             <Icon name="music" :size="14" />
             <span>{{ t("chordSheet.songs") }}</span>
-            <span class="ml-auto text-[11px] tabular-nums opacity-60">{{ store.songs.length }}</span>
+            <span class="ml-auto text-[11px] tabular-nums opacity-60">{{
+              store.songs.length
+            }}</span>
           </div>
-          <div class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50" aria-disabled="true">
+          <div
+            class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50"
+            aria-disabled="true"
+          >
             <Icon name="clock" :size="14" />
             <span>{{ t("chordSheet.recentViews") }}</span>
             <span class="ml-auto text-[11px] tabular-nums">0</span>
           </div>
-          <div class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50" aria-disabled="true">
+          <div
+            class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50"
+            aria-disabled="true"
+          >
             <Icon name="download" :size="14" />
             <span>{{ t("chordSheet.recentImports") }}</span>
             <span class="ml-auto text-[11px] tabular-nums">0</span>
           </div>
-          <div class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50" aria-disabled="true">
+          <div
+            class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50"
+            aria-disabled="true"
+          >
             <Icon name="pencil" :size="14" />
             <span>{{ t("chordSheet.lastModified") }}</span>
             <span class="ml-auto text-[11px] tabular-nums">0</span>
           </div>
-          <div class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50" aria-disabled="true">
+          <div
+            class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50"
+            aria-disabled="true"
+          >
             <Icon name="trash" :size="14" />
             <span>{{ t("chordSheet.trash") }}</span>
             <span class="ml-auto text-[11px] tabular-nums">0</span>
           </div>
         </div>
         <div class="mt-6 flex items-center justify-between px-1">
-          <span class="text-[13px] font-semibold uppercase tracking-wide opacity-60">
+          <span
+            class="text-[13px] font-semibold uppercase tracking-wide opacity-60"
+          >
             {{ t("chordSheet.playlists") }}
           </span>
-          <button class="btn btn-ghost btn-square btn-xs" :title="t('chordSheet.newPlaylist')" disabled>
+          <button
+            class="btn btn-ghost btn-square btn-xs"
+            :title="t('chordSheet.newPlaylist')"
+            disabled
+          >
             <Icon name="plus" :size="12" />
           </button>
         </div>
-        <div class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50" aria-disabled="true">
+        <div
+          class="flex min-h-[32px] items-center gap-2 rounded px-2 py-1 opacity-50"
+          aria-disabled="true"
+        >
           <Icon name="list" :size="14" />
           <span>{{ t("chordSheet.empty") }}</span>
         </div>
         <div class="mt-auto flex gap-1">
-          <button class="btn btn-primary btn-sm flex-1" @click="store.newSong(t('chordSheet.untitled'))">
+          <button
+            class="btn btn-primary btn-sm flex-1"
+            @click="store.newSong(t('chordSheet.untitled'))"
+          >
             <Icon name="plus" :size="14" />
             {{ t("chordSheet.newSong") }}
           </button>
@@ -93,7 +127,10 @@
       />
       <ul class="flex w-full flex-1 flex-col gap-0.5 overflow-y-auto">
         <li v-for="song in filteredSongs" :key="song.id">
-          <div v-if="renamingId === song.id" class="flex items-center gap-1 px-1 py-1">
+          <div
+            v-if="renamingId === song.id"
+            class="flex items-center gap-1 px-1 py-1"
+          >
             <input
               v-model="renameValue"
               class="input input-xs w-full"
@@ -106,36 +143,65 @@
           <a
             v-else
             class="flex min-h-[56px] cursor-pointer items-center gap-2 rounded px-2 py-1.5"
-            :class="song.id === store.currentSongId ? 'bg-base-200' : 'hover:bg-base-200/50'"
+            :class="
+              song.id === store.currentSongId
+                ? 'bg-base-200'
+                : 'hover:bg-base-200/50'
+            "
             :title="song.title"
             @click="store.selectSong(song.id)"
           >
             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span class="truncate text-[14px] font-semibold leading-tight">{{ song.title }}</span>
-              <span class="truncate text-[12px] leading-tight text-base-content/60">{{ song.composer }}</span>
-              <span class="truncate text-[12px] leading-tight text-base-content/60">
-                {{ [song.style, song.bpm, song.key].filter(Boolean).join(" · ") }}
+              <span class="truncate text-[14px] font-semibold leading-tight">{{
+                song.title
+              }}</span>
+              <span
+                class="truncate text-[12px] leading-tight text-base-content/60"
+                >{{ song.composer }}</span
+              >
+              <span
+                class="truncate text-[12px] leading-tight text-base-content/60"
+              >
+                {{
+                  [song.style, song.bpm, song.key].filter(Boolean).join(" · ")
+                }}
               </span>
             </span>
             <span
               class="flex min-w-[30px] shrink-0 items-center justify-center rounded px-1 py-0.5 text-[11px] tabular-nums"
               :class="song.transpose ? 'bg-base-content/10' : ''"
-            >{{ song.key }}</span>
+              >{{ song.key }}</span
+            >
             <span class="flex shrink-0" @click.stop>
-              <button class="btn btn-ghost btn-xs btn-square" :title="t('chordSheet.rename')" @click="startRename(song)">
+              <button
+                class="btn btn-ghost btn-xs btn-square"
+                :title="t('chordSheet.rename')"
+                @click="startRename(song)"
+              >
                 <Icon name="pencil" :size="12" />
               </button>
-              <button class="btn btn-ghost btn-xs btn-square" :title="t('chordSheet.duplicate')" @click="store.duplicateSong(song.id)">
+              <button
+                class="btn btn-ghost btn-xs btn-square"
+                :title="t('chordSheet.duplicate')"
+                @click="store.duplicateSong(song.id)"
+              >
                 <Icon name="copy" :size="12" />
               </button>
-              <button class="btn btn-ghost btn-xs btn-square text-error" :title="t('chordSheet.delete')" @click="store.deleteSong(song.id)">
+              <button
+                class="btn btn-ghost btn-xs btn-square text-error"
+                :title="t('chordSheet.delete')"
+                @click="store.deleteSong(song.id)"
+              >
                 <Icon name="trash" :size="12" />
               </button>
             </span>
           </a>
         </li>
       </ul>
-      <span v-if="filteredSongs.length === 0" class="text-center text-xs opacity-50">
+      <span
+        v-if="filteredSongs.length === 0"
+        class="text-center text-xs opacity-50"
+      >
         {{ t("chordSheet.noSongs") }}
       </span>
     </section>
@@ -151,21 +217,35 @@
     >
       <header class="flex items-center gap-3">
         <div class="min-w-0 flex-1">
-          <h1 class="truncate text-lg font-bold leading-tight">{{ store.currentSong.title }}</h1>
-          <p class="truncate text-xs opacity-60">{{ store.currentSong.composer }}</p>
+          <h1 class="truncate text-lg font-bold leading-tight">
+            {{ store.currentSong.title }}
+          </h1>
+          <p class="truncate text-xs opacity-60">
+            {{ store.currentSong.composer }}
+          </p>
         </div>
-        <button v-if="viewMode === 'view'" class="btn btn-sm" @click="viewMode = 'edit'">
+        <button
+          v-if="viewMode === 'view'"
+          class="btn btn-sm"
+          @click="viewMode = 'edit'"
+        >
           <Icon name="pencil" :size="14" />
           {{ t("chordSheet.edit") }}
         </button>
-        <button v-else class="btn btn-primary btn-sm" @click="viewMode = 'view'">
+        <button
+          v-else
+          class="btn btn-primary btn-sm"
+          @click="viewMode = 'view'"
+        >
           <Icon name="check" :size="14" />
           {{ t("chordSheet.done") }}
         </button>
       </header>
       <SongPropertiesBar v-if="viewMode === 'edit'" :song="store.currentSong" />
       <div class="min-h-0 flex-1 p-3">
-        <div class="mx-auto h-full max-w-[820px] overflow-hidden rounded-lg bg-base-100 shadow-md">
+        <div
+          class="mx-auto h-full max-w-[820px] overflow-hidden rounded-lg bg-base-100 shadow-md"
+        >
           <SheetCanvas
             :song="store.currentSong"
             :edit-mode="viewMode === 'edit'"
@@ -181,7 +261,11 @@
       <TextSyncPanel v-if="viewMode === 'edit'" :song="store.currentSong" />
 
       <!-- 右键编辑菜单（对齐原项目编辑上下文菜单） -->
-      <ChordContextMenu v-if="menuOpen" :pos="menuPos" @close="menuOpen = false" />
+      <ChordContextMenu
+        v-if="menuOpen"
+        :pos="menuPos"
+        @close="menuOpen = false"
+      />
     </main>
     <main v-else class="flex min-w-0 flex-1 items-center justify-center">
       <span class="opacity-50">{{ t("chordSheet.noSongs") }}</span>
@@ -241,16 +325,30 @@ function moveCursor(dm: number, du: number): void {
   const song = store.currentSong;
   const cell = store.selectedCell;
   if (!song || !cell) return;
-  const mi = Math.min(song.progression.length - 1, Math.max(0, cell.measureIndex + dm));
+  const mi = Math.min(
+    song.progression.length - 1,
+    Math.max(0, cell.measureIndex + dm),
+  );
   const unitsLen = song.progression[mi]?.units.length ?? 0;
   const maxU = unitsLen; // units.length = 小节末空位，允许
-  store.setCursor({ measureIndex: mi, unitIndex: Math.min(maxU, Math.max(0, cell.unitIndex + du)) }, false);
+  store.setCursor(
+    {
+      measureIndex: mi,
+      unitIndex: Math.min(maxU, Math.max(0, cell.unitIndex + du)),
+    },
+    false,
+  );
 }
 
 function onKeydown(e: KeyboardEvent): void {
   if (viewMode.value !== "edit" || menuOpen.value) return;
   const target = e.target as HTMLElement;
-  if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) return;
+  if (
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.isContentEditable
+  )
+    return;
   switch (e.key) {
     case "ArrowLeft":
       e.preventDefault();
@@ -325,7 +423,10 @@ function endDrag(): void {
   if (!dragSide) return;
   dragSide = null;
   try {
-    localStorage.setItem(COLS_KEY, JSON.stringify({ left: leftW.value, mid: midW.value }));
+    localStorage.setItem(
+      COLS_KEY,
+      JSON.stringify({ left: leftW.value, mid: midW.value }),
+    );
   } catch {
     /* 忽略 */
   }
@@ -375,17 +476,37 @@ function exportCurrent(mode: "plain" | "obfuscated" | "url"): void {
 function pageMenuItems(): MenubarItem[] {
   const editing = viewMode.value === "edit";
   return [
-    { label: t("chordSheet.import"), icon: "download", action: () => { importOpen.value = true; } },
+    {
+      label: t("chordSheet.import"),
+      icon: "download",
+      action: () => {
+        importOpen.value = true;
+      },
+    },
     divider(),
-    { label: t("chordSheet.exportPlain"), icon: "copy", action: () => exportCurrent("plain") },
-    { label: t("chordSheet.exportObfuscated"), icon: "copy", action: () => exportCurrent("obfuscated") },
-    { label: t("chordSheet.exportUrl"), icon: "copy", action: () => exportCurrent("url") },
+    {
+      label: t("chordSheet.exportPlain"),
+      icon: "copy",
+      action: () => exportCurrent("plain"),
+    },
+    {
+      label: t("chordSheet.exportObfuscated"),
+      icon: "copy",
+      action: () => exportCurrent("obfuscated"),
+    },
+    {
+      label: t("chordSheet.exportUrl"),
+      icon: "copy",
+      action: () => exportCurrent("url"),
+    },
     divider(),
     {
       label: editing ? t("chordSheet.done") : t("chordSheet.edit"),
       icon: editing ? "check" : "pencil",
       checked: editing,
-      action: () => { viewMode.value = editing ? "view" : "edit"; },
+      action: () => {
+        viewMode.value = editing ? "view" : "edit";
+      },
     },
   ];
 }

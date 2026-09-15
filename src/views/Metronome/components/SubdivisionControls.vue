@@ -52,7 +52,6 @@ function onVolume(value: RangeSliderValue): void {
 </script>
 <template>
   <div class="flex flex-col gap-3">
-    
     <div class="grid grid-cols-4 gap-2">
       <button
         v-for="(mode, index) in SUBDIVISIONS"
@@ -90,7 +89,7 @@ function onVolume(value: RangeSliderValue): void {
         </span>
       </button>
     </div>
-    
+
     <div
       class="flex items-center gap-3 transition-opacity"
       :class="{ 'opacity-40 pointer-events-none': disabled }"

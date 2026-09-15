@@ -133,8 +133,7 @@ export function useNotes({
       recomputeFromMidiNotes();
     }
   });
-  watch(config.detectOnReleaseGetter, () => {
-  });
+  watch(config.detectOnReleaseGetter, () => {});
   return {
     notes: state.notes,
     pitchClasses: state.pitchClasses,

@@ -73,7 +73,6 @@ onUnmounted(() => {
     <div
       class="w-full max-w-6xl mx-auto px-4 py-5 sm:px-6 flex flex-col gap-4 sm:gap-5"
     >
-      
       <header ref="headerRef" class="flex flex-wrap items-center gap-3">
         <div
           class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -106,7 +105,7 @@ onUnmounted(() => {
           </button>
         </div>
       </header>
-      
+
       <div class="grid gap-4 lg:grid-cols-5">
         <section
           ref="indicatorRef"
@@ -127,7 +126,7 @@ onUnmounted(() => {
           />
         </section>
       </div>
-      
+
       <section ref="panelRef">
         <PitchInfoPanel
           :note-name="display?.name ?? null"
@@ -136,7 +135,7 @@ onUnmounted(() => {
           :active="isListening"
         />
       </section>
-      
+
       <section
         ref="controlsRef"
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-3"

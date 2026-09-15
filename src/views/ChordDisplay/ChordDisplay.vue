@@ -3,9 +3,7 @@
     id="chordDisplay"
     class="relative h-full w-full grid grid-rows-[2fr_1fr]"
   >
-    
     <div class="bg-base-100 grid grid-cols-2">
-      
       <div
         v-if="displayNotation"
         class="flex flex-col items-center justify-center"
@@ -22,9 +20,8 @@
           :style="notationStyle"
         />
       </div>
-      
+
       <div class="flex flex-col">
-        
         <div
           v-if="displayChord"
           id="chord"
@@ -43,7 +40,7 @@
             />
           </div>
         </div>
-        
+
         <div
           v-if="displayName"
           id="name"
@@ -51,7 +48,7 @@
         >
           {{ translatedChordName }}
         </div>
-        
+
         <div
           v-if="displayIntervals"
           id="intervals"
@@ -64,7 +61,7 @@
           />
         </div>
       </div>
-      
+
       <div
         class="absolute top-2 right-2 sm:top-3 sm:right-3 md:top-4 md:right-4 z-sticky flex flex-col gap-2 items-end"
       >
@@ -96,7 +93,7 @@
             </template>
           </div>
         </div>
-        
+
         <div
           class="bg-base-100/80 backdrop-blur-xl rounded-btn px-3 py-2 flex items-center gap-2"
           role="group"
@@ -138,7 +135,7 @@
         />
       </div>
     </div>
-    
+
     <div v-if="displayKeyboard" class="bg-base-100 w-full h-full">
       <PianoKeyboard
         id="keyboard"

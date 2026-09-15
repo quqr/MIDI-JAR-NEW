@@ -1,5 +1,4 @@
 <template>
-  
   <div class="w-36 max-sm:hidden">
     <select
       v-model="keySignature"

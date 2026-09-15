@@ -11,11 +11,30 @@
  *   `(…)` 括号和弦；`*…*` 自定义质量
  */
 import { Chord } from "tonal";
-import type { ChordUnit, Measure, MeasureMark, TimeSignature } from "../domain/types";
+import type {
+  ChordUnit,
+  Measure,
+  MeasureMark,
+  TimeSignature,
+} from "../domain/types";
 import { TIME_SIGNATURES } from "../domain/types";
 
 /** 质量读取的终止字符（与源格式一致）。 */
-const QUALITY_STOP = new Set([" ", "/", ",", ")", "(", "<", "|", "[", "]", "{", "}", "Z", "p"]);
+const QUALITY_STOP = new Set([
+  " ",
+  "/",
+  ",",
+  ")",
+  "(",
+  "<",
+  "|",
+  "[",
+  "]",
+  "{",
+  "}",
+  "Z",
+  "p",
+]);
 
 /**
  * irealb ASCII 质量 → 标准 symbol 后缀，仅列差异项；未列出的原样透传
@@ -144,7 +163,11 @@ function cloneUnit(unit: ChordUnit): ChordUnit {
 }
 
 function measureHasContent(m: Measure): boolean {
-  return m.units.length > 0 || m.marks.length > 0 || Boolean(m.ending || m.timeSignature || m.openBar);
+  return (
+    m.units.length > 0 ||
+    m.marks.length > 0 ||
+    Boolean(m.ending || m.timeSignature || m.openBar)
+  );
 }
 
 export function parseProgression(s: string): Measure[] {
@@ -195,7 +218,9 @@ export function parseProgression(s: string): Measure[] {
       case "p": {
         const prevMeasure = measures[measures.length - 1];
         const target =
-          unit ?? cur.units[cur.units.length - 1] ?? prevMeasure?.units[prevMeasure.units.length - 1];
+          unit ??
+          cur.units[cur.units.length - 1] ??
+          prevMeasure?.units[prevMeasure.units.length - 1];
         if (target) target.push = true;
         break;
       }
@@ -261,12 +286,16 @@ export function parseProgression(s: string): Measure[] {
 
       case "T": {
         const value = s.slice(i + 1, i + 3);
-        if (value.length < 2 || !(TIME_SIGNATURES as readonly string[]).includes(`T${value}`)) {
+        if (
+          value.length < 2 ||
+          !(TIME_SIGNATURES as readonly string[]).includes(`T${value}`)
+        ) {
           fail(i, "invalid time signature");
         }
         currentTimeSignature = `T${value}` as TimeSignature;
         i += 2;
-        if (!unit && cur.units.length === 0) cur.timeSignature = currentTimeSignature;
+        if (!unit && cur.units.length === 0)
+          cur.timeSignature = currentTimeSignature;
         break;
       }
 
@@ -282,7 +311,11 @@ export function parseProgression(s: string): Measure[] {
       case "<": {
         const close = s.indexOf(">", i + 1);
         if (close === -1) fail(i, "unterminated text annotation");
-        cur.marks.push({ type: "text", text: s.slice(i + 1, close), trailing: hasChord() });
+        cur.marks.push({
+          type: "text",
+          text: s.slice(i + 1, close),
+          trailing: hasChord(),
+        });
         i = close;
         break;
       }
@@ -339,7 +372,8 @@ export function parseProgression(s: string): Measure[] {
         if (ch === "W") {
           const prevMeasure = measures[measures.length - 1];
           const prev =
-            cur.units[cur.units.length - 1] ?? prevMeasure?.units[prevMeasure.units.length - 1];
+            cur.units[cur.units.length - 1] ??
+            prevMeasure?.units[prevMeasure.units.length - 1];
           if (!prev) fail(i, "repeat chord without a previous chord");
           root = prev.symbol.slice(0, rootLength(prev.symbol));
           nextUnit = { symbol: prev.symbol, beats: 1 };

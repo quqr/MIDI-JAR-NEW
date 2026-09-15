@@ -42,8 +42,7 @@ export class Delegate<TArgs = void> {
     this.handlers.clear();
   }
 }
-export class Action<T = void> extends Delegate<T> {
-}
+export class Action<T = void> extends Delegate<T> {}
 export class Func<TResult, TArgs = void> {
   private handler: ((args: TArgs) => TResult) | null = null;
   set(handler: (args: TArgs) => TResult): void {

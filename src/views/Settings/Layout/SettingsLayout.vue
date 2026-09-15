@@ -1,5 +1,4 @@
 <template>
-  
   <div class="flex h-full w-full min-h-0">
     <aside
       class="flex flex-col flex-none w-16 sm:w-64 min-h-0 border-r border-base-content/10 bg-base-200/40"
@@ -9,7 +8,7 @@
       >
         {{ $t("settings.title") }}
       </div>
-      
+
       <ul
         class="menu w-full grow gap-1 pt-1 overflow-y-auto overflow-x-clip"
         :aria-label="t('settings.navigation')"

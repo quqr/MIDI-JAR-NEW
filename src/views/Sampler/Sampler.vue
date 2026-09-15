@@ -45,8 +45,7 @@ async function selectInstrument(info: InstrumentInfo) {
   try {
     await samplerService.loadInstrument(info.id);
     await updateInstrumentCacheSize(info.id);
-  } catch {
-  }
+  } catch {}
 }
 function onNoteOn(note: number) {
   if (samplerStore.toneSource === "sampler" && !samplerStore.isReady) return;
@@ -109,8 +108,7 @@ onMounted(async () => {
     if (saved) {
       try {
         await selectInstrument(saved);
-      } catch {
-      }
+      } catch {}
     }
   }
   if (!samplerStore.isReady) {
@@ -139,25 +137,21 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="h-full flex bg-base-300 overflow-hidden">
-    
     <div class="flex-1 flex min-h-0">
-      
       <div class="w-56 border-r border-base-300 flex flex-col shrink-0">
         <SamplerSidebar
           v-model:search-query="searchQuery"
           v-model:selected-category="selectedCategory"
         />
       </div>
-      
+
       <div class="flex-1 flex flex-col min-h-0">
-        
         <div class="flex-1 overflow-y-auto p-4">
-          
           <div v-if="samplerStore.error" class="alert alert-error mb-4">
             <Icon name="alert-circle" :size="16" aria-hidden="true" />
             <span class="text-sm">{{ samplerStore.error }}</span>
           </div>
-          
+
           <div
             class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"
           >
@@ -175,7 +169,6 @@ onUnmounted(() => {
                   @click="selectInstrument(inst)"
                 >
                   <div class="card-body p-3">
-                    
                     <button
                       class="btn btn-xs btn-circle btn-ghost absolute top-2 right-2 opacity-0 group-hover:opacity-100 duration-150 z-sticky"
                       :class="{
@@ -200,7 +193,7 @@ onUnmounted(() => {
                     <h4 class="text-sm font-medium leading-tight pr-6">
                       {{ inst.name }}
                     </h4>
-                    
+
                     <div
                       v-if="samplerStore.instruments[inst.id]?.loading"
                       class="flex items-center justify-center mt-2"
@@ -224,12 +217,12 @@ onUnmounted(() => {
                         }}%
                       </div>
                     </div>
-                    
+
                     <div v-else class="flex items-center justify-between mt-1">
                       <span class="text-xs text-base-content/70">{{
                         inst.category
                       }}</span>
-                      
+
                       <div
                         v-if="samplerStore.instruments[inst.id]?.loaded"
                         class="flex items-center gap-1"
@@ -238,7 +231,7 @@ onUnmounted(() => {
                           <Icon name="check" :size="10" aria-hidden="true" />
                           <span class="text-xs">{{ t("sampler.cached") }}</span>
                         </span>
-                        
+
                         <template v-if="instrumentCacheSizes[inst.id] > 0">
                           <span class="text-xs text-base-content/70 tabular">
                             {{ formatBytes(instrumentCacheSizes[inst.id]) }}
@@ -258,7 +251,7 @@ onUnmounted(() => {
               </div>
             </div>
           </div>
-          
+
           <div
             v-if="filteredInstruments.length === 0"
             class="text-center py-12 text-base-content/70 text-sm"
@@ -266,7 +259,7 @@ onUnmounted(() => {
             {{ t("sampler.noInstrumentsFound") }}
           </div>
         </div>
-        
+
         <div class="border-t border-base-300 px-2 py-1 h-[120px]">
           <PianoKeyboard
             :keyboard="keyboardSettings"

@@ -79,7 +79,6 @@ function step(delta: number): void {
 </script>
 <template>
   <div class="flex flex-col gap-3">
-    
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       <div class="justify-self-start flex items-center gap-1.5">
         <button
@@ -130,7 +129,7 @@ function step(delta: number): void {
           <Icon name="plus" :size="16" />
         </button>
       </div>
-      
+
       <button
         type="button"
         class="btn btn-lg btn-circle btn-primary shadow-lg transition-transform hover:scale-105 active:scale-95"

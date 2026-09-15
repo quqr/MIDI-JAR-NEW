@@ -25,7 +25,7 @@
           :selected="selected"
           @select="$emit('select', $event)"
         />
-        
+
         <ChordMenuGroup
           v-else
           :group="child"

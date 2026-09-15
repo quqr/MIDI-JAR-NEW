@@ -86,7 +86,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
           <span class="hidden sm:inline">{{ t("vst.rescan") }}</span>
         </button>
       </div>
-      
+
       <div
         v-if="props.isScanning"
         class="flex items-center gap-2 py-4 text-sm text-base-content/70"
@@ -94,7 +94,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
         <span class="loading loading-spinner loading-sm"></span>
         <span>{{ t("vst.scanning") }}</span>
       </div>
-      
+
       <div
         v-else-if="props.scanError"
         class="alert alert-error items-start gap-2 text-sm"
@@ -106,16 +106,15 @@ function pluginTooltip(plugin: ScannedPlugin): string {
           <span class="break-all opacity-80">{{ props.scanError }}</span>
         </div>
       </div>
-      
+
       <p
         v-else-if="props.plugins.length === 0"
         class="py-4 text-sm text-base-content/60"
       >
         {{ t("vst.noPlugins") }}
       </p>
-      
+
       <div v-else class="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        
         <div class="flex flex-col gap-2 min-w-0">
           <div class="relative">
             <input
@@ -167,7 +166,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                       >
                     </div>
                   </div>
-                  
+
                   <span
                     v-if="itemState(plugin) === 'loading'"
                     class="loading loading-spinner loading-xs shrink-0"
@@ -202,7 +201,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
             {{ t("vst.noSearchResults") }}
           </p>
         </div>
-        
+
         <div
           class="min-w-0 rounded-lg bg-base-200/40 border border-base-300/60 p-4 flex flex-col gap-3"
         >
@@ -231,7 +230,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                 <span>{{ t("vst.loadPlugin") }}</span>
               </button>
             </div>
-            
+
             <div
               v-if="detailLoadError"
               class="alert alert-error items-start gap-2 text-xs"
@@ -291,7 +290,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
               </dd>
             </dl>
           </template>
-          
+
           <p v-else class="text-sm text-base-content/60">
             {{ t("vst.noPluginPicked") }}
           </p>

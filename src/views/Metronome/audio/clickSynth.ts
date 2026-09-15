@@ -116,8 +116,7 @@ export function createClickSynth(
       for (const source of voice.sources) {
         try {
           source.stop(fromTime + 0.02);
-        } catch {
-        }
+        } catch {}
       }
     }
     pending.length = 0;

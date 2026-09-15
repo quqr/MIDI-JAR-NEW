@@ -5,7 +5,6 @@
       :chord-name="chordName ?? undefined"
     />
     <div v-else :key="chordName" class="flex flex-col items-center w-full">
-      
       <h1
         class="flex justify-center items-center border-b border-base-200 mb-1 py-2 w-full flex-wrap gap-3"
       >
@@ -34,9 +33,8 @@
       >
         {{ chord.name }}
       </div>
-      
+
       <div class="flex items-center gap-3 mb-3">
-        
         <label class="flex items-center gap-1.5 cursor-pointer text-sm">
           <input
             type="checkbox"
@@ -45,7 +43,7 @@
           />
           <Icon name="speaker" :size="14" aria-hidden="true" />
         </label>
-        
+
         <div class="join">
           <button
             class="btn btn-xs join-item"
@@ -66,7 +64,7 @@
             {{ t("sampler.arpeggiatedChord") }}
           </button>
         </div>
-        
+
         <button
           class="btn btn-sm btn-circle"
           :class="isPlayingChord ? 'btn-error' : 'btn-primary'"
@@ -80,7 +78,7 @@
           />
         </button>
       </div>
-      
+
       <PianoKeyboard
         class="w-full my-4 p-3 sm:p-4 bg-base-200 rounded-xl border border-base-300"
         style="height: 140px"
@@ -91,17 +89,17 @@
         :chord="chord"
         :keyboard="keyboardSettings"
       />
-      
+
       <ChordIntervalsTable />
-      
+
       <ChordNotesDisplay />
-      
+
       <ChordAliases />
-      
+
       <ChordAlternatives />
-      
+
       <ChordInversions />
-      
+
       <ChordRelated />
     </div>
   </div>

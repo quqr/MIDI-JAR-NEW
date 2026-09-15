@@ -11,7 +11,6 @@
         aria-modal="false"
         :aria-label="t('WaterfallPiano.sidePanel.title')"
       >
-        
         <div
           class="flex-shrink-0 px-4 py-3 flex items-center justify-between gap-2 border-b border-base-300"
         >
@@ -37,7 +36,7 @@
             <Icon name="x" :size="16" />
           </button>
         </div>
-        
+
         <div
           v-show="tab === 'library'"
           id="waterfall-panel-library"
@@ -58,7 +57,7 @@
             @set-speed="$emit('set-speed', $event)"
             @toggle-loop="$emit('toggle-loop')"
           />
-          
+
           <section class="px-4 pb-4 space-y-2">
             <h3
               class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -68,7 +67,7 @@
             <VideoExportPanel />
           </section>
         </div>
-        
+
         <div
           v-show="tab === 'settings'"
           id="waterfall-panel-settings"

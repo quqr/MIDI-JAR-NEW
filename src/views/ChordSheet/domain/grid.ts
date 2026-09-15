@@ -40,7 +40,12 @@ function emptyCell(): GridCell {
 }
 
 function cellIsEmpty(cell: GridCell): boolean {
-  return !cell.bar && !cell.timeSignature && cell.marks.length === 0 && cell.chords.length === 0;
+  return (
+    !cell.bar &&
+    !cell.timeSignature &&
+    cell.marks.length === 0 &&
+    cell.chords.length === 0
+  );
 }
 
 export function measuresToGrid(measures: Measure[], perLine = 4): CellGrid {
@@ -69,7 +74,11 @@ export function measuresToGrid(measures: Measure[], perLine = 4): CellGrid {
     let beat = 0;
     measure.units.forEach((unit, unitIndex) => {
       const offset = Math.min(BEATS_PER_MEASURE - 1, Math.floor(beat));
-      row[base + offset].chords.push({ measureIndex, unitIndex, unit: { ...unit } });
+      row[base + offset].chords.push({
+        measureIndex,
+        unitIndex,
+        unit: { ...unit },
+      });
       beat += unit.beats ?? 1;
     });
   });
@@ -83,13 +92,20 @@ export function gridToMeasures(grid: CellGrid): Measure[] {
 
   for (const row of grid) {
     for (let slot = 0; slot < perLine; slot++) {
-      const cells = row.slice(slot * BEATS_PER_MEASURE, (slot + 1) * BEATS_PER_MEASURE);
+      const cells = row.slice(
+        slot * BEATS_PER_MEASURE,
+        (slot + 1) * BEATS_PER_MEASURE,
+      );
       if (cells.every(cellIsEmpty)) continue;
 
       const head = cells[0];
       const measure: Measure = {
-        units: cells.flatMap((cell) => cell.chords.map((ref) => ({ ...ref.unit }))),
-        marks: cells.flatMap((cell) => cell.marks.map((entry) => ({ ...entry.mark }))),
+        units: cells.flatMap((cell) =>
+          cell.chords.map((ref) => ({ ...ref.unit })),
+        ),
+        marks: cells.flatMap((cell) =>
+          cell.marks.map((entry) => ({ ...entry.mark })),
+        ),
       };
       if (head.bar?.openBar) measure.openBar = head.bar.openBar;
       if (head.bar?.closeBar) measure.closeBar = head.bar.closeBar;

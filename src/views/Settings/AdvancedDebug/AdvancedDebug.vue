@@ -1,7 +1,6 @@
 <template>
   <SettingsSection>
     <div class="grid grid-cols-1 gap-4 m-4">
-      
       <CacheManagementSection v-model:open="cacheOpen" />
     </div>
   </SettingsSection>

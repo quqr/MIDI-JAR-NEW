@@ -49,21 +49,20 @@ onUnmounted(() => {
     @update:open="emit('update:open', $event)"
   >
     <div class="space-y-4">
-      
       <div class="flex items-center justify-between">
         <span class="text-sm">{{ t("advancedDebug.cache.localStorage") }}</span>
         <span class="badge badge-neutral">{{
           formatBytes(localStorageSize)
         }}</span>
       </div>
-      
+
       <div class="flex items-center justify-between">
         <span class="text-sm">{{ t("advancedDebug.cache.cacheStorage") }}</span>
         <span class="badge badge-neutral">{{
           formatBytes(cacheStorageSize)
         }}</span>
       </div>
-      
+
       <div
         class="flex items-center justify-between pt-2 border-t border-base-300"
       >
@@ -74,7 +73,7 @@ onUnmounted(() => {
           formatBytes(localStorageSize + cacheStorageSize)
         }}</span>
       </div>
-      
+
       <button
         class="btn btn-error btn-sm w-full"
         :disabled="isClearing"
@@ -87,7 +86,7 @@ onUnmounted(() => {
         />
         <span>{{ t("advancedDebug.cache.clearAll") }}</span>
       </button>
-      
+
       <p class="text-xs text-base-content/70">
         {{ t("advancedDebug.cache.note") }}
       </p>

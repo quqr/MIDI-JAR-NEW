@@ -38,7 +38,6 @@ function onDenominator(value: RangeSliderValue): void {
 </script>
 <template>
   <div class="flex items-stretch gap-4 sm:gap-5">
-    
     <div
       class="shrink-0 flex items-center gap-3 rounded-xl border border-base-content/10 bg-base-100 px-4"
     >

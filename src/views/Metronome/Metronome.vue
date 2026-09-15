@@ -104,7 +104,6 @@ onUnmounted(() => {
     <div
       class="w-full max-w-5xl mx-auto px-4 py-4 sm:px-6 flex flex-col gap-3 sm:gap-4"
     >
-      
       <header ref="headerRef" class="flex items-center gap-3">
         <div
           class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -130,7 +129,7 @@ onUnmounted(() => {
           </span>
         </div>
       </header>
-      
+
       <section
         ref="stageRef"
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
@@ -152,7 +151,7 @@ onUnmounted(() => {
           :count-in-text="countInText"
         />
       </section>
-      
+
       <div
         ref="panelsRef"
         class="grid gap-3 sm:gap-4 lg:grid-cols-2 lg:items-start"
@@ -184,7 +183,7 @@ onUnmounted(() => {
           />
         </section>
       </div>
-      
+
       <section
         ref="accentRef"
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
@@ -198,7 +197,7 @@ onUnmounted(() => {
           @update:accents="params.accents = $event"
         />
       </section>
-      
+
       <section
         ref="outputRef"
         class="grid gap-x-8 gap-y-3 sm:grid-cols-2 rounded-2xl border border-base-content/5 bg-base-200/40 p-4 sm:p-5"

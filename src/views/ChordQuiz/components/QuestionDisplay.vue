@@ -1,6 +1,5 @@
 <template>
   <div v-if="question" class="w-full flex flex-col items-center gap-3">
-    
     <div
       v-if="showNotation || showKeyboard"
       class="w-full bg-base-200/60 rounded-2xl px-3 py-3 space-y-3"
@@ -28,7 +27,7 @@
         />
       </div>
     </div>
-    
+
     <div class="flex items-center gap-3">
       <button
         type="button"

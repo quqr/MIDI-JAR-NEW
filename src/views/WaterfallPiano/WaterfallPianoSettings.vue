@@ -1,5 +1,4 @@
 <template>
-  
   <WaterfallSettingsContent show-advanced />
 </template>
 <script setup lang="ts">

@@ -48,8 +48,7 @@ export class MetronomeEngine {
     if (ctx.state !== "running") {
       try {
         await ctx.resume();
-      } catch {
-      }
+      } catch {}
     }
     if (ctx.state !== "running") {
       this.statusValue = "idle";
@@ -88,8 +87,7 @@ export class MetronomeEngine {
     if (this.master) {
       try {
         this.master.disconnect();
-      } catch {
-      }
+      } catch {}
       this.master = null;
     }
     this.ctxInternal = null;

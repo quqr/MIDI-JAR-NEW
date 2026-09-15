@@ -234,7 +234,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="flex flex-col gap-3">
-    
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-baseline gap-2">
         <span class="text-xl font-semibold tabular-nums leading-none">

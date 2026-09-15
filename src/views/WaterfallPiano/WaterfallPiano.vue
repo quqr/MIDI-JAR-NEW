@@ -1,5 +1,4 @@
 <template>
-  
   <div class="relative w-full h-full min-h-0 bg-black overflow-hidden">
     <WaterfallCanvas
       ref="waterfallCanvasRef"
@@ -7,7 +6,7 @@
       :mode="engine.mode.value"
       @ready="engine.onEngineReady"
     />
-    
+
     <Teleport defer to="#app-navbar-page-zone">
       <WaterfallNavbarControls
         :current-time="midi.currentTime.value"
@@ -26,7 +25,7 @@
         @toggle-panel="ui.togglePanel"
       />
     </Teleport>
-    
+
     <WaterfallSidePanel
       v-model="ui.panelOpen.value"
       v-model:tab="ui.panelTab.value"
@@ -59,14 +58,14 @@
         {{ t("WaterfallPiano.uiHiddenHint") }}
       </div>
     </transition>
-    
+
     <VideoExportOverlay
       :open="videoExport.isExporting.value"
       :progress="videoExport.progress.value"
       :realtime-factor="videoExport.realtimeFactor.value"
       @cancel="videoExport.cancel"
     />
-    
+
     <div
       v-if="ui.isError.value"
       class="absolute inset-0 flex items-center justify-center bg-black/60 z-modal"

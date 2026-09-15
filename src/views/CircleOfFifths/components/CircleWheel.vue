@@ -413,7 +413,6 @@ watch(
       @blur="hasKeyboardFocus = false"
       @mouseleave="setHovered(null)"
     >
-      
       <g class="pointer-events-none">
         <line
           v-for="(line, index) in relationLines"
@@ -429,7 +428,7 @@ watch(
           stroke-dasharray="6 5"
         />
       </g>
-      
+
       <g
         v-for="sector in sectors"
         :id="`fifths-option-${sector.position}`"
@@ -448,7 +447,6 @@ watch(
         @click="selectPosition(sector.position)"
         @mouseenter="setHovered(sector.position)"
       >
-        
         <path
           :d="sector.majorPath"
           :fill="
@@ -470,7 +468,7 @@ watch(
         >
           {{ sector.key.majorTonic }}
         </text>
-        
+
         <path
           :d="sector.minorPath"
           :fill="sectorFill(sector.position)"
@@ -487,7 +485,7 @@ watch(
         >
           {{ keyDisplayName(sector.key.minorTonic, "minor") }}
         </text>
-        
+
         <path
           :d="sector.signaturePath"
           :fill="sectorFill(sector.position)"
@@ -505,7 +503,7 @@ watch(
         >
           {{ signatureText(sector.key) }}
         </text>
-        
+
         <path
           v-if="hasKeyboardFocus && focusedPosition === sector.position"
           :d="sector.majorPath"
@@ -515,7 +513,7 @@ watch(
           stroke-dasharray="4 3"
         />
       </g>
-      
+
       <g class="pointer-events-none">
         <circle
           :cx="CENTER"
@@ -549,7 +547,7 @@ watch(
           {{ centerSignature }}
         </text>
       </g>
-      
+
       <circle
         ref="badgeEl"
         r="5.5"
@@ -559,7 +557,7 @@ watch(
         class="pointer-events-none"
       />
     </svg>
-    
+
     <Transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0 scale-95"
@@ -585,7 +583,7 @@ watch(
         </div>
       </div>
     </Transition>
-    
+
     <div
       v-if="pickingTarget"
       class="absolute inset-x-0 top-0 flex justify-center pointer-events-none"

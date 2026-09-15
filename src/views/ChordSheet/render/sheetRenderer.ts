@@ -8,7 +8,12 @@
  * 字形约定：升降号用 Bravura SMuFL 字形（U+E260/E261），不可用时回退 ♭/♯；
  * 音名字母用 sans-serif 粗体（Bravura 无 A-G 字形）。
  */
-import type { ChordSheetSong, ChordUnit, Measure, TimeSignature } from "../domain/types";
+import type {
+  ChordSheetSong,
+  ChordUnit,
+  Measure,
+  TimeSignature,
+} from "../domain/types";
 
 // ---- 逻辑版面常量 ----
 const PAGE_W = 480; // 逻辑页宽
@@ -173,7 +178,8 @@ function buildRows(song: ChordSheetSong): PlacedRow[] {
       pm.width = pm.beats * colW;
       pm.colW = colW;
       pm.spans = unitSpans(pm.measure, pm.beats);
-      pm.appendStart = pm.spans.length > 0 ? pm.spans[pm.spans.length - 1].end : 0;
+      pm.appendStart =
+        pm.spans.length > 0 ? pm.spans[pm.spans.length - 1].end : 0;
       x += pm.width;
     }
     rows.push({ measures: pending });
@@ -183,7 +189,16 @@ function buildRows(song: ChordSheetSong): PlacedRow[] {
     if (measure.timeSignature) ts = measure.timeSignature;
     const beats = BEATS_BY_TS[ts] ?? 4;
     if (pending.length === 0) limit = Math.max(3, Math.floor(16 / beats));
-    pending.push({ measure, index, x: 0, width: 0, beats, colW: COL_W, spans: [], appendStart: 0 });
+    pending.push({
+      measure,
+      index,
+      x: 0,
+      width: 0,
+      beats,
+      colW: COL_W,
+      spans: [],
+      appendStart: 0,
+    });
     if (pending.length >= limit) flush();
   });
   flush();
@@ -199,7 +214,11 @@ export function computeLayout(song: ChordSheetSong): SheetLayout {
 }
 
 /** 单元格矩形（逻辑坐标）；unitIndex = units.length 表示小节末空位。 */
-function cellRect(rows: PlacedRow[], song: ChordSheetSong, cell: SelectedCell): { x: number; y: number; w: number; h: number } | null {
+function cellRect(
+  rows: PlacedRow[],
+  song: ChordSheetSong,
+  cell: SelectedCell,
+): { x: number; y: number; w: number; h: number } | null {
   let pm: PlacedMeasure | undefined;
   let row: PlacedRow | undefined;
   for (const r of rows) {
@@ -266,7 +285,12 @@ function line(
   ctx.stroke();
 }
 
-function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+function dot(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
@@ -293,7 +317,11 @@ function pushRegion(
 }
 
 // ---- 标题块 ----
-function drawTitle(ctx: CanvasRenderingContext2D, song: ChordSheetSong, pal: Palette): void {
+function drawTitle(
+  ctx: CanvasRenderingContext2D,
+  song: ChordSheetSong,
+  pal: Palette,
+): void {
   ctx.fillStyle = pal.fg;
   let size = 18;
   ctx.font = `bold ${size}px ${UI_FONT}`;
@@ -338,7 +366,13 @@ function drawAccidental(
   return ctx.measureText(bravura ? glyph : fallback).width;
 }
 
-function drawNC(ctx: CanvasRenderingContext2D, ax: number, top: number, colW: number, pal: Palette): void {
+function drawNC(
+  ctx: CanvasRenderingContext2D,
+  ax: number,
+  top: number,
+  colW: number,
+  pal: Palette,
+): void {
   const w = Math.min(40, Math.max(24, colW - 2));
   ctx.strokeStyle = pal.fg;
   ctx.fillStyle = pal.fg;
@@ -350,7 +384,12 @@ function drawNC(ctx: CanvasRenderingContext2D, ax: number, top: number, colW: nu
   ctx.textAlign = "left";
 }
 
-function drawParens(ctx: CanvasRenderingContext2D, ax: number, top: number, pal: Palette): void {
+function drawParens(
+  ctx: CanvasRenderingContext2D,
+  ax: number,
+  top: number,
+  pal: Palette,
+): void {
   // 弧线端点收在行带内（top..top+STAFF_H），避免上探侵入上一行间隔
   ctx.strokeStyle = pal.fg;
   ctx.lineWidth = 1.5;
@@ -397,7 +436,15 @@ function drawUnit(
   ctx.font = `bold 28px ${UI_FONT}`;
   ctx.fillText(m[1], ax + 3, top + 46);
   const rootW = ctx.measureText(m[1]).width;
-  const accW = drawAccidental(ctx, m[2], ax + 3 + rootW, top + 30, 16, pal, bravura);
+  const accW = drawAccidental(
+    ctx,
+    m[2],
+    ax + 3 + rootW,
+    top + 30,
+    16,
+    pal,
+    bravura,
+  );
   // 性质文本（下沉排）：起点跟在根音/升降号后，宽度超出列宽时逐级缩字号（最低 8px）
   if (m[3]) {
     const qx = ax + 3 + rootW + accW + 1;
@@ -420,7 +467,15 @@ function drawUnit(
       ctx.fillStyle = pal.fg;
       ctx.font = `bold 15px ${UI_FONT}`;
       ctx.fillText(bm[1], ax + 36, top + 50);
-      drawAccidental(ctx, bm[2], ax + 36 + ctx.measureText(bm[1]).width, top + 50, 13, pal, bravura);
+      drawAccidental(
+        ctx,
+        bm[2],
+        ax + 36 + ctx.measureText(bm[1]).width,
+        top + 50,
+        13,
+        pal,
+        bravura,
+      );
     }
   }
 }
@@ -484,7 +539,12 @@ function drawCloseBar(
 }
 
 // ---- 记号 ----
-function drawSegno(ctx: CanvasRenderingContext2D, mx: number, top: number, color: string): void {
+function drawSegno(
+  ctx: CanvasRenderingContext2D,
+  mx: number,
+  top: number,
+  color: string,
+): void {
   const cx = mx;
   const cy = top - 16;
   ctx.strokeStyle = color;
@@ -498,7 +558,12 @@ function drawSegno(ctx: CanvasRenderingContext2D, mx: number, top: number, color
   line(ctx, cx - 8, cy + 11, cx + 8, cy - 11);
 }
 
-function drawCoda(ctx: CanvasRenderingContext2D, mx: number, top: number, color: string): void {
+function drawCoda(
+  ctx: CanvasRenderingContext2D,
+  mx: number,
+  top: number,
+  color: string,
+): void {
   const cx = mx;
   const cy = top - 15;
   ctx.strokeStyle = color;
@@ -510,7 +575,12 @@ function drawCoda(ctx: CanvasRenderingContext2D, mx: number, top: number, color:
   line(ctx, cx, cy - 9, cx, cy + 9);
 }
 
-function drawFermata(ctx: CanvasRenderingContext2D, cx: number, top: number, color: string): void {
+function drawFermata(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  top: number,
+  color: string,
+): void {
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = 1.5;
@@ -525,7 +595,12 @@ function stripPositionCode(text: string): string {
   return text.replace(/^\*[a-zA-Z0-9]/, "");
 }
 
-function drawMarks(ctx: CanvasRenderingContext2D, pm: PlacedMeasure, top: number, pal: Palette): void {
+function drawMarks(
+  ctx: CanvasRenderingContext2D,
+  pm: PlacedMeasure,
+  top: number,
+  pal: Palette,
+): void {
   const mx = pm.x;
   const measure = pm.measure;
   // 尾括号 N1/N2/N3：顶部横线 + 两侧短竖线（右移避开排练框区间）
@@ -691,7 +766,12 @@ export function renderSheet(
   ctx.save();
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = pal.bg;
-  ctx.fillRect(0, 0, PAGE_W, FIRST_ROW_TOP + rows.length * ROW_PITCH + BOTTOM_PAD);
+  ctx.fillRect(
+    0,
+    0,
+    PAGE_W,
+    FIRST_ROW_TOP + rows.length * ROW_PITCH + BOTTOM_PAD,
+  );
   drawTitle(ctx, song, pal);
 
   // 小节选区：primary 35% 填充整小节宽度
@@ -704,7 +784,10 @@ export function renderSheet(
       for (const pm of row.measures) {
         if (pm.index >= from && pm.index <= to) {
           const top = FIRST_ROW_TOP + rows.indexOf(row) * ROW_PITCH;
-          const closeX = row.measures.indexOf(pm) === row.measures.length - 1 ? ROW_END_X : pm.x + pm.width;
+          const closeX =
+            row.measures.indexOf(pm) === row.measures.length - 1
+              ? ROW_END_X
+              : pm.x + pm.width;
           ctx.fillRect(pm.x, top, closeX - pm.x, STAFF_H);
         }
       }
@@ -739,7 +822,12 @@ export function renderSheet(
     if (rect) {
       ctx.strokeStyle = "#1793E6";
       ctx.lineWidth = 2;
-      ctx.strokeRect(rect.x, rect.y + 1, Math.min(26.7, rect.w) - 1, STAFF_H - 2);
+      ctx.strokeRect(
+        rect.x,
+        rect.y + 1,
+        Math.min(26.7, rect.w) - 1,
+        STAFF_H - 2,
+      );
     }
   }
 
@@ -748,10 +836,14 @@ export function renderSheet(
     const top = FIRST_ROW_TOP + r * ROW_PITCH;
     // 播放高亮带：高 60px（小节线上下各扩 5px），黄 35% 叠加
     const playing = row.measures.find(
-      (pm) => options.playingCell && options.playingCell.measureIndex === pm.index,
+      (pm) =>
+        options.playingCell && options.playingCell.measureIndex === pm.index,
     );
     if (playing) {
-      const closeX = row.measures.indexOf(playing) === row.measures.length - 1 ? ROW_END_X : playing.x + playing.width;
+      const closeX =
+        row.measures.indexOf(playing) === row.measures.length - 1
+          ? ROW_END_X
+          : playing.x + playing.width;
       ctx.save();
       ctx.globalCompositeOperation = "multiply";
       ctx.fillStyle = "rgba(255, 220, 0, 0.35)";
@@ -760,10 +852,25 @@ export function renderSheet(
     }
     row.measures.forEach((pm, m) => {
       drawOpenBar(ctx, pm, top, pal, m === 0);
-      drawCloseBar(ctx, pm, top, pal, m === row.measures.length - 1 ? ROW_END_X : pm.x + pm.width);
+      drawCloseBar(
+        ctx,
+        pm,
+        top,
+        pal,
+        m === row.measures.length - 1 ? ROW_END_X : pm.x + pm.width,
+      );
     });
     row.measures.forEach((pm) => {
-      drawMeasureContent(ctx, pm, top, selected, pal, options.bravura ?? false, scale, regions);
+      drawMeasureContent(
+        ctx,
+        pm,
+        top,
+        selected,
+        pal,
+        options.bravura ?? false,
+        scale,
+        regions,
+      );
       drawMarks(ctx, pm, top, pal);
     });
   }

@@ -2,7 +2,6 @@
   <div
     class="h-14 min-h-14 flex items-center gap-3 px-4 bg-base-100 border-t border-base-content/10"
   >
-    
     <div class="flex items-center gap-1">
       <button
         class="btn btn-sm btn-circle"
@@ -36,7 +35,7 @@
         <Icon name="stop" :size="16" aria-hidden="true" />
       </button>
     </div>
-    
+
     <div class="flex-1 flex items-center gap-2 min-w-0">
       <span class="text-xs tabular-nums text-base-content/70 w-12 text-right">
         {{ formatTime(currentTime) }}
@@ -56,7 +55,7 @@
         {{ formatTime(duration) }}
       </span>
     </div>
-    
+
     <div
       v-if="meta"
       class="hidden lg:flex items-center gap-3 text-xs text-base-content/60 tabular-nums shrink-0"

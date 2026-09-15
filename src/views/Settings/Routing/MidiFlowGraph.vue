@@ -27,7 +27,7 @@
       <template #edge-wire="wireEdgeProps">
         <Wire v-bind="wireEdgeProps" />
       </template>
-      
+
       <Background
         variant="dots"
         :gap="20"

@@ -11,10 +11,7 @@
     <!-- macOS 风格菜单组：App / 视图 / 页内菜单。页内菜单由路由页面经
          useMenubarStore().setPageMenu 注册，非空才显示。手动 v-show +
          absolute 面板（同 ChordDictionaryToolbar），不用 daisyUI dropdown。 -->
-    <div
-      class="shrink-0 flex items-center"
-      style="-webkit-app-region: no-drag"
-    >
+    <div class="shrink-0 flex items-center" style="-webkit-app-region: no-drag">
       <div class="relative">
         <button
           type="button"

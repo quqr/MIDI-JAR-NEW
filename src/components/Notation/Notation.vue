@@ -138,8 +138,7 @@ onBeforeUnmount(() => {
   if (renderer) {
     try {
       renderer.getContext().clear();
-    } catch (e) {
-    }
+    } catch (e) {}
     renderer = null;
   }
 });

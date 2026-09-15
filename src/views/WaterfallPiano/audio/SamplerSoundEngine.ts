@@ -96,8 +96,6 @@ export class SamplerSoundEngine implements ISoundEngine {
     this.allNotesOff();
     this.initialized = false;
   }
-  setVolume(_v: number): void {
-  }
-  setVelocitySensitivity(_enabled: boolean): void {
-  }
+  setVolume(_v: number): void {}
+  setVelocitySensitivity(_enabled: boolean): void {}
 }

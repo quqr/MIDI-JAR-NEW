@@ -4,11 +4,10 @@
     class="inline-flex items-end text-accent"
     style="line-height: 1.2; vertical-align: baseline"
   >
-    
     <span :class="[sizeClass.root, 'font-bold']">
       {{ latinSharpsFlats ? tonicPart : formatSharpsFlats(tonicPart) }}
     </span>
-    
+
     <span
       :class="[sizeClass.quality, 'font-bold italic']"
       style="line-height: inherit"
@@ -32,7 +31,7 @@
         </sup>
       </template>
     </span>
-    
+
     <span
       v-if="!hideRoot && chord?.root"
       :class="[sizeClass.bass]"

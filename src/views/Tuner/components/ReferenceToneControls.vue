@@ -23,7 +23,6 @@ function isPreset(preset: number): boolean {
 </script>
 <template>
   <div class="flex flex-col gap-4">
-    
     <div class="flex items-end gap-4">
       <fieldset class="fieldset grow">
         <legend class="fieldset-legend text-xs">
@@ -60,7 +59,7 @@ function isPreset(preset: number): boolean {
         />
       </label>
     </div>
-    
+
     <div class="flex flex-wrap items-center gap-3">
       <div class="join">
         <button

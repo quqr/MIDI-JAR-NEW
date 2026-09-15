@@ -27,9 +27,15 @@
         class="select select-sm w-20"
         :aria-label="t('chordSheet.timeSignature')"
         :value="currentTimeSignature"
-        @change="store.setDefaultTimeSignature(($event.target as HTMLSelectElement).value as TimeSignature)"
+        @change="
+          store.setDefaultTimeSignature(
+            ($event.target as HTMLSelectElement).value as TimeSignature,
+          )
+        "
       >
-        <option v-for="ts in TIME_SIGNATURES" :key="ts" :value="ts">{{ ts }}</option>
+        <option v-for="ts in TIME_SIGNATURES" :key="ts" :value="ts">
+          {{ ts }}
+        </option>
       </select>
       <input
         class="input input-sm w-20"
@@ -74,11 +80,35 @@ const props = defineProps<{ song: ChordSheetSong }>();
 
 /** 12 大调 + 12 小调（irealb 记法：小调加 "-"）。 */
 const KEYS = [
-  "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B",
-  "A-", "Bb-", "B-", "C-", "C#-", "D-", "Eb-", "E-", "F-", "F#-", "G-", "G#-",
+  "C",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "Gb",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+  "A-",
+  "Bb-",
+  "B-",
+  "C-",
+  "C#-",
+  "D-",
+  "Eb-",
+  "E-",
+  "F-",
+  "F#-",
+  "G-",
+  "G#-",
 ] as const;
 
-const currentTimeSignature = computed(() => props.song.progression[0]?.timeSignature ?? "T44");
+const currentTimeSignature = computed(
+  () => props.song.progression[0]?.timeSignature ?? "T44",
+);
 
 function patch(p: Partial<ChordSheetSong>): void {
   store.updateSong(props.song.id, p);

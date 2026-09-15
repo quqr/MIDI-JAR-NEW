@@ -127,7 +127,6 @@ onUnmounted(() => {
     <div
       class="w-full max-w-7xl mx-auto px-4 py-5 sm:px-6 flex flex-col gap-4 sm:gap-5"
     >
-      
       <header ref="headerRef" class="flex flex-wrap items-center gap-3">
         <div
           class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -142,7 +141,7 @@ onUnmounted(() => {
             {{ t("circleOfFifths.subtitle") }}
           </p>
         </div>
-        
+
         <div class="ml-auto flex items-center gap-2">
           <span class="text-xs text-base-content/50 hidden sm:inline">
             {{ t("circleOfFifths.currentKey") }}
@@ -155,7 +154,6 @@ onUnmounted(() => {
       <div
         class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-4 sm:gap-5 items-start"
       >
-        
         <div ref="wheelRef" class="flex flex-col gap-4">
           <CircleWheel
             :circle="circle"
@@ -201,7 +199,7 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        
+
         <div ref="sideRef" class="flex flex-col gap-4">
           <KeyDetailPanel
             :circle="circle"

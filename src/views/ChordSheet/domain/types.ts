@@ -51,7 +51,13 @@ export interface ChordUnit {
   push?: boolean;
 }
 
-export type MeasureMarkType = "section" | "segno" | "coda" | "fermata" | "stop" | "text";
+export type MeasureMarkType =
+  | "section"
+  | "segno"
+  | "coda"
+  | "fermata"
+  | "stop"
+  | "text";
 
 /** 小节记号。trailing 表示记号写在小节和弦之后（如段尾 to-Coda）。 */
 export interface MeasureMark {

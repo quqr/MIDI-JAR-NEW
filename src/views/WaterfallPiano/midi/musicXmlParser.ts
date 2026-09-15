@@ -198,8 +198,7 @@ export async function parseMusicXml(
   } finally {
     try {
       instance?.clear();
-    } catch {
-    }
+    } catch {}
     holder.remove();
   }
 }

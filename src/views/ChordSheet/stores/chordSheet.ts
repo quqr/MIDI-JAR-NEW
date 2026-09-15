@@ -18,7 +18,13 @@ import { isTauri } from "@/utils/tauri";
 import { createLogger } from "@/utils/logger";
 import { loadFromStorage, saveToStorage } from "@/helpers";
 import { decodeIrealb } from "../codec/irealb";
-import type { ChordSheetSong, ChordUnit, Measure, MeasureMark, TimeSignature } from "../domain/types";
+import type {
+  ChordSheetSong,
+  ChordUnit,
+  Measure,
+  MeasureMark,
+  TimeSignature,
+} from "../domain/types";
 
 const logger = createLogger("chordSheetStore");
 const LS_KEY = "midi-jar-chordsheets";
@@ -33,7 +39,10 @@ interface PersistPayload {
 }
 
 function newSongId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `chord-sheet-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -44,7 +53,10 @@ function blankMeasure(): Measure {
 }
 
 function readLocal(): PersistPayload | null {
-  return loadFromStorage<PersistPayload | null>({ key: LS_KEY, defaultValue: null });
+  return loadFromStorage<PersistPayload | null>({
+    key: LS_KEY,
+    defaultValue: null,
+  });
 }
 
 async function readDisk(): Promise<PersistPayload | null> {
@@ -59,7 +71,9 @@ async function readDisk(): Promise<PersistPayload | null> {
 async function writeDisk(payload: PersistPayload): Promise<void> {
   try {
     await mkdir(DIR, { baseDir: BaseDirectory.AppData, recursive: true });
-    await writeTextFile(TMP, JSON.stringify(payload), { baseDir: BaseDirectory.AppData });
+    await writeTextFile(TMP, JSON.stringify(payload), {
+      baseDir: BaseDirectory.AppData,
+    });
     await rename(TMP, FILE, {
       oldPathBaseDir: BaseDirectory.AppData,
       newPathBaseDir: BaseDirectory.AppData,
@@ -73,9 +87,14 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
   const songs = ref<ChordSheetSong[]>([]);
   const currentSongId = ref<string | null>(null);
   /** 光标单元格（兼作"当前单元格"）。 */
-  const selectedCell = ref<{ measureIndex: number; unitIndex: number } | null>(null);
+  const selectedCell = ref<{ measureIndex: number; unitIndex: number } | null>(
+    null,
+  );
   /** 编辑模式单元格范围选区。 */
-  const cellSelection = ref<{ start: { measureIndex: number; unitIndex: number }; end: { measureIndex: number; unitIndex: number } } | null>(null);
+  const cellSelection = ref<{
+    start: { measureIndex: number; unitIndex: number };
+    end: { measureIndex: number; unitIndex: number };
+  } | null>(null);
   /** 查看模式小节选区（含端点）。 */
   const selectedBarRange = ref<{ start: number; end: number } | null>(null);
 
@@ -84,7 +103,10 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
   );
 
   /** 光标操作：extend=true 扩展/建立范围选区，否则移动光标并清空选区。 */
-  function setCursor(cell: { measureIndex: number; unitIndex: number } | null, extend = false): void {
+  function setCursor(
+    cell: { measureIndex: number; unitIndex: number } | null,
+    extend = false,
+  ): void {
     selectedBarRange.value = null;
     if (!cell) {
       selectedCell.value = null;
@@ -121,7 +143,8 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
   (async () => {
     const local = readLocal();
     const disk = isTauri() ? await readDisk() : null;
-    const best = disk && (disk.savedAt ?? 0) > (local?.savedAt ?? 0) ? disk : local;
+    const best =
+      disk && (disk.savedAt ?? 0) > (local?.savedAt ?? 0) ? disk : local;
     if (best?.songs?.length) {
       songs.value = best.songs;
       currentSongId.value = best.songs[0].id;
@@ -148,7 +171,8 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
   /** 加入已解码乐曲，返回导入数量；当前无选中时选中第一首。 */
   function importSongs(decoded: ChordSheetSong[]): number {
     songs.value.push(...decoded);
-    if (!currentSongId.value && decoded.length > 0) currentSongId.value = decoded[0].id;
+    if (!currentSongId.value && decoded.length > 0)
+      currentSongId.value = decoded[0].id;
     return decoded.length;
   }
 
@@ -210,7 +234,10 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
     const measure = song.progression[cell.measureIndex];
     if (!measure) return;
     measure.units.push(unit);
-    selectedCell.value = { measureIndex: cell.measureIndex, unitIndex: measure.units.length - 1 };
+    selectedCell.value = {
+      measureIndex: cell.measureIndex,
+      unitIndex: measure.units.length - 1,
+    };
   }
 
   function deleteSelectedUnit(): void {
@@ -263,11 +290,15 @@ export const useChordSheetStore = defineStore("chordSheet", () => {
     const song = currentSong.value;
     if (!song) return;
     const measure = song.progression[index];
-    if (measure) song.progression.splice(index + 1, 0, structuredClone(measure));
+    if (measure)
+      song.progression.splice(index + 1, 0, structuredClone(measure));
   }
 
   /** 设置指定小节拍号（undefined 清除，回落前文拍号）。 */
-  function setMeasureTimeSignature(index: number, value: TimeSignature | undefined): void {
+  function setMeasureTimeSignature(
+    index: number,
+    value: TimeSignature | undefined,
+  ): void {
     const song = currentSong.value;
     if (!song) return;
     const measure = song.progression[index];

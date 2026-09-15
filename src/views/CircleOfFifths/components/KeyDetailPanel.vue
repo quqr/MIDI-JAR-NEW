@@ -122,7 +122,6 @@ function relationLabel(relation: KeyRelation): string {
 <template>
   <aside class="card bg-base-100 border border-base-300 h-full">
     <div class="card-body p-4 gap-5">
-      
       <header>
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
@@ -171,7 +170,7 @@ function relationLabel(relation: KeyRelation): string {
           }}
         </p>
       </header>
-      
+
       <section>
         <div class="flex items-center justify-between gap-2 mb-2">
           <h3
@@ -212,7 +211,7 @@ function relationLabel(relation: KeyRelation): string {
           </span>
         </div>
       </section>
-      
+
       <section>
         <h3
           class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-2"
@@ -266,7 +265,7 @@ function relationLabel(relation: KeyRelation): string {
           </li>
         </ul>
       </section>
-      
+
       <section>
         <h3
           class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-2"
@@ -294,7 +293,7 @@ function relationLabel(relation: KeyRelation): string {
           </li>
         </ul>
       </section>
-      
+
       <div
         v-if="needsInstrument"
         role="alert"

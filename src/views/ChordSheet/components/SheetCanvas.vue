@@ -1,12 +1,20 @@
 <template>
   <div ref="scrollerEl" class="h-full w-full overflow-auto bg-base-300">
-    <canvas ref="canvasEl" class="block cursor-pointer select-none" @contextmenu.prevent></canvas>
+    <canvas
+      ref="canvasEl"
+      class="block cursor-pointer select-none"
+      @contextmenu.prevent
+    ></canvas>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { computeLayout, loadMusicFont, renderSheet } from "../render/sheetRenderer";
+import {
+  computeLayout,
+  loadMusicFont,
+  renderSheet,
+} from "../render/sheetRenderer";
 import type { BarRange, CellRange, HitRegion } from "../render/sheetRenderer";
 import type { ChordSheetSong } from "../domain/types";
 
@@ -64,7 +72,10 @@ function redraw(): void {
   if (!ctx) return;
   if (scroller.clientWidth === 0 || scroller.clientHeight === 0) return;
   const { width, height } = computeLayout(props.song);
-  const scale = Math.min(scroller.clientWidth / width, scroller.clientHeight / height);
+  const scale = Math.min(
+    scroller.clientWidth / width,
+    scroller.clientHeight / height,
+  );
   const dpr = window.devicePixelRatio || 1;
   const dispW = Math.round(width * scale);
   const dispH = Math.round(height * scale);
@@ -110,7 +121,11 @@ function hitAt(clientX: number, clientY: number): HitRegion | null {
   const y = clientY - rect.top;
   return (
     regions.find(
-      (region) => x >= region.x && x < region.x + region.w && y >= region.y && y < region.y + region.h,
+      (region) =>
+        x >= region.x &&
+        x < region.x + region.w &&
+        y >= region.y &&
+        y < region.y + region.h,
     ) ?? null
   );
 }
@@ -128,7 +143,10 @@ function inSelection(cell: CellRef): boolean {
   const toM = Math.max(a.measureIndex, b.measureIndex);
   if (cell.measureIndex < fromM || cell.measureIndex > toM) return false;
   const uS = cell.measureIndex === a.measureIndex ? a.unitIndex : 0;
-  const uE = cell.measureIndex === b.measureIndex ? b.unitIndex : Number.MAX_SAFE_INTEGER;
+  const uE =
+    cell.measureIndex === b.measureIndex
+      ? b.unitIndex
+      : Number.MAX_SAFE_INTEGER;
   const lo = Math.min(uS, uE);
   const hi = Math.max(uS, uE);
   return cell.unitIndex >= lo && cell.unitIndex <= hi;
@@ -171,12 +189,19 @@ function onPointerMove(event: PointerEvent): void {
   if (!hit) return;
   if (props.editMode) {
     const cell = cellOf(hit);
-    if (dragStartCell && (cell.measureIndex !== dragStartCell.measureIndex || cell.unitIndex !== dragStartCell.unitIndex)) {
+    if (
+      dragStartCell &&
+      (cell.measureIndex !== dragStartCell.measureIndex ||
+        cell.unitIndex !== dragStartCell.unitIndex)
+    ) {
       emit("cursor", cell, true);
     }
   } else if (hit.measureIndex !== dragLastBar) {
     dragLastBar = hit.measureIndex;
-    emit("barsSelected", { start: Math.min(dragStartBar, dragLastBar), end: Math.max(dragStartBar, dragLastBar) });
+    emit("barsSelected", {
+      start: Math.min(dragStartBar, dragLastBar),
+      end: Math.max(dragStartBar, dragLastBar),
+    });
   }
 }
 
@@ -208,7 +233,13 @@ function onContextMenu(event: MouseEvent): void {
 }
 
 watch(
-  [() => props.song, () => props.cursor, () => props.cellSelection, () => props.selectedBars, () => props.editMode],
+  [
+    () => props.song,
+    () => props.cursor,
+    () => props.cellSelection,
+    () => props.selectedBars,
+    () => props.editMode,
+  ],
   redraw,
   { deep: true },
 );

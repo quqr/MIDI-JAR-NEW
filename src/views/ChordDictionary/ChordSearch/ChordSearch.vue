@@ -1,5 +1,4 @@
 <template>
-  
   <div v-if="mode === 'inline'" class="relative" ref="containerRef">
     <div class="relative">
       <Icon
@@ -83,7 +82,7 @@
       </div>
     </Teleport>
   </div>
-  
+
   <div v-else class="relative inline-block">
     <button class="btn btn-sm btn-outline" @click="menuOpen = !menuOpen">
       <Icon name="search" class="w-4 h-4 mr-1" :size="16" />

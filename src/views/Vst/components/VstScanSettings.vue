@@ -30,7 +30,6 @@ function basename(path: string): string {
 <template>
   <section class="flex flex-col gap-3">
     <div class="grid lg:grid-cols-2 gap-3">
-      
       <div
         v-if="props.skipped.length > 0"
         class="border border-base-300 rounded-lg bg-base-200/40 p-3"
@@ -62,7 +61,7 @@ function basename(path: string): string {
           </div>
         </div>
       </div>
-      
+
       <div class="border border-base-300 rounded-lg bg-base-200/40 p-3">
         <h3 class="text-sm font-medium mb-2">{{ t("vst.scanPaths") }}</h3>
         <div class="flex flex-col gap-2">
@@ -103,7 +102,7 @@ function basename(path: string): string {
         </div>
       </div>
     </div>
-    
+
     <p v-if="props.formattedScannedAt" class="text-xs text-base-content/50">
       {{ t("vst.lastScan", { time: props.formattedScannedAt }) }}
     </p>

@@ -32,8 +32,9 @@ function onChangeToneSource(value: ToneSource) {
     vstStore.selectedPluginPath &&
     !vstStore.hasScannedAndEmpty
   ) {
-    void vstStore.selectPlugin(vstStore.selectedPluginPath, true).catch(() => {
-    });
+    void vstStore
+      .selectPlugin(vstStore.selectedPluginPath, true)
+      .catch(() => {});
   }
 }
 function onToggleEditor() {
@@ -75,7 +76,6 @@ const formattedScannedAt = computed(() => {
     <div
       class="w-full max-w-6xl mx-auto px-4 py-5 sm:px-6 flex flex-col gap-4 sm:gap-5"
     >
-      
       <header class="flex flex-wrap items-center gap-3">
         <div
           class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -91,7 +91,7 @@ const formattedScannedAt = computed(() => {
           </p>
         </div>
       </header>
-      
+
       <div
         v-if="!inDesktop"
         class="alert alert-info items-start gap-2"
@@ -104,7 +104,6 @@ const formattedScannedAt = computed(() => {
         </div>
       </div>
       <template v-else>
-        
         <VstStatusPanel
           :tone-source="samplerStore.toneSource"
           :tone-source-options="toneSourceOptions"
@@ -117,7 +116,7 @@ const formattedScannedAt = computed(() => {
           @toggle-editor="onToggleEditor"
           @unload="vstStore.unload()"
         />
-        
+
         <template v-if="samplerStore.toneSource === 'vst'">
           <VstPluginLibrary
             :plugins="vstStore.plugins"
@@ -139,7 +138,7 @@ const formattedScannedAt = computed(() => {
             @remove-path="vstStore.removeScanPath($event)"
           />
         </template>
-        
+
         <section
           v-if="samplerStore.toneSource === 'none'"
           class="card bg-base-100 border border-base-300"
@@ -161,7 +160,7 @@ const formattedScannedAt = computed(() => {
             </div>
           </div>
         </section>
-        
+
         <section
           v-else-if="samplerStore.toneSource === 'sampler'"
           class="card bg-base-100 border border-base-300"

@@ -174,9 +174,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="flex flex-col gap-2">
     <div class="relative">
-      
       <canvas ref="canvasRef" class="h-20 w-full" aria-hidden="true" />
-      
+
       <div class="absolute inset-0 flex">
         <button
           v-for="(_accent, index) in accents"
@@ -192,7 +191,7 @@ onBeforeUnmount(() => {
       <p class="text-xs text-base-content/45">
         {{ $t("metronome.accent.hint") }}
       </p>
-      
+
       <div
         class="hidden sm:flex items-center gap-3 text-[11px] text-base-content/40"
       >
