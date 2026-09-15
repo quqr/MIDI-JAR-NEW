@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory, RouteRecordRaw } from "vue-router";
 import AppLayout from "@/views/Layout/AppLayout.vue";
 import SettingsLayout from "@/views/Settings/Layout/SettingsLayout.vue";
 import i18n from "@/locales/i18n";
-
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
@@ -21,6 +20,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import("@/views/ChordDisplay/ChordDisplay.vue"),
         meta: { title: "nav.chordDisplayWithId", icon: "piano" },
         props: true,
+      },
+      {
+        path: "chord-sheet",
+        name: "chord-sheet",
+        component: () => import("@/views/ChordSheet/views/index.vue"),
+        meta: { title: "nav.chordSheet", icon: "lead-sheet" },
       },
       {
         path: "chord-dictionary",
@@ -90,12 +95,6 @@ const routes: RouteRecordRaw[] = [
         name: "metronome",
         component: () => import("@/views/Metronome/Metronome.vue"),
         meta: { title: "nav.metronome", icon: "metronome" },
-      },
-      {
-        path: "chord-chart",
-        name: "chord-chart",
-        component: () => import("@/views/ChordChart/ChordChart.vue"),
-        meta: { title: "nav.chordChart", icon: "lead-sheet" },
       },
       {
         path: "vst",
@@ -214,12 +213,10 @@ const routes: RouteRecordRaw[] = [
     redirect: "/",
   },
 ];
-
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
 });
-
 router.beforeEach((to) => {
   const titleKey = to.meta?.title;
   if (titleKey && typeof titleKey === "string") {
@@ -229,5 +226,4 @@ router.beforeEach((to) => {
     document.title = translated;
   }
 });
-
 export default router;
