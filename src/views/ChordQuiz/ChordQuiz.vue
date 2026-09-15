@@ -1,7 +1,7 @@
 <template>
   <div class="h-full overflow-y-auto">
     <div class="max-w-2xl mx-auto px-4 py-6 sm:px-6 flex flex-col gap-6">
-      <!-- ===== 标题行 ===== -->
+      
       <header class="flex items-center gap-3">
         <div
           class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -30,8 +30,7 @@
           </p>
         </div>
       </header>
-
-      <!-- ===== 设置面板 ===== -->
+      
       <section
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5"
       >
@@ -52,7 +51,6 @@
               @update:model-value="setDifficulty"
             />
           </fieldset>
-
           <fieldset class="fieldset w-60">
             <legend class="fieldset-legend text-xs">
               {{ $t("quiz.modeLabel") }}
@@ -69,7 +67,6 @@
               @update:model-value="setMode"
             />
           </fieldset>
-
           <fieldset class="fieldset w-56">
             <legend class="fieldset-legend text-xs">
               {{ $t("quiz.displayLabel") }}
@@ -86,7 +83,6 @@
               @update:model-value="setDisplay"
             />
           </fieldset>
-
           <fieldset class="fieldset w-28">
             <legend class="fieldset-legend text-xs">
               {{ $t("quiz.countLabel") }}
@@ -104,8 +100,7 @@
             />
           </fieldset>
         </div>
-
-        <!-- 键盘音域：分段按钮，答题中始终可实时调整 -->
+        
         <div
           class="mt-4 pt-4 border-t border-base-content/10 flex flex-wrap items-center justify-between gap-3"
         >
@@ -132,7 +127,6 @@
               </button>
             </div>
           </div>
-
           <button
             v-if="!sessionActive"
             type="button"
@@ -151,8 +145,7 @@
           </button>
         </div>
       </section>
-
-      <!-- ===== 结算成绩单 ===== -->
+      
       <section
         v-if="sessionDone"
         class="card bg-base-100 shadow-sm border border-base-content/10 p-6 sm:p-8 space-y-6"
@@ -175,8 +168,7 @@
           </svg>
           {{ $t("quiz.sessionDone") }}
         </h2>
-
-        <!-- 正确率环形 + 关键指标 -->
+        
         <div class="flex flex-wrap items-center justify-center gap-6">
           <div
             class="radial-progress text-primary"
@@ -218,8 +210,7 @@
             </div>
           </div>
         </div>
-
-        <!-- 逐题结果小条 -->
+        
         <div
           v-if="perQuestion.length"
           class="flex items-end justify-center gap-1 h-14"
@@ -243,7 +234,6 @@
             :title="quizItemTip(item)"
           />
         </div>
-
         <div class="flex justify-center gap-3 flex-wrap">
           <button
             type="button"
@@ -268,13 +258,12 @@
           </button>
         </div>
       </section>
-
-      <!-- ===== 核心答题卡 ===== -->
+      
       <section
         v-if="!sessionDone && currentQuestion"
         class="card bg-base-100 shadow-sm border border-base-content/10 p-4 sm:p-6 space-y-5"
       >
-        <!-- 进度行 -->
+        
         <div class="flex items-center gap-3">
           <span class="badge badge-soft badge-sm whitespace-nowrap">
             {{ $t(`quiz.mode.${currentQuestion.mode}`) }}
@@ -296,7 +285,6 @@
             </span>
           </div>
         </div>
-
         <QuestionDisplay
           :question="currentQuestion"
           :display-mode="settingsDisplay"
@@ -305,9 +293,7 @@
           :sound-ready="soundReady"
           @play="handlePlay"
         />
-
         <div class="divider my-0.5" role="presentation"></div>
-
         <AnswerOptions
           :options="currentQuestion.options"
           :correct-index="currentQuestion.correctIndex"
@@ -315,7 +301,6 @@
           :selected-index="selectedIndex"
           @select="handleSelect"
         />
-
         <div
           v-if="answered"
           class="flex items-center justify-center gap-2 text-sm"
@@ -351,8 +336,7 @@
             }}</span>
           </span>
         </div>
-
-        <!-- 底部导航 -->
+        
         <div class="flex items-center justify-between gap-3 pt-1">
           <button
             type="button"
@@ -376,8 +360,7 @@
           </button>
         </div>
       </section>
-
-      <!-- ===== 未开始 ===== -->
+      
       <section
         v-if="!sessionDone && !currentQuestion"
         class="card bg-base-100 shadow-sm border border-base-content/10 py-14 flex flex-col items-center gap-3 text-center"
@@ -405,9 +388,7 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
-// 和弦测验主页面：设置面板（键盘音域随时可调）+ 核心答题卡 + 上下题导航 + 结算
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -423,11 +404,9 @@ import QuestionDisplay from "./components/QuestionDisplay.vue";
 import AnswerOptions from "./components/AnswerOptions.vue";
 import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
-
 const router = useRouter();
 const samplerStore = useSamplerStore();
 const { t } = useI18n();
-
 const quiz = useChordQuiz();
 const {
   settings,
@@ -442,8 +421,6 @@ const {
   accuracy,
   avgTime,
 } = quiz;
-
-// ── 设置面板本地状态（难度/模式/展示/题数开始前可编辑，进行中锁定；键盘音域始终可调） ──
 const difficulty = ref<QuizDifficulty>(settings.value.difficulty);
 const mode = ref<QuizMode | "mix">(
   settings.value.modes.length > 1
@@ -455,13 +432,10 @@ const questionCount = ref<5 | 10 | 20>(settings.value.questionCount);
 const keyboardRange = ref<KeyboardRange>(
   settings.value.keyboardRange ?? "medium",
 );
-
-// ── 设置面板选项滑条（替代原 select）：组件值域为 0..n-1 索引，领域值不进入滑条 ──
 const difficultyOptions = ["easy", "intermediate", "expert"] as const;
 const modeOptions = ["visual", "scrambled", "aural", "mix"] as const;
 const displayOptions = ["auto", "keyboard", "notation", "both"] as const;
 const questionCountOptions = [5, 10, 20] as const;
-
 const difficultyIndex = computed(() =>
   Math.max(0, difficultyOptions.indexOf(difficulty.value)),
 );
@@ -472,7 +446,6 @@ const displayIndex = computed(() =>
 const questionCountIndex = computed(() =>
   Math.max(0, questionCountOptions.indexOf(questionCount.value)),
 );
-
 const difficultyLabels = computed(() =>
   difficultyOptions.map((k) => t(`quiz.difficulty.${k}`)),
 );
@@ -481,7 +454,6 @@ const displayLabels = computed(() =>
   displayOptions.map((k) => t(`quiz.display.${k}`)),
 );
 const questionCountLabels = questionCountOptions.map(String);
-
 function setDifficulty(index: RangeSliderValue) {
   const v = difficultyOptions[Number(index)];
   if (v) difficulty.value = v;
@@ -498,15 +470,11 @@ function setQuestionCount(index: RangeSliderValue) {
   const v = questionCountOptions[Number(index)];
   if (v !== undefined) questionCount.value = v;
 }
-
-/** 键盘音域分段按钮选项 */
 const RANGE_OPTIONS: readonly KeyboardRange[] = [
   "narrow",
   "medium",
   "wide",
 ] as const;
-
-// 一轮结束后，将本地设置面板与最近一轮的生效设置对齐
 watch(settings, (value) => {
   difficulty.value = value.difficulty;
   mode.value = value.modes.length > 1 ? "mix" : (value.modes[0] ?? "visual");
@@ -514,26 +482,18 @@ watch(settings, (value) => {
   keyboardRange.value = value.keyboardRange ?? "medium";
   questionCount.value = value.questionCount;
 });
-
-/** 会话进行中（有题且未结束） — 期间锁定难度/模式/展示/题数 */
 const sessionActive = computed(
   () => currentQuestion.value !== null && !sessionDone.value,
 );
 const isLast = computed(() => questionIndex.value >= totalCount.value - 1);
-
-/** 已作答题数（进度条按作答进度而非题目序号推进） */
 const answeredCount = computed(
   () => answers.value.filter((a) => a !== null).length,
 );
-
-/** 生效的展示设置（aural 时由 QuestionDisplay 强制隐藏视觉） */
 const settingsDisplay = computed(() =>
   sessionActive.value ? settings.value.display : display.value,
 );
 const soundEnabled = computed(() => samplerStore.soundEnabled);
 const soundReady = computed(() => samplerStore.isReady);
-
-/** 逐题结果（含耗时与正误），供结算条渲染 */
 const perQuestion = computed(() => {
   const questions = quiz.questions.value;
   const answerTimes = quiz.answerTimes.value;
@@ -546,13 +506,10 @@ const perQuestion = computed(() => {
     };
   });
 });
-
-/** 根据模式选择解析出题模式集合 */
 function resolveModes(selected: QuizMode | "mix"): QuizMode[] {
   if (selected === "mix") return ["visual", "scrambled", "aural"];
   return [selected];
 }
-
 function start() {
   quiz.startSession({
     difficulty: difficulty.value,
@@ -562,39 +519,29 @@ function start() {
     questionCount: questionCount.value,
   });
 }
-
 function handleSelect(index: number) {
   quiz.selectAnswer(index);
 }
-
 function handlePrev() {
   quiz.prev();
 }
-
 function handleNext() {
   quiz.next();
 }
-
 function handlePlay() {
   quiz.playQuestion();
 }
-
 function restart(sameQuestions: boolean) {
   quiz.restart(sameQuestions);
 }
-
 function goHome() {
   router.push("/home");
 }
-
-/** 逐题耗时条高度（映射到 12–48px） */
 function barHeight(timing: number): string {
   const max = 5000;
   const ratio = Math.min(1, timing / max);
   return `${Math.round(12 + ratio * 36)}px`;
 }
-
-/** 逐题条的 tooltip 文案 */
 function quizItemTip(item: {
   index: number;
   correct: boolean | null;

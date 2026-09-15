@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col h-full gap-4">
-    <!-- 工具栏 -->
+    
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <button class="btn btn-sm btn-outline text-sm" @click="handleRefresh">
@@ -29,8 +29,7 @@
           {{ t("settings.routingSettings.clearAll") }}
         </button>
       </div>
-
-      <!-- 视图切换（segmented control） -->
+      
       <div
         class="flex items-center gap-1 p-1 rounded-lg bg-base-200/50"
         role="tablist"
@@ -58,8 +57,7 @@
         </button>
       </div>
     </div>
-
-    <!-- 空状态 -->
+    
     <div
       v-if="inputs.length === 0 && outputs.length === 0"
       class="flex-1 flex flex-col items-center justify-center gap-4 text-base-content/70"
@@ -78,8 +76,7 @@
         {{ t("settings.routingSettings.refreshDevices") }}
       </button>
     </div>
-
-    <!-- 矩阵视图 -->
+    
     <div
       v-else-if="viewMode === 'matrix'"
       class="flex-1 overflow-x-auto overflow-y-auto rounded-box border border-base-200 bg-base-100"
@@ -163,8 +160,7 @@
         </tbody>
       </table>
     </div>
-
-    <!-- 流程图视图（高级模式） -->
+    
     <div
       v-else
       class="flex-1 h-0 p-4 rounded-xl overflow-hidden border border-base-200 bg-base-100"
@@ -178,8 +174,7 @@
         :on-delete-route="handleDeleteRoute"
       />
     </div>
-
-    <!-- 清除路由确认对话框 -->
+    
     <ConfirmDialog
       v-model="showClearConfirm"
       :title="t('settings.routingSettings.clearConfirmTitle')"
@@ -189,8 +184,7 @@
       variant="error"
       @confirm="doClearAndRefresh"
     />
-
-    <!-- 添加虚拟端口模态框 -->
+    
     <dialog
       :class="['modal', { 'modal-open': showVirtualPortModal }]"
       @close="showVirtualPortModal = false"
@@ -256,7 +250,6 @@
     </dialog>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -274,10 +267,8 @@ import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import MidiFlowGraph from "./MidiFlowGraph.vue";
-
 const { t } = useI18n();
 const routingStore = useMidiRoutingStore();
-
 const { inputs, outputs, wires, routes } = storeToRefs(routingStore);
 const {
   addRoute,
@@ -286,47 +277,33 @@ const {
   createVirtualInput,
   createVirtualOutput,
 } = routingStore;
-
 const viewMode = ref<"matrix" | "flow">("matrix");
 const showClearConfirm = ref(false);
 const virtualPortSupported = ref(false);
-
-// Virtual port modal state
 const showVirtualPortModal = ref(false);
 const virtualPortName = ref("");
 const virtualPortType = ref<"input" | "output">("output");
-
-// 虚拟端口类型选项滑条（替代原 radio）：组件值域为 0/1 索引
 const virtualPortTypeIndex = computed(() =>
   virtualPortType.value === "input" ? 0 : 1,
 );
-
 function setVirtualPortType(index: RangeSliderValue) {
   virtualPortType.value = Number(index) === 0 ? "input" : "output";
 }
-
-// Check virtual port support on mount
 onMounted(async () => {
   virtualPortSupported.value = await isVirtualPortSupported();
 });
-
-// 检查输入输出是否已连接
 function isConnected(inputName: string, outputName: string): boolean {
   return routes.value.some(
     (r) => r.input === inputName && r.output === outputName && r.enabled,
   );
 }
-
-// 切换连接状态
 function toggleConnection(inputName: string, outputName: string) {
   const existing = routes.value.find(
     (r) => r.input === inputName && r.output === outputName,
   );
   if (existing) {
-    // 已存在则删除
     deleteRoute(existing);
   } else {
-    // 不存在则添加
     addRoute({
       input: inputName,
       output: outputName,
@@ -335,7 +312,6 @@ function toggleConnection(inputName: string, outputName: string) {
     });
   }
 }
-
 function handleAddRoute(input: string, output: string, type: string) {
   addRoute({
     input,
@@ -344,21 +320,17 @@ function handleAddRoute(input: string, output: string, type: string) {
     enabled: true,
   });
 }
-
 function handleDeleteRoute(route: MidiRoute) {
   deleteRoute(route);
 }
-
 async function handleRefresh() {
   await routingStore.refreshDevices();
   routingStore.createDefaultRoutes();
   routingStore.syncRoutesToMain();
 }
-
 async function handleClearAndRefresh() {
   showClearConfirm.value = true;
 }
-
 async function doClearAndRefresh() {
   await routingStore.clearRoutes();
   routingStore.clearNodePositions();
@@ -367,41 +339,33 @@ async function doClearAndRefresh() {
   routingStore.createDefaultRoutes();
   routingStore.syncRoutesToMain();
 }
-
 async function handleCreateVirtualPort() {
   const name = virtualPortName.value.trim();
   if (!name) return;
-
   try {
     if (virtualPortType.value === "input") {
       await createVirtualInput(name);
     } else {
       await createVirtualOutput(name);
     }
-    // Reset form and close modal
     virtualPortName.value = "";
     showVirtualPortModal.value = false;
-    // Refresh devices to show the new virtual port
     await routingStore.refreshDevices();
   } catch (error) {
     console.error("Failed to create virtual port:", error);
   }
 }
-
 vueOnMounted(async () => {
   await routingStore.initialize();
   routingStore.startPolling(3000);
 });
-
 onUnmounted(() => {
   routingStore.cleanup();
 });
-
 onActivated(async () => {
   await routingStore.refreshDevices();
   routingStore.startPolling(3000);
 });
-
 onDeactivated(() => {
   routingStore.stopPolling();
 });

@@ -1,6 +1,6 @@
 <template>
   <div v-if="question" class="w-full flex flex-col items-center gap-3">
-    <!-- 展示区：按 mode 与 displayMode 计算是否渲染视觉提示 -->
+    
     <div
       v-if="showNotation || showKeyboard"
       class="w-full bg-base-200/60 rounded-2xl px-3 py-3 space-y-3"
@@ -17,7 +17,6 @@
           :style="notationStyle"
         />
       </div>
-
       <div v-if="showKeyboard" class="w-full h-40 overflow-hidden">
         <PianoKeyboard
           id="quiz-keyboard"
@@ -29,8 +28,7 @@
         />
       </div>
     </div>
-
-    <!-- 播放控制：aural 模式为主要交互，其余模式为辅助收听 -->
+    
     <div class="flex items-center gap-3">
       <button
         type="button"
@@ -54,9 +52,7 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
-// 题目展示区：按模式渲染五线谱 / 钢琴 / 播放按钮
 import { computed } from "vue";
 import { Notation } from "@/components/Notation/";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
@@ -68,12 +64,10 @@ import {
 } from "@/components/Notation/utils";
 import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
 import type { DisplayMode, KeyboardRange, QuizQuestion } from "@/types";
-
 const props = withDefaults(
   defineProps<{
     question: QuizQuestion;
     displayMode: DisplayMode;
-    /** 键盘显示音域档位（控制琴键数量，答题中可实时调整） */
     keyboardRange: KeyboardRange;
     soundEnabled: boolean;
     soundReady: boolean;
@@ -85,17 +79,12 @@ const props = withDefaults(
     soundReady: false,
   },
 );
-
 const emit = defineEmits<{
   play: [];
 }>();
-
 const settingsStore = useSettingsStore();
-
 const isAural = computed(() => props.question.mode === "aural");
 const canPlay = computed(() => props.soundEnabled && props.soundReady);
-
-/** 听觉模式恒不渲染任何视觉提示；auto 对非听觉模式等效于 both */
 const effectiveDisplay = computed<"keyboard" | "notation" | "both" | "none">(
   () => {
     if (isAural.value) return "none";
@@ -104,7 +93,6 @@ const effectiveDisplay = computed<"keyboard" | "notation" | "both" | "none">(
     return props.displayMode;
   },
 );
-
 const showNotation = computed(
   () =>
     effectiveDisplay.value === "notation" || effectiveDisplay.value === "both",
@@ -113,7 +101,6 @@ const showKeyboard = computed(
   () =>
     effectiveDisplay.value === "keyboard" || effectiveDisplay.value === "both",
 );
-
 const staffClef = computed(() => settingsStore.settings.notation.staffClef);
 const staffTranspose = computed(
   () => settingsStore.settings.notation.staffTranspose,
@@ -127,14 +114,11 @@ const notationLayout = computed(() =>
 const notationStyle = computed(() =>
   mergeStyleConfig(settingsStore.settings.notation.style),
 );
-
-/** 键盘音域档位 → 起止音（琴键数量：窄 13 / 中 25 / 宽 29） */
 const KEYBOARD_RANGES: Record<KeyboardRange, { from: string; to: string }> = {
   narrow: { from: "C4", to: "C5" },
   medium: { from: "C3", to: "C5" },
   wide: { from: "C3", to: "B5" },
 };
-
 const keyboard = computed(
   () =>
     ({
@@ -142,7 +126,6 @@ const keyboard = computed(
       ...KEYBOARD_RANGES[props.keyboardRange],
     }) as ReturnType<typeof createKeyboardSettingsFromPiano>,
 );
-
 function handlePlay() {
   emit("play");
 }

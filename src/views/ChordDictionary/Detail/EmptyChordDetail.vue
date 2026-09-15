@@ -45,16 +45,12 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
-
 interface Props {
   chordName?: string;
 }
-
 defineProps<Props>();
-
 const { t } = useI18n();
 </script>

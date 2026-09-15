@@ -17,7 +17,6 @@
     <span class="cp-trigger-hex">{{ triggerHex }}</span>
     <Icon name="chevron-down" :size="12" class="opacity-60" />
   </button>
-
   <Teleport to="body">
     <div
       v-if="open"
@@ -29,7 +28,7 @@
       :style="panelStyle"
       @keydown.stop
     >
-      <!-- 预览 + 当前值 + 吸管 + 复制 -->
+      
       <div class="cp-header">
         <span
           class="cp-preview"
@@ -88,8 +87,7 @@
           </svg>
         </button>
       </div>
-
-      <!-- 色环（外圈色相）+ 内三角（饱和度/明度） -->
+      
       <div ref="wheelRef" class="cp-wheel" @pointerdown="onWheelDown">
         <canvas
           ref="triCanvasRef"
@@ -106,8 +104,7 @@
           @click.stop="applyHex(compHex)"
         />
       </div>
-
-      <!-- 透明度滑条（0-255，与 RGB 通道量纲一致） -->
+      
       <input
         v-if="alpha"
         ref="alphaSliderRef"
@@ -120,8 +117,7 @@
         :aria-label="t('colorPicker.channels.a')"
         @input="onAlphaSlider"
       />
-
-      <!-- 滑块模式选择 -->
+      
       <div class="tabs tabs-box tabs-sm">
         <button
           v-for="m in modes"
@@ -134,8 +130,7 @@
           {{ t(`colorPicker.modes.${m}`) }}
         </button>
       </div>
-
-      <!-- 通道滑块组 -->
+      
       <div class="cp-sliders">
         <label v-for="ch in sliderChannels" :key="ch.key" class="cp-slider-row">
           <span class="cp-slider-label">{{ ch.key }}</span>
@@ -159,8 +154,7 @@
           />
         </label>
       </div>
-
-      <!-- 最近使用 -->
+      
       <template v-if="recents.length > 0">
         <p class="cp-section-label">{{ t("colorPicker.palette.recent") }}</p>
         <div class="cp-swatches cp-swatches--6">
@@ -176,8 +170,7 @@
           />
         </div>
       </template>
-
-      <!-- 和谐色系 -->
+      
       <p class="cp-section-label">{{ t("colorPicker.harmonies.title") }}</p>
       <div class="cp-harmonies">
         <div v-for="h in harmonyGroups" :key="h.name" class="cp-harmony-row">
@@ -202,8 +195,7 @@
           </div>
         </div>
       </div>
-
-      <!-- 明暗阶 -->
+      
       <p class="cp-section-label">
         {{ t("colorPicker.scales.tints") }} /
         {{ t("colorPicker.scales.shades") }}
@@ -235,7 +227,6 @@
     </div>
   </Teleport>
 </template>
-
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -267,54 +258,27 @@ import {
   type HsvState,
   type WheelPoint,
 } from "./colorPicker";
-
-// ============================================================================
-// Props / Emits
-// ============================================================================
-
 interface Props {
-  /** v-model：#rrggbb；alpha 启用时 #rrggbbaa；容忍脏值（transparent/null） */
   modelValue: string | null;
-  /** 启用透明度（面板含透明度滑条，emit 8 位 hex） */
   alpha?: boolean;
   disabled?: boolean;
-  /** 触发器 a11y 标签（缺省用 i18n 的 panelLabel） */
   ariaLabel?: string;
 }
-
 const props = withDefaults(defineProps<Props>(), {
   alpha: false,
   disabled: false,
   ariaLabel: undefined,
 });
-
 const emit = defineEmits<{
   "update:modelValue": [value: string];
 }>();
-
 const { t } = useI18n();
-
-// ============================================================================
-// 色轮几何常量
-// ============================================================================
-
-/** 色环外径（css px） */
 const WHEEL_SIZE = 216;
-/** 色环厚度（css px） */
 const RING_WIDTH = 14;
-/** 三角外接圆半径（css px，须小于 WHEEL_SIZE/2 - RING_WIDTH） */
 const TRI_RADIUS = 88;
-/** 三角画布 CSS 尺寸 */
 const TRI_CANVAS = TRI_RADIUS * 2 + 2;
-/** 色环指针所在半径（环厚中线） */
 const HUE_POINTER_R = WHEEL_SIZE / 2 - RING_WIDTH / 2;
-/** 环内孔半径（三角拾取与色环拾取的分界） */
 const HOLE_RADIUS = WHEEL_SIZE / 2 - RING_WIDTH;
-
-// ============================================================================
-// 面板状态
-// ============================================================================
-
 const open = ref(false);
 const hsv = reactive<HsvState>({ h: 0, s: 0, v: 0, a: 1 });
 const mode = ref<ColorMode>("hsv");
@@ -322,21 +286,16 @@ const previewHex = ref<string | null>(null);
 const recents = ref<string[]>([]);
 const copied = ref(false);
 const modes: ColorMode[] = ["rgb", "hsv", "hsl"];
-
 const triggerRef = ref<HTMLButtonElement>();
 const alphaSliderRef = ref<HTMLInputElement>();
 const panelRef = ref<HTMLElement>();
 const wheelRef = ref<HTMLDivElement>();
 const triCanvasRef = ref<HTMLCanvasElement>();
 const panelStyle = reactive({ left: "0px", top: "0px" });
-
 const eyedropperSupported = isEyeDropperSupported();
-
-/** 展示色（和谐色 hover 预览优先） */
 const displayHex = computed(
   () => previewHex.value ?? hsvToHex(hsv, props.alpha),
 );
-/** 触发器色块颜色（脏值回落为透明，仅棋盘格） */
 const triggerColor = computed(() =>
   props.modelValue && isValidHexColor(props.modelValue)
     ? props.modelValue
@@ -347,18 +306,12 @@ const triggerHex = computed(() =>
     ? props.modelValue.toLowerCase()
     : "—",
 );
-
-/** 当前色相下的三角顶点（相对圆心） */
 const verts = computed(() => triangleVertices(hsv.h, TRI_RADIUS));
-
-/** 当前色相的互补色 hex（同 s/v，色相 +180°） */
 const compHex = computed(() =>
   hsvToHex({ h: (hsv.h + 180) % 360, s: hsv.s, v: hsv.v, a: 1 }, false),
 );
-
 const tintScale = computed(() => tints(hsvToHex(hsv, false)));
 const shadeScale = computed(() => shades(hsvToHex(hsv, false)));
-
 const HARMONY_LIST: { name: HarmonyName; label: string }[] = [
   { name: "complementary", label: "complementary" },
   { name: "analogous", label: "analogous" },
@@ -366,39 +319,24 @@ const HARMONY_LIST: { name: HarmonyName; label: string }[] = [
   { name: "splitComplementary", label: "splitComplementary" },
   { name: "tetradic", label: "tetradic" },
 ];
-
 const harmonyGroups = computed(() =>
   HARMONY_LIST.map((h) => ({
     ...h,
     colors: harmonyColors(hsvToHex(hsv, false), h.name),
   })).filter((h) => h.colors.length > 0),
 );
-
-// ============================================================================
-// 提交与预览
-// ============================================================================
-
-/** 以当前 HSV 状态提交 v-model（持续 emit，与原生 input 的 @input 语义一致） */
 function commit(): void {
   emit("update:modelValue", hsvToHex(hsv, props.alpha));
 }
-
-/** 应用一个 hex（最近使用/和谐色/明暗阶/互补标记点击） */
 function applyHex(hex: string): void {
   previewHex.value = null;
   const next = hexToHsv(hex);
   hsv.h = next.h;
   hsv.s = next.s;
   hsv.v = next.v;
-  // 关闭 alpha 时忽略来源色的透明度
   hsv.a = props.alpha ? next.a : 1;
   commit();
 }
-
-// ============================================================================
-// 色环 + 三角交互
-// ============================================================================
-
 const huePointerStyle = computed(() => {
   const rad = (hsv.h * Math.PI) / 180;
   const x = Math.sin(rad) * HUE_POINTER_R;
@@ -409,7 +347,6 @@ const huePointerStyle = computed(() => {
     backgroundColor: hsvToHex({ h: hsv.h, s: 1, v: 1, a: 1 }, false),
   };
 });
-
 const cursorStyle = computed(() => {
   const p = svToPoint(hsv.s, hsv.v, verts.value);
   return {
@@ -418,8 +355,6 @@ const cursorStyle = computed(() => {
     backgroundColor: displayHex.value,
   };
 });
-
-/** 互补标记：取色点关于圆心的点对称位置（钳制回三角形内），填充互补色 */
 const compMarkerStyle = computed(() => {
   const p = svToPoint(hsv.s, hsv.v, verts.value);
   const mirrored = clampToTriangle({ x: -p.x, y: -p.y }, verts.value);
@@ -429,19 +364,15 @@ const compMarkerStyle = computed(() => {
     backgroundColor: compHex.value,
   };
 });
-
-/** 色相变化时重绘三角（色相决定三角形的三顶点配色） */
 watch(
   () => hsv.h,
   () => renderTriangle(),
 );
-
 function renderTriangle(): void {
   const canvas = triCanvasRef.value;
   if (!canvas) return;
   drawHsvTriangle(canvas, hsv.h, TRI_CANVAS, TRI_RADIUS);
 }
-
 function wheelOffset(e: PointerEvent): WheelPoint {
   const rect = wheelRef.value!.getBoundingClientRect();
   return {
@@ -449,12 +380,10 @@ function wheelOffset(e: PointerEvent): WheelPoint {
     y: e.clientY - rect.top - rect.height / 2,
   };
 }
-
 function onWheelDown(e: PointerEvent): void {
   const el = wheelRef.value;
   if (!el) return;
   const p = wheelOffset(e);
-  // 落在环上（内孔半径之外）→ 调色相；落在内孔 → 调 s/v
   const kind = Math.hypot(p.x, p.y) >= HOLE_RADIUS ? "hue" : "sv";
   el.setPointerCapture(e.pointerId);
   const move = (ev: PointerEvent) => {
@@ -479,11 +408,6 @@ function onWheelDown(e: PointerEvent): void {
   el.addEventListener("pointercancel", up);
   move(e);
 }
-
-// ============================================================================
-// 滑块 / 输入
-// ============================================================================
-
 function colordRgb(): { r: number; g: number; b: number } {
   const parsed = parseColor(hsvToHex(hsv, false));
   return {
@@ -492,11 +416,9 @@ function colordRgb(): { r: number; g: number; b: number } {
     b: Math.round((parsed?.b ?? 0) * 255),
   };
 }
-
 function hslOf(hex: string): { h: number; s: number; l: number } {
   const parsed = parseColor(hex);
   if (!parsed) return { h: 0, s: 0, l: 0 };
-  // RGB → HSL（标准公式，s/l 输出 0-100）
   const r = parsed.r;
   const g = parsed.g;
   const b = parsed.b;
@@ -514,19 +436,14 @@ function hslOf(hex: string): { h: number; s: number; l: number } {
   }
   return { h, s: s * 100, l: l * 100 };
 }
-
 interface SliderChannel {
   key: string;
   value: number;
   max: number;
-  /** 轨道背景：沿该通道的当前颜色梯度 */
   track: string;
 }
-
-/** 色相彩虹梯度（H 通道轨道） */
 const HUE_TRACK =
   "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)";
-
 const sliderChannels = computed<SliderChannel[]>(() => {
   const list: SliderChannel[] = [];
   const h = Math.round(hsv.h);
@@ -605,16 +522,12 @@ const sliderChannels = computed<SliderChannel[]>(() => {
   }
   return list;
 });
-
-/** 通道滑条 inline 样式：A 通道用棋盘格+透明度渐变，其余用通道梯度；一律关闭 daisyUI 填充 */
 function channelRangeStyle(ch: SliderChannel): Record<string, string> {
   if (ch.key === "A") {
     return { ...alphaTrackStyle.value, "--range-fill": "0" };
   }
   return { background: ch.track, "--range-fill": "0" };
 }
-
-/** 滑块/数字输入统一处理 */
 function onSliderInput(ch: SliderChannel, e: Event): void {
   const raw = Number((e.target as HTMLInputElement).value) || 0;
   const v = Math.max(0, Math.min(ch.max, raw));
@@ -648,8 +561,6 @@ function onSliderInput(ch: SliderChannel, e: Event): void {
   }
   commit();
 }
-
-/** HSL（h 0-360，s/l 0-100）→ 0-255 RGB（标准公式） */
 function hslToRgb(next: { h: number; s: number; l: number }): {
   r: number;
   g: number;
@@ -674,8 +585,6 @@ function hslToRgb(next: { h: number; s: number; l: number }): {
     b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
   };
 }
-
-/** 0-255 RGB 写回 HSV 状态（保持当前 alpha） */
 function applyRgb(next: { r: number; g: number; b: number }): void {
   const hex = rgbToHex(next.r, next.g, next.b);
   const nextHsv = hexToHsv(hex);
@@ -683,7 +592,6 @@ function applyRgb(next: { r: number; g: number; b: number }): void {
   hsv.s = nextHsv.s;
   hsv.v = nextHsv.v;
 }
-
 const alphaTrackStyle = computed(() => {
   const { r, g, b } = colordRgb();
   return {
@@ -691,19 +599,18 @@ const alphaTrackStyle = computed(() => {
     "background-size": "auto, 10px 10px",
   };
 });
-
 function onAlphaSlider(e: Event): void {
   hsv.a = Number((e.target as HTMLInputElement).value) / 255;
   commit();
 }
-
-/** 独立 alpha 滑条反映当前 hsv.a（外部 applyHex/通道修改后同步） */
 watch(open, (v) => {
   if (v) {
-    alphaSliderRef.value?.setAttribute("value", String(Math.round(hsv.a * 255)));
+    alphaSliderRef.value?.setAttribute(
+      "value",
+      String(Math.round(hsv.a * 255)),
+    );
   }
 });
-
 function onHexInput(e: Event): void {
   const raw = (e.target as HTMLInputElement).value.trim().toLowerCase();
   const withHash = raw.startsWith("#") ? raw : `#${raw}`;
@@ -713,13 +620,7 @@ function onHexInput(e: Event): void {
     );
     commit();
   }
-  // 非法输入不写回，:value 绑定会自动还原显示
 }
-
-// ============================================================================
-// 复制 / 吸管
-// ============================================================================
-
 function formatString(): string {
   const hex = hsvToHex(hsv, props.alpha);
   const parsed = parseColor(hex);
@@ -743,35 +644,26 @@ function formatString(): string {
     ? `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%, ${Number(a.toFixed(2))})`
     : `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`;
 }
-
 async function copyFormat(): Promise<void> {
   try {
     await navigator.clipboard.writeText(formatString());
     copied.value = true;
     setTimeout(() => (copied.value = false), 1200);
   } catch {
-    // 剪贴板不可用时静默失败
   }
 }
-
 async function onEyedropper(): Promise<void> {
   const hex = await pickColorWithEyeDropper();
   if (hex) {
     applyHex(hex);
   }
 }
-
-// ============================================================================
-// 开合 / 定位 / 全局监听
-// ============================================================================
-
 async function toggle(): Promise<void> {
   if (props.disabled) return;
   if (open.value) {
     closePanel();
     return;
   }
-  // 从 modelValue 初始化面板状态（脏值兜底黑）
   const parsed = parseColor(props.modelValue);
   if (parsed && parsed.a > 0) {
     const hex = rgbToHex(
@@ -800,7 +692,6 @@ async function toggle(): Promise<void> {
   panelRef.value?.focus();
   addListeners();
 }
-
 function closePanel(): void {
   if (!open.value) return;
   open.value = false;
@@ -810,7 +701,6 @@ function closePanel(): void {
   saveRecentColors(recents.value);
   triggerRef.value?.focus();
 }
-
 function position(): void {
   const tr = triggerRef.value;
   const panel = panelRef.value;
@@ -826,7 +716,6 @@ function position(): void {
   panelStyle.left = `${left}px`;
   panelStyle.top = `${top}px`;
 }
-
 function onDocPointerDown(e: PointerEvent): void {
   const target = e.target as Node;
   if (panelRef.value?.contains(target) || triggerRef.value?.contains(target)) {
@@ -834,29 +723,23 @@ function onDocPointerDown(e: PointerEvent): void {
   }
   closePanel();
 }
-
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === "Escape") {
-    // capture 相位 + stopPropagation：避免设置抽屉的 window keydown 监听把抽屉一起关掉
     e.preventDefault();
     e.stopPropagation();
     closePanel();
   }
 }
-
 function onScrollOrResize(): void {
   position();
 }
-
 function addListeners(): void {
   document.addEventListener("pointerdown", onDocPointerDown, true);
   document.addEventListener("keydown", onKeydown, true);
-  // capture 相位才能捕获抽屉卡片 overflow-y-auto 的内部滚动
   document.addEventListener("scroll", onScrollOrResize, true);
   window.addEventListener("resize", onScrollOrResize);
   window.addEventListener("blur", onWindowBlur);
 }
-
 function removeListeners(): void {
   document.removeEventListener("pointerdown", onDocPointerDown, true);
   document.removeEventListener("keydown", onKeydown, true);
@@ -864,14 +747,11 @@ function removeListeners(): void {
   window.removeEventListener("resize", onScrollOrResize);
   window.removeEventListener("blur", onWindowBlur);
 }
-
 function onWindowBlur(): void {
   closePanel();
 }
 </script>
-
 <style scoped>
-/* 触发器：色块 + hex 文本 + chevron */
 .cp-trigger {
   display: inline-flex;
   align-items: center;
@@ -898,8 +778,6 @@ function onWindowBlur(): void {
   min-width: 4.5rem;
   text-align: left;
 }
-
-/* 色块通用 */
 .cp-swatch {
   width: 1.5rem;
   height: 1.25rem;
@@ -907,14 +785,10 @@ function onWindowBlur(): void {
   border: 1px solid var(--color-base-300, oklch(0.92 0 0));
   flex-shrink: 0;
 }
-
-/* 透明棋盘格 */
 .cp-checker {
   background-image: repeating-conic-gradient(#b0b0b0 0% 25%, #d0d0d0 0% 50%);
   background-size: 10px 10px;
 }
-
-/* 面板 */
 .cp-panel {
   position: fixed;
   width: 18rem;
@@ -926,8 +800,6 @@ function onWindowBlur(): void {
   flex-direction: column;
   gap: 0.5rem;
 }
-
-/* 预览行 */
 .cp-header {
   display: flex;
   align-items: center;
@@ -958,8 +830,6 @@ function onWindowBlur(): void {
   width: 1rem;
   height: 1rem;
 }
-
-/* 色环 + 三角 */
 .cp-wheel {
   position: relative;
   width: 216px;
@@ -980,7 +850,6 @@ function onWindowBlur(): void {
     #f00 360deg
   );
 }
-/* 环内孔（覆盖中央，露出面板底色） */
 .cp-wheel::after {
   content: "";
   position: absolute;
@@ -1017,7 +886,6 @@ function onWindowBlur(): void {
   pointer-events: none;
   z-index: 3;
 }
-/* 互补色标记：虚线描边小圆（与取色光标明确区分），点击应用互补色 */
 .cp-comp-marker {
   position: absolute;
   width: 11px;
@@ -1029,8 +897,6 @@ function onWindowBlur(): void {
   z-index: 3;
   cursor: pointer;
 }
-
-/* 通道滑块组 */
 .cp-sliders {
   display: flex;
   flex-direction: column;
@@ -1057,8 +923,6 @@ function onWindowBlur(): void {
   text-align: center;
   padding: 0 0.25rem;
 }
-
-/* 头部 HEX 输入 */
 .cp-hex-input {
   flex: 1;
   min-width: 0;
@@ -1070,7 +934,6 @@ function onWindowBlur(): void {
 .cp-hex-input:focus {
   outline: none;
 }
-/* 隐藏 number input 的步进箭头 */
 .cp-slider-num::-webkit-outer-spin-button,
 .cp-slider-num::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -1080,16 +943,12 @@ function onWindowBlur(): void {
   -moz-appearance: textfield;
   appearance: textfield;
 }
-
-/* 分节标签 */
 .cp-section-label {
   font-size: 0.6875rem;
   opacity: 0.6;
   margin-top: 0.125rem;
   flex-shrink: 0;
 }
-
-/* 色板网格 */
 .cp-swatches {
   display: grid;
   gap: 0.25rem;
@@ -1112,8 +971,6 @@ function onWindowBlur(): void {
   width: 1.5rem;
   aspect-ratio: 1;
 }
-
-/* 和谐色 */
 .cp-harmonies {
   display: flex;
   flex-direction: column;
@@ -1135,8 +992,6 @@ function onWindowBlur(): void {
   display: flex;
   gap: 0.25rem;
 }
-
-/* 明暗阶 */
 .cp-scale {
   display: grid;
   grid-template-columns: repeat(9, 1fr);

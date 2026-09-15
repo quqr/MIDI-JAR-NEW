@@ -8,26 +8,15 @@
     {{ fps }} FPS
   </div>
 </template>
-
 <script setup lang="ts">
-/**
- * 全局帧率悬浮显示（界面左上角、导航栏正下方，所有页面生效）。
- * 开关在「设置 → 通用」中（general.showFps）。
- *
- * 性能：仅开启时运行 rAF 计数循环，每 500ms 汇总一次帧数并更新一次文本，
- * 计数过程零 DOM 操作；关闭时循环完全停止。
- */
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useSettingsStore } from "@/stores/settings";
-
 const settingsStore = useSettingsStore();
 const enabled = computed(() => settingsStore.settings.general.showFps === true);
-
 const fps = ref(0);
 let rafId = 0;
 let frames = 0;
 let windowStart = 0;
-
 function tick(now: number): void {
   frames++;
   if (windowStart === 0) {
@@ -39,21 +28,18 @@ function tick(now: number): void {
   }
   rafId = requestAnimationFrame(tick);
 }
-
 function start(): void {
   stop();
   frames = 0;
   windowStart = 0;
   rafId = requestAnimationFrame(tick);
 }
-
 function stop(): void {
   if (rafId) {
     cancelAnimationFrame(rafId);
     rafId = 0;
   }
 }
-
 watch(
   enabled,
   (on) => {
@@ -62,6 +48,5 @@ watch(
   },
   { immediate: true },
 );
-
 onUnmounted(stop);
 </script>

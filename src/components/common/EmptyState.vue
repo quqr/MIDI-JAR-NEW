@@ -17,11 +17,9 @@
     <slot name="action" />
   </div>
 </template>
-
 <script setup lang="ts">
 import Icon from "@/components/Icon/Icon.vue";
 import type { IconName } from "@/components/Icon/types";
-
 defineProps<{
   title: string;
   description?: string;

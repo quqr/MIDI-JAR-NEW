@@ -1,10 +1,4 @@
 import type { SettingsGroupSchema } from "@/components/Settings/schema";
-
-/**
- * 界面特效设置 schema。
- * label key 解析规则：`${i18nPrefix}.${labelKey ?? key 末段}`，
- * Hint 自动探测 `${prefix}.${baseKey}Hint`（存在才渲染）。
- */
 export const magicGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.magicSettings.title",

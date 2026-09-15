@@ -15,15 +15,12 @@
     {{ item.chordType.aliases[0] }}
   </li>
 </template>
-
 <script setup lang="ts">
 import type { ChordItem } from "./utils";
-
 defineProps<{
   item: ChordItem;
   selected: string | null;
 }>();
-
 defineEmits<{
   (e: "select", value: string): void;
 }>();

@@ -19,37 +19,29 @@
         <RouterView />
       </div>
     </div>
-
     <div class="h-full w-full">
       <RouterView />
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import Icon from "@/components/Icon/Icon.vue";
-
 const { t } = useI18n();
-
 interface Props {
   context?: unknown;
   drawerWidth?: number;
 }
-
 const props = withDefaults(defineProps<Props>(), {
   context: undefined,
   drawerWidth: 320,
 });
-
 const route = useRoute();
 const router = useRouter();
-
 const isOpen = ref(false);
 const hadChildren = ref(false);
-
 watch(
   () => route.name,
   (newRouteName) => {
@@ -65,11 +57,9 @@ watch(
   },
   { immediate: true },
 );
-
 function handleClose() {
   isOpen.value = false;
   router.push({ path: route.path.split("/").slice(0, -1).join("/") || "/" });
 }
-
 defineExpose({ onDrawerToggle: handleClose });
 </script>

@@ -16,13 +16,10 @@
     </div>
   </header>
 </template>
-
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    /** 标题 */
     title: string;
-    /** 可选副标题/说明 */
     description?: string;
   }>(),
   { description: "" },

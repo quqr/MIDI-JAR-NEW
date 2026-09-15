@@ -1,17 +1,4 @@
 <script setup lang="ts">
-/**
- * 五度循环圈 — 三环 SVG 本体。
- *
- * 环层（外→内）：大调主音 / 关系小调 / 调号记号。
- * 一个「位置」= 一个扇区 = 一整个径向切片；三环同属它，命中区与语义都按切片走。
- *
- * 交互：悬停只出 tooltip 预览（不动选中态），点击锁定选中。
- * 键盘：←/→ 换位置、↑/↓ 换调式、M 切换大小调、Enter/Space 提交
- * （listbox + aria-activedescendant 模式，容器持有焦点）。
- *
- * 变换统一走 CSS `scale` 并配 `transform-origin` 指向圆心 —— 入场、悬停、
- * 脉冲三种缩放因此都沿半径方向推出。切勿同时用 transform 属性，两者会互相覆盖。
- */
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { animate, stagger } from "animejs";
@@ -34,46 +21,28 @@ import {
   motionEnabled,
   type Revertible,
 } from "./anim";
-
 const props = defineProps<{
-  /** 12 格环数据（buildCircleData 结果） */
   circle: CircleKey[];
-  /** 当前锁定的选中调 */
   selected: KeySelection;
-  /** 全项目当前调号（徽章标记） */
   currentKey: KeySelection;
-  /** 选中调的近关系调 */
   relations: KeyRelation[];
-  /** 正在试听的调性，用于扇区呼吸 */
   playingKey: { tonic: string; mode: KeyMode } | null;
-  /** 是否处于「选目标调」状态（移调进行中） */
   pickingTarget: boolean;
 }>();
-
 const emit = defineEmits<{
   (e: "select", selection: KeySelection): void;
 }>();
-
 const { t } = useI18n();
-
-/* ── 几何 ─────────────────────────────────────────────── */
-
 const SIZE = 400;
 const CENTER = SIZE / 2;
-/** 环层半径（外 → 内） */
 const RING_MAJOR = { rOuter: 186, rInner: 146 };
 const RING_MINOR = { rOuter: 146, rInner: 112 };
 const RING_SIGNATURE = { rOuter: 112, rInner: 84 };
-/** 扇区间缝隙（度，两侧各留一半） */
 const GAP_DEG = 1.2;
-/** 当前调号徽章所在半径 */
 const BADGE_RADIUS = 194;
-
 const MAJOR_BAND_R = (RING_MAJOR.rOuter + RING_MAJOR.rInner) / 2;
 const MINOR_BAND_R = (RING_MINOR.rOuter + RING_MINOR.rInner) / 2;
 const SIGNATURE_BAND_R = (RING_SIGNATURE.rOuter + RING_SIGNATURE.rInner) / 2;
-
-/** 极坐标 → 笛卡尔坐标（0° 为 3 点方向，顺时针为正） */
 function polar(angleDeg: number, radius: number): { x: number; y: number } {
   const rad = (angleDeg * Math.PI) / 180;
   return {
@@ -81,8 +50,6 @@ function polar(angleDeg: number, radius: number): { x: number; y: number } {
     y: CENTER + radius * Math.sin(rad),
   };
 }
-
-/** 圆环扇区（annulus sector）路径 */
 function annulusPath(
   rOuter: number,
   rInner: number,
@@ -94,7 +61,6 @@ function annulusPath(
   const o2 = polar(endDeg, rOuter);
   const i2 = polar(endDeg, rInner);
   const i1 = polar(startDeg, rInner);
-
   return [
     `M ${o1.x.toFixed(2)} ${o1.y.toFixed(2)}`,
     `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${o2.x.toFixed(2)} ${o2.y.toFixed(2)}`,
@@ -103,7 +69,6 @@ function annulusPath(
     "Z",
   ].join(" ");
 }
-
 type Sector = {
   position: number;
   key: CircleKey;
@@ -114,10 +79,8 @@ type Sector = {
   majorText: { x: number; y: number };
   minorText: { x: number; y: number };
   signatureText: { x: number; y: number };
-  /** 内环靠近圆心的锚点（tooltip 定位用） */
   innerAnchor: { x: number; y: number };
 };
-
 const sectors = computed<Sector[]>(() =>
   props.circle.map((key) => {
     const mid = positionToAngle(key.position);
@@ -142,35 +105,25 @@ const sectors = computed<Sector[]>(() =>
     };
   }),
 );
-
-/* ── 引用与状态 ───────────────────────────────────────── */
-
 const sectorEls = ref<SVGGElement[]>([]);
 const lineEls = ref<SVGLineElement[]>([]);
 const badgeEl = ref<SVGCircleElement>();
 const signatureEl = ref<SVGTextElement>();
-
 const hoveredPosition = ref<number | null>(null);
 const focusedPosition = ref(props.selected.position);
 const hasKeyboardFocus = ref(false);
 const scope = createMotionScope();
-
 function registerSector(el: Element | null, position: number): void {
   if (el) sectorEls.value[position] = el as SVGGElement;
 }
-
 function registerLine(el: Element | null, index: number): void {
   if (el) lineEls.value[index] = el as SVGLineElement;
 }
-
-/* ── 扇区角色与配色 ───────────────────────────────────── */
-
 type SectorRole = {
   selected: boolean;
   relation: RelationKind | null;
   current: boolean;
 };
-
 function roleOf(position: number): SectorRole {
   return {
     selected: position === props.selected.position,
@@ -180,15 +133,12 @@ function roleOf(position: number): SectorRole {
     current: position === props.currentKey.position,
   };
 }
-
-/** 近关系 → 主题色 token（冷暖区分远近：属/下属为冷色，关系/同名为暖色） */
 const RELATION_TOKEN: Record<RelationKind, string> = {
   dominant: "--color-success",
   subdominant: "--color-info",
   relative: "--color-accent",
   parallel: "--color-warning",
 };
-
 function sectorFill(position: number): string {
   const role = roleOf(position);
   if (role.selected) return "var(--color-primary)";
@@ -200,7 +150,6 @@ function sectorFill(position: number): string {
   }
   return "var(--color-base-200)";
 }
-
 function sectorStroke(position: number): string {
   const role = roleOf(position);
   if (role.selected) return "var(--color-primary)";
@@ -208,23 +157,17 @@ function sectorStroke(position: number): string {
   if (role.current) return "var(--color-secondary)";
   return "transparent";
 }
-
 function sectorTextFill(position: number): string {
   return roleOf(position).selected
     ? "var(--color-primary-content)"
     : "var(--color-base-content)";
 }
-
-/** 悬停或键盘焦点所在的位置 */
 function isActive(position: number): boolean {
   return (
     hoveredPosition.value === position ||
     (hasKeyboardFocus.value && focusedPosition.value === position)
   );
 }
-
-/* ── 近关系连线 ───────────────────────────────────────── */
-
 type RelationLine = {
   key: string;
   kind: RelationKind;
@@ -234,14 +177,12 @@ type RelationLine = {
   y2: number;
   color: string;
 };
-
 function anchorOf(position: number, mode: KeyMode): { x: number; y: number } {
   return polar(
     positionToAngle(position),
     mode === "major" ? MAJOR_BAND_R : MINOR_BAND_R,
   );
 }
-
 const relationLines = computed<RelationLine[]>(() => {
   const from = anchorOf(props.selected.position, props.selected.mode);
   return props.relations.map((relation) => {
@@ -257,13 +198,9 @@ const relationLines = computed<RelationLine[]>(() => {
     };
   });
 });
-
-/* ── 圆心读数 ─────────────────────────────────────────── */
-
 const selectedKey = computed(
   () => props.circle[props.selected.position] ?? props.circle[0],
 );
-
 const centerLabel = computed(() =>
   keyDisplayName(
     props.selected.mode === "major"
@@ -272,18 +209,12 @@ const centerLabel = computed(() =>
     props.selected.mode,
   ),
 );
-
 const centerSignature = computed(() => signatureText(selectedKey.value));
-
-/* ── 悬停预览 ─────────────────────────────────────────── */
-
 const hoveredSector = computed(() =>
   hoveredPosition.value === null
     ? null
     : (sectors.value[hoveredPosition.value] ?? null),
 );
-
-/** 贴向内环并夹在可视范围内，避免浮层溢出 */
 const tooltipStyle = computed(() => {
   const sector = hoveredSector.value;
   if (!sector) return undefined;
@@ -292,52 +223,36 @@ const tooltipStyle = computed(() => {
     top: `${clampPercent((sector.innerAnchor.y / SIZE) * 100, 12, 88)}%`,
   };
 });
-
 function clampPercent(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
-
-/* ── 交互 ─────────────────────────────────────────────── */
-
 let hoverAnimation: Revertible | null = null;
-
-/** 切换悬停位置：把上一个复位，再抬起新的 */
 function setHovered(position: number | null): void {
   const previous = hoveredPosition.value;
   if (previous === position) return;
   hoveredPosition.value = position;
-
   if (!motionEnabled()) return;
-
   hoverAnimation?.revert();
   hoverAnimation = null;
-
   const target = position === null ? previous : position;
   const group = target === null ? undefined : sectorEls.value[target];
   if (!group) return;
-
   hoverAnimation = animate(group, {
     scale: position === null ? 1 : 1.045,
     duration: 200,
     ease: "outQuad",
   });
 }
-
 function selectPosition(position: number): void {
   emit("select", { position, mode: props.selected.mode });
 }
-
-/* ── 键盘 ─────────────────────────────────────────────── */
-
 const activeDescendantId = computed(
   () => `fifths-option-${focusedPosition.value}`,
 );
-
 function onKeydown(event: KeyboardEvent): void {
   const position = focusedPosition.value;
   let next = position;
   let handled = true;
-
   switch (event.key) {
     case "ArrowRight":
     case "ArrowDown":
@@ -360,23 +275,16 @@ function onKeydown(event: KeyboardEvent): void {
     default:
       handled = false;
   }
-
   if (!handled) return;
   event.preventDefault();
   focusedPosition.value = next;
   setHovered(next);
 }
-
-/* ── 动画 ─────────────────────────────────────────────── */
-
 let playingAnimation: Revertible | null = null;
-
 onMounted(() => {
   const groups = sectorEls.value.filter(Boolean);
   const lines = lineEls.value.filter(Boolean);
   if (!motionEnabled()) return;
-
-  // 环带自圆心展开，12 个扇区错峰浮现
   scope.track(
     animate(groups, {
       scale: [0.86, 1],
@@ -395,14 +303,11 @@ onMounted(() => {
     }),
   );
 });
-
 onUnmounted(() => {
   hoverAnimation?.revert();
   playingAnimation?.revert();
   scope.dispose();
 });
-
-/** 选中变化：新选中扇区脉冲 */
 watch(
   () => props.selected.position,
   (position) => {
@@ -419,8 +324,6 @@ watch(
     );
   },
 );
-
-/** 近关系变化：连线逐条描画（flush post —— 等 DOM 更新后再测量长度） */
 watch(
   () => props.relations,
   () => {
@@ -431,22 +334,17 @@ watch(
   },
   { deep: true, flush: "post" },
 );
-
-/** 当前调号变化：徽章沿环滑到新位置 */
 watch(
   () => props.currentKey.position,
   (position, previous) => {
     const circle = badgeEl.value;
     if (!circle) return;
-
     const to = polar(positionToAngle(position), BADGE_RADIUS);
-
     if (!motionEnabled() || previous === undefined) {
       circle.setAttribute("cx", String(to.x));
       circle.setAttribute("cy", String(to.y));
       return;
     }
-
     const from = polar(positionToAngle(previous), BADGE_RADIUS);
     const carrier = { progress: 0 };
     scope.track(
@@ -469,15 +367,12 @@ watch(
   },
   { immediate: true },
 );
-
-/** 试听：选中扇区呼吸（先回退上一轮，避免动画堆积） */
 watch(
   () => props.playingKey,
   (playing) => {
     playingAnimation?.revert();
     playingAnimation = null;
     if (!playing || !motionEnabled()) return;
-
     const group = sectorEls.value[props.selected.position];
     if (!group) return;
     playingAnimation = animate(group, {
@@ -488,8 +383,6 @@ watch(
     });
   },
 );
-
-/** 圆心升降号数字滚动 */
 watch(
   centerSignature,
   (value) => {
@@ -505,7 +398,6 @@ watch(
   { immediate: true },
 );
 </script>
-
 <template>
   <div class="relative w-full max-w-[600px] mx-auto">
     <svg
@@ -521,7 +413,7 @@ watch(
       @blur="hasKeyboardFocus = false"
       @mouseleave="setHovered(null)"
     >
-      <!-- 近关系连线（置于扇区之下） -->
+      
       <g class="pointer-events-none">
         <line
           v-for="(line, index) in relationLines"
@@ -537,8 +429,7 @@ watch(
           stroke-dasharray="6 5"
         />
       </g>
-
-      <!-- 12 个位置（每个位置 = 一整个径向切片） -->
+      
       <g
         v-for="sector in sectors"
         :id="`fifths-option-${sector.position}`"
@@ -557,7 +448,7 @@ watch(
         @click="selectPosition(sector.position)"
         @mouseenter="setHovered(sector.position)"
       >
-        <!-- 外环：大调主音 -->
+        
         <path
           :d="sector.majorPath"
           :fill="
@@ -579,8 +470,7 @@ watch(
         >
           {{ sector.key.majorTonic }}
         </text>
-
-        <!-- 中环：关系小调 -->
+        
         <path
           :d="sector.minorPath"
           :fill="sectorFill(sector.position)"
@@ -597,8 +487,7 @@ watch(
         >
           {{ keyDisplayName(sector.key.minorTonic, "minor") }}
         </text>
-
-        <!-- 内环：调号记号 -->
+        
         <path
           :d="sector.signaturePath"
           :fill="sectorFill(sector.position)"
@@ -616,8 +505,7 @@ watch(
         >
           {{ signatureText(sector.key) }}
         </text>
-
-        <!-- 键盘焦点环 -->
+        
         <path
           v-if="hasKeyboardFocus && focusedPosition === sector.position"
           :d="sector.majorPath"
@@ -627,8 +515,7 @@ watch(
           stroke-dasharray="4 3"
         />
       </g>
-
-      <!-- 圆心读数 -->
+      
       <g class="pointer-events-none">
         <circle
           :cx="CENTER"
@@ -662,8 +549,7 @@ watch(
           {{ centerSignature }}
         </text>
       </g>
-
-      <!-- 当前调号徽章 -->
+      
       <circle
         ref="badgeEl"
         r="5.5"
@@ -673,8 +559,7 @@ watch(
         class="pointer-events-none"
       />
     </svg>
-
-    <!-- 悬停预览：非 Teleport 的本地浮层，按项目 z 语义取 dropdown -->
+    
     <Transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0 scale-95"
@@ -700,8 +585,7 @@ watch(
         </div>
       </div>
     </Transition>
-
-    <!-- 移调选目标调提示 -->
+    
     <div
       v-if="pickingTarget"
       class="absolute inset-x-0 top-0 flex justify-center pointer-events-none"
@@ -712,22 +596,14 @@ watch(
     </div>
   </div>
 </template>
-
 <style scoped>
-/*
- * 全部缩放动画都绕圆心进行：transform-box 取 view-box 后，
- * transform-origin 的 200px 200px 就是 viewBox 中心。
- * 入场、悬停、脉冲三种缩放因此统一为「沿半径推出」。
- */
 .fifths-wheel {
   --fifths-center: 200px;
 }
-
 .fifths-sector {
   transform-box: view-box;
   transform-origin: var(--fifths-center) var(--fifths-center);
 }
-
 .fifths-wheel:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 4px;

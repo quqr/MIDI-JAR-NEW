@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col items-center p-4 max-w-[1200px] mx-auto">
-    <!-- Header -->
+    
     <div class="text-center mb-6">
       <Icon
         name="music"
@@ -14,8 +14,7 @@
         {{ t("chordDictionary.emptyHelp") }}
       </p>
     </div>
-
-    <!-- Recent chords -->
+    
     <section v-if="recentChords.length" class="w-full mb-6">
       <h3
         class="text-xs font-semibold text-base-content/70 uppercase tracking-wide mb-2 flex items-center gap-2"
@@ -36,8 +35,7 @@
         </button>
       </div>
     </section>
-
-    <!-- Common chords by category -->
+    
     <div class="w-full">
       <div
         v-for="category in commonChordCategories"
@@ -72,7 +70,6 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
@@ -81,22 +78,17 @@ import { Chord } from "tonal";
 import type { Chord as TChord } from "@tonaljs/chord";
 import Icon from "@/components/Icon/Icon.vue";
 import ChordName from "@/components/ChordName/ChordName.vue";
-
 const { t } = useI18n();
 const router = useRouter();
-
 interface CommonChordEntry {
   name: string;
   display: string;
   intervals: string;
 }
-
 interface ChordCategory {
   label: string;
   chords: CommonChordEntry[];
 }
-
-// Common chord types to show in the overview
 const COMMON_CHORDS: ChordCategory[] = [
   {
     label: "chordDictionary.categories.major",
@@ -171,10 +163,7 @@ const COMMON_CHORDS: ChordCategory[] = [
     ],
   },
 ];
-
 const commonChordCategories = computed(() => COMMON_CHORDS);
-
-// Recent chords from the search history stored in session
 const recentChords = computed<TChord[]>(() => {
   try {
     const stored = sessionStorage.getItem("chord-dictionary-recent");
@@ -192,13 +181,10 @@ const recentChords = computed<TChord[]>(() => {
         .slice(0, 10);
     }
   } catch {
-    // ignore
   }
   return [];
 });
-
 function goToChord(name: string) {
-  // Store in recent history
   try {
     const stored = sessionStorage.getItem("chord-dictionary-recent");
     const recent: string[] = stored ? JSON.parse(stored) : [];
@@ -210,7 +196,6 @@ function goToChord(name: string) {
       JSON.stringify(recent.slice(0, 20)),
     );
   } catch {
-    // ignore
   }
   router.push({ path: `/chord-dictionary/${encodeURIComponent(name)}` });
 }

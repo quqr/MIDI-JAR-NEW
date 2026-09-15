@@ -1,11 +1,8 @@
-// Sunrays 遮罩片元着色器：根据亮度生成 alpha 通道
 export const sunraysMaskShader = `
     precision highp float;
     precision highp sampler2D;
-
     varying vec2 vUv;
     uniform sampler2D uTexture;
-
     void main () {
         vec4 c = texture2D(uTexture, vUv);
         float br = max(c.r, max(c.g, c.b));

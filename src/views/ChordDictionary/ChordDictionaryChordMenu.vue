@@ -23,7 +23,6 @@
     </ul>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed, toRefs } from "vue";
 import { useI18n } from "vue-i18n";
@@ -33,7 +32,6 @@ import { getChordGroups } from "./utils";
 import type { ChordGroup, ChordItem } from "./utils";
 import ChordMenuItem from "./ChordMenuItem.vue";
 import ChordMenuGroup from "./ChordMenuGroup.vue";
-
 interface Props {
   keySignature: KeySignatureConfig;
   selected: string | null;
@@ -42,18 +40,13 @@ interface Props {
   chroma: number | null;
   hideDisabled: boolean;
 }
-
 interface Emits {
   (e: "select", note: string): void;
 }
-
 const props = defineProps<Props>();
 defineEmits<Emits>();
-
 const { t } = useI18n();
-
 const propsRefs = toRefs(props);
-
 const groups = computed(() => {
   return getChordGroups(
     propsRefs.groupBy.value,
@@ -61,11 +54,9 @@ const groups = computed(() => {
     propsRefs.hideDisabled.value,
   );
 });
-
 function getItemKey(item: ChordGroup | ChordItem): string {
   return item.type === "item" ? item.chordType.aliases[0] : item.value;
 }
-
 function getVisibleTreeitems(container: HTMLElement): HTMLElement[] {
   const all = Array.from(
     container.querySelectorAll<HTMLElement>('[role="treeitem"]'),
@@ -80,16 +71,13 @@ function getVisibleTreeitems(container: HTMLElement): HTMLElement[] {
     return true;
   });
 }
-
 function handleKeydown(e: KeyboardEvent) {
   const target = e.target as HTMLElement;
   if (!target || target.getAttribute("role") !== "treeitem") return;
-
   const container = e.currentTarget as HTMLElement;
   const items = getVisibleTreeitems(container);
   const currentIndex = items.indexOf(target);
   if (currentIndex === -1) return;
-
   switch (e.key) {
     case "ArrowDown":
       e.preventDefault();

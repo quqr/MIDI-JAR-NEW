@@ -8,30 +8,20 @@ import { Icon } from "@/components/Icon";
 import StateDot from "@/components/common/StateDot.vue";
 import type { ToneSource } from "@/types/vst";
 import type { VstStatusPanelProps } from "./props";
-
-// ─── 顶部状态面板（仪表盘一卡三区） ───
-// 左：音源来源 3 档滑条 + 状态徽标；中：当前插件信息；右：插件操作。
-// VST 错误时整卡切换为 alert-error 风格。
-
 const props = defineProps<VstStatusPanelProps>();
-
 const emit = defineEmits<{
   (e: "changeToneSource", value: ToneSource): void;
   (e: "reload"): void;
   (e: "toggleEditor"): void;
   (e: "unload"): void;
 }>();
-
 const { t } = useI18n();
-
 const isVstActive = computed(() => props.toneSource === "vst");
 const isRunning = computed(() => props.status.state === "running");
 const isError = computed(() => props.status.state === "error");
-
 const toneSourceIndex = computed(() =>
   Math.max(0, optionIndexOf(props.toneSourceOptions, props.toneSource)),
 );
-
 const toneSourceHint = computed(() => {
   const source = props.toneSource;
   return source === "vst"
@@ -40,11 +30,9 @@ const toneSourceHint = computed(() => {
       ? t("vst.toneSourceHintSampler")
       : t("vst.toneSourceHintNone");
 });
-
 const stateDot = computed<"success" | "error" | "neutral">(() =>
   isRunning.value ? "success" : isError.value ? "error" : "neutral",
 );
-
 const stateText = computed(() =>
   isRunning.value
     ? t("vst.stateRunning")
@@ -52,7 +40,6 @@ const stateText = computed(() =>
       ? t("vst.stateError")
       : t("vst.stateIdle"),
 );
-
 function onSlide(value: RangeSliderValue) {
   const option = props.toneSourceOptions[Number(value)];
   if (option && option.value !== props.toneSource) {
@@ -60,7 +47,6 @@ function onSlide(value: RangeSliderValue) {
   }
 }
 </script>
-
 <template>
   <section
     class="card bg-base-100 border duration-150"
@@ -70,7 +56,7 @@ function onSlide(value: RangeSliderValue) {
       <div
         class="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] lg:items-center"
       >
-        <!-- ── 左：音源来源 3 档 ── -->
+        
         <div class="flex flex-col gap-2 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-semibold">{{ t("vst.toneSource") }}</h2>
@@ -100,10 +86,9 @@ function onSlide(value: RangeSliderValue) {
           />
           <p class="text-xs text-base-content/60">{{ toneSourceHint }}</p>
         </div>
-
-        <!-- ── 中：当前插件信息（仅 VST 激活时有意义） ── -->
+        
         <div v-if="isVstActive" class="min-w-0">
-          <!-- 错误态 -->
+          
           <div v-if="isError" class="flex items-start gap-2 min-w-0">
             <Icon
               name="alert-circle"
@@ -121,8 +106,7 @@ function onSlide(value: RangeSliderValue) {
               </span>
             </div>
           </div>
-
-          <!-- 运行态 -->
+          
           <div
             v-else-if="isRunning && props.pluginInfo"
             class="flex items-center gap-2 min-w-0"
@@ -150,8 +134,7 @@ function onSlide(value: RangeSliderValue) {
               </p>
             </div>
           </div>
-
-          <!-- 加载中 -->
+          
           <div
             v-else-if="props.isLoading"
             class="flex items-center gap-2 text-sm text-base-content/70"
@@ -159,14 +142,12 @@ function onSlide(value: RangeSliderValue) {
             <span class="loading loading-spinner loading-sm"></span>
             <span>{{ t("vst.loading") }}</span>
           </div>
-
-          <!-- 空态 -->
+          
           <p v-else class="text-sm text-base-content/60">
             {{ t("vst.noPluginSelected") }}
           </p>
         </div>
-
-        <!-- ── 右：插件操作 ── -->
+        
         <div v-if="isVstActive" class="flex flex-wrap gap-2 lg:justify-end">
           <button
             class="btn btn-outline btn-xs sm:btn-sm"

@@ -47,20 +47,16 @@
           "
         />
       </SettingsCollapse>
-
       <NotationFieldGroup
         group="display"
         :model-value="displayConfig"
         @update="updateDisplay"
       />
-
       <NotationLayoutSettings />
-
       <NotationStyleSettings />
     </div>
   </SettingsSection>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -76,25 +72,20 @@ import { mergeDisplayConfig } from "@/components/Notation/utils";
 import NotationFieldGroup from "@/components/Notation/NotationFieldGroup.vue";
 import NotationLayoutSettings from "@/components/Notation/NotationLayoutSettings.vue";
 import NotationStyleSettings from "@/components/Notation/NotationStyleSettings.vue";
-
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
-
 const accidentalsOptions = computed(() => [
   { label: t("settings.notationSettings.sharp"), value: "sharp" },
   { label: t("settings.notationSettings.flat"), value: "flat" },
 ]);
-
 const staffClefOptions = computed(() => [
   { label: t("settings.notationSettings.bassTreble"), value: "both" },
   { label: t("settings.notationSettings.bass"), value: "bass" },
   { label: t("settings.notationSettings.treble"), value: "treble" },
 ]);
-
 const displayConfig = computed(() =>
   mergeDisplayConfig(settingsStore.settings.notation.display),
 );
-
 function updateDisplay(key: string, value: boolean | number | string | null) {
   const current: Record<string, boolean> = {
     ...settingsStore.settings.notation.display,

@@ -24,16 +24,13 @@
     }}</span>
   </fieldset>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import { optionIndexOf } from "@/components/common/rangeSlider";
-
 const { t } = useI18n();
-
 interface Props {
   modelValue: string | number;
   label?: string;
@@ -43,19 +40,14 @@ interface Props {
   error?: boolean;
   errorMessage?: string;
 }
-
 const props = defineProps<Props>();
-
 const emit = defineEmits<{
   "update:modelValue": [value: string | number];
 }>();
-
-// 选项 → 索引滑条映射：组件值域 0..n-1，领域值不进入滑条
 const selectedIndex = computed(() =>
   Math.max(0, optionIndexOf(props.options, props.modelValue)),
 );
 const optionLabels = computed(() => props.options.map((o) => o.label));
-
 function onSlide(index: RangeSliderValue) {
   const option = props.options[Number(index)];
   if (option) emit("update:modelValue", option.value);

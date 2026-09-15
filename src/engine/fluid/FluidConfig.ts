@@ -1,14 +1,8 @@
-// ─── 流体模拟配置 ───
-// 参考 WebGL-Fluid-Simulation by PavelDoGreat (MIT)
-
-/** 单个 splat 发射点的扰动参数（高斯分布，0=不扰动，1=最大扰动） */
 export interface SplatPerturbation {
   positionJitter?: number; // 0-1，位置抖动强度（归一化坐标 ±0.02）
   forceJitter?: number; // 0-1，力度方向抖动强度（相对原始力度的 ±100%）
   colorJitter?: number; // 0-1，颜色抖动强度（rgb 各通道 ±0.15）
 }
-
-// 流体高级覆盖参数（用户友好语义，原 WaterfallPiano/types.ts 内联至此以保持模块自包含）
 export interface FluidAdvancedParams {
   simResolution?: number; // 32-256 模拟分辨率
   splatRadius?: number; // 0.0001-0.01 溅射半径
@@ -19,15 +13,12 @@ export interface FluidAdvancedParams {
   bloomIntensity?: number; // 0.1-2.0 发光强度
   hitExplosion?: boolean; // 命中爆炸发射开关
   blockCoverage?: boolean; // 块体覆盖发射开关
-  // ── 每个发射点独立的扰动参数 ──
   fluidSplatPerturbation?: SplatPerturbation; // 音符触发 splat
   hitExplosionPerturbation?: SplatPerturbation; // 命中爆炸 splat
   blockCoveragePerturbation?: SplatPerturbation; // 方块覆盖尾焰 splat
   sustainedSplatPerturbation?: SplatPerturbation; // 长按持续 splat
 }
-
 export interface FluidSimulationConfig {
-  // 模拟参数
   SIM_RESOLUTION: number; // 32-256
   DYE_RESOLUTION: number; // 128-1024
   CAPTURE_RESOLUTION: number; // 截图分辨率
@@ -44,22 +35,17 @@ export interface FluidSimulationConfig {
   PAUSED: boolean;
   BACK_COLOR: { r: number; g: number; b: number }; // 0-255
   TRANSPARENT: boolean;
-  // Bloom 后处理
   BLOOM: boolean;
   BLOOM_ITERATIONS: number; // 2-16
   BLOOM_RESOLUTION: number; // 64-512
   BLOOM_INTENSITY: number; // 0.1-2.0
   BLOOM_THRESHOLD: number; // 0-1
   BLOOM_SOFT_KNEE: number; // 0-1
-  // Sunrays 后处理
   SUNRAYS: boolean;
   SUNRAYS_RESOLUTION: number; // 64-512
   SUNRAYS_WEIGHT: number; // 0.3-1.0
 }
-
-// ─── 质量预设（用户根据 GPU 选择） ───
 export type FluidQuality = "low" | "medium" | "high";
-
 export const QUALITY_PRESETS: Record<
   FluidQuality,
   Pick<
@@ -97,10 +83,7 @@ export const QUALITY_PRESETS: Record<
     SUNRAYS_RESOLUTION: 196,
   },
 };
-
-// ─── 风格预设（视觉表现） ───
 export type FluidStyle = "gentle" | "standard" | "turbulent";
-
 export const STYLE_PRESETS: Record<
   FluidStyle,
   Pick<
@@ -127,8 +110,6 @@ export const STYLE_PRESETS: Record<
     SPLAT_RADIUS: 0.002,
   },
 };
-
-// ─── 默认配置（与原项目一致） ───
 export const DEFAULT_CONFIG: FluidSimulationConfig = {
   SIM_RESOLUTION: 128,
   DYE_RESOLUTION: 1024,
@@ -156,12 +137,6 @@ export const DEFAULT_CONFIG: FluidSimulationConfig = {
   SUNRAYS_RESOLUTION: 196,
   SUNRAYS_WEIGHT: 1.0,
 };
-
-// ─── 高级覆盖参数（用户友好语义，由 types.ts 的 FluidAdvancedParams 定义） ───
-
-// ─── 由质量 + 风格 + 高级覆盖生成最终配置 ───
-// 始终应用 overrides，确保用户设置的参数生效
-// 用户语义映射：trailLength/flowPersistence (0-1) → DENSITY/VELOCITY_DISSIPATION (0-4，反向)
 export function resolveConfig(
   quality: FluidQuality,
   style: FluidStyle,
@@ -170,7 +145,6 @@ export function resolveConfig(
   const base = { ...DEFAULT_CONFIG };
   Object.assign(base, QUALITY_PRESETS[quality]);
   Object.assign(base, STYLE_PRESETS[style]);
-  // 用户友好旋钮映射到底层求解器参数
   if (overrides.simResolution !== undefined) {
     base.SIM_RESOLUTION = overrides.simResolution;
     base.DYE_RESOLUTION = Math.min(1024, overrides.simResolution * 4);
@@ -184,7 +158,6 @@ export function resolveConfig(
   if (overrides.bloom !== undefined) base.BLOOM = overrides.bloom;
   if (overrides.bloomIntensity !== undefined)
     base.BLOOM_INTENSITY = overrides.bloomIntensity;
-  // splatColorHue: 完全覆盖模式 — 设置色相时禁用随机色彩
   if (overrides.splatColorHue !== undefined) base.COLORFUL = false;
   base.TRANSPARENT = true;
   return base;

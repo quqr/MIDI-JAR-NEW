@@ -1,46 +1,24 @@
-// ─── 流体诊断：性能耗时采集 + dye 纹理像素采样 ───
-// 从 FluidSolver.ts 分离，保持核心求解器纯净
-
 import type { DoubleFBO } from "./FramebufferManager";
 import type { SolverStepTimings, TextureSample } from "./diagnostics";
 import { EMPTY_TIMINGS, EMPTY_SAMPLE } from "./diagnostics";
-
-/**
- * 性能采集器：记录单次 step() 各子步骤耗时。
- * 作为单例使用，FluidSolver 每帧 resetStep → 多次 record → finishStep。
- */
 export class PerformanceTracker {
   private timings: SolverStepTimings = { ...EMPTY_TIMINGS };
   private stepStart = 0;
-
-  /** 开始新的一帧计时，清空历史 */
   resetStep(): void {
     this.timings = { ...EMPTY_TIMINGS };
     this.stepStart = performance.now();
   }
-
-  /** 记录某个子步骤耗时（ms） */
   record(phase: keyof Omit<SolverStepTimings, "total">, ms: number): void {
     this.timings[phase] = ms;
   }
-
-  /** 结束当前帧，写入 total */
   finishStep(): void {
     this.timings.total = performance.now() - this.stepStart;
   }
-
   getTimings(): SolverStepTimings {
     return this.timings;
   }
 }
-
-/** 全局单例：当前应用仅运行一个 FluidSimulation 实例 */
 export const fluidPerformanceTracker = new PerformanceTracker();
-
-/**
- * 采样 dye 纹理中心像素（用于诊断；非主流程，静默失败）
- * 原 FluidSolver.sampleDyeCenter 实现，签名改为接收 gl + dye 参数。
- */
 export function sampleDyeCenter(
   gl: WebGLRenderingContext,
   dye: DoubleFBO | null,

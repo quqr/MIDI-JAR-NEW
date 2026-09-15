@@ -4,17 +4,12 @@ import type {
   NotationStyleConfig,
 } from "./types";
 import type { SettingsFieldSchema } from "@/components/Settings/schema";
-
 export type NotationGroupKey = "display" | "layout" | "style";
-
 type DisplayKey = keyof NotationDisplayConfig;
 type LayoutKey = keyof NotationLayoutConfig;
 type StyleKey = keyof NotationStyleConfig;
-
 export type NotationFieldSchema<K extends string = string> =
   SettingsFieldSchema & { key: K };
-
-/** 显示选项：5 个布尔开关 */
 export const notationDisplayFieldSchema: readonly NotationFieldSchema<DisplayKey>[] =
   [
     { key: "clef", control: "toggle", labelKey: "showClef" },
@@ -27,8 +22,6 @@ export const notationDisplayFieldSchema: readonly NotationFieldSchema<DisplayKey
     { key: "barlines", control: "toggle", labelKey: "showBarlines" },
     { key: "filterClef", control: "toggle" },
   ] as const;
-
-/** 布局选项：12 个数值滑杆 */
 export const notationLayoutFieldSchema: readonly NotationFieldSchema<LayoutKey>[] =
   [
     {
@@ -122,8 +115,6 @@ export const notationLayoutFieldSchema: readonly NotationFieldSchema<LayoutKey>[
     { key: "noteStartXOffset", control: "range", min: 0, max: 100, step: 1 },
     { key: "minScaleRatio", control: "range", min: 0.1, max: 1, step: 0.05 },
   ] as const;
-
-/** 样式选项：3 颜色 + 字号 + 音符时值 */
 export const notationStyleFieldSchema: readonly NotationFieldSchema<StyleKey>[] =
   [
     { key: "backgroundColor", control: "color" },
@@ -151,8 +142,6 @@ export const notationStyleFieldSchema: readonly NotationFieldSchema<StyleKey>[] 
       ],
     },
   ] as const;
-
-/** 组 → 字段 schema 映射（数组顺序即 UI 渲染顺序） */
 export const notationFieldSchemas: Record<
   NotationGroupKey,
   readonly SettingsFieldSchema[]
@@ -161,8 +150,6 @@ export const notationFieldSchemas: Record<
   layout: notationLayoutFieldSchema,
   style: notationStyleFieldSchema,
 };
-
-/** 各组默认的正式页折叠面板标题 key（settings.notationSettings 下） */
 export const notationGroupTitleKeys: Record<NotationGroupKey, string> = {
   display: "displayOptions",
   layout: "layoutOptions",

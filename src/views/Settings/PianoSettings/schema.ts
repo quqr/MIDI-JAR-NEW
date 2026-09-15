@@ -2,8 +2,6 @@ import type {
   SettingsFieldOption,
   SettingsGroupSchema,
 } from "@/components/Settings/schema";
-
-/** C0–C8 音符选项（C8 为最后一个键） */
 export const noteOptions: SettingsFieldOption[] = (() => {
   const notes = [
     "C",
@@ -29,7 +27,6 @@ export const noteOptions: SettingsFieldOption[] = (() => {
   }
   return options;
 })();
-
 export const pianoRangeGroup: SettingsGroupSchema = {
   titleKey: "settings.pianoSettings.range",
   icon: "piano",
@@ -43,7 +40,6 @@ export const pianoRangeGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 export const pianoLabelsGroup: SettingsGroupSchema = {
   titleKey: "settings.pianoSettings.labels",
   icon: "music",
@@ -63,7 +59,6 @@ export const pianoLabelsGroup: SettingsGroupSchema = {
     { key: "showNoteNames", control: "toggle" },
   ],
 };
-
 export const pianoColorsGroup: SettingsGroupSchema = {
   titleKey: "settings.pianoSettings.colors",
   icon: "palette",
@@ -86,7 +81,6 @@ export const pianoColorsGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 export const pianoAppearanceGroup: SettingsGroupSchema = {
   titleKey: "settings.pianoSettings.appearance",
   icon: "cog",
@@ -94,7 +88,6 @@ export const pianoAppearanceGroup: SettingsGroupSchema = {
     { key: "keyCornerRadius", control: "range", min: 0, max: 5, step: 0.1 },
   ],
 };
-
 export const pianoGroups: readonly SettingsGroupSchema[] = [
   pianoRangeGroup,
   pianoLabelsGroup,

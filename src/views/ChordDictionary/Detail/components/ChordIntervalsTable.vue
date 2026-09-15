@@ -14,10 +14,8 @@
     />
   </section>
 </template>
-
 <script setup lang="ts">
 import ChordIntervals from "@/components/ChordIntervals/ChordIntervals.vue";
 import { useChordDetailContext } from "../composables/useChordDetail";
-
 const { t, chord, playedIntervals, pitchClasses } = useChordDetailContext();
 </script>

@@ -23,7 +23,6 @@
     </div>
   </SettingsSection>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -38,10 +37,8 @@ import type {
   SettingsGroupSchema,
 } from "@/components/Settings/schema";
 import ThemePicker from "@/components/ThemePicker.vue";
-
 const { t, locale } = useI18n();
 const settingsStore = useSettingsStore();
-
 const generalGroup: SettingsGroupSchema = {
   titleKey: "settings.generalSettings.language",
   icon: "translate",
@@ -60,11 +57,9 @@ const generalGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 const model = computed(
   () => settingsStore.settings.general as unknown as SettingsFieldModel,
 );
-
 function update(key: string, value: boolean | number | string | null) {
   settingsStore.updateSetting(`general.${key}`, value);
   if (key === "language") locale.value = value as "en" | "zh";

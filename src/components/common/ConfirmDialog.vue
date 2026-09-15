@@ -29,13 +29,10 @@
     </form>
   </dialog>
 </template>
-
 <script setup lang="ts">
 import { ref, watch, useId, computed } from "vue";
 import { useI18n } from "vue-i18n";
-
 const { t } = useI18n();
-
 const props = withDefaults(
   defineProps<{
     modelValue: boolean;
@@ -51,36 +48,29 @@ const props = withDefaults(
     variant: "primary",
   },
 );
-
 const confirmText = computed(() => props.confirmLabel ?? t("common.confirm"));
 const cancelText = computed(() => props.cancelLabel ?? t("common.cancel"));
-
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
   confirm: [];
   cancel: [];
 }>();
-
 const dialogRef = ref<HTMLDialogElement>();
 const titleId = useId();
-
 watch(
   () => props.modelValue,
   (v) => {
     if (v) {
-      // 打开时聚焦确认按钮（此处用延时等待 DOM 渲染）
       setTimeout(() => {
         dialogRef.value?.focus();
       }, 50);
     }
   },
 );
-
 function onConfirm() {
   emit("confirm");
   emit("update:modelValue", false);
 }
-
 function onCancel() {
   emit("cancel");
   emit("update:modelValue", false);

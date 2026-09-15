@@ -1,14 +1,11 @@
-// Bloom 模糊片元着色器（四邻均值）
 export const bloomBlurShader = `
     precision mediump float;
     precision mediump sampler2D;
-
     varying vec2 vL;
     varying vec2 vR;
     varying vec2 vT;
     varying vec2 vB;
     uniform sampler2D uTexture;
-
     void main () {
         vec4 sum = vec4(0.0);
         sum += texture2D(uTexture, vL);

@@ -1,54 +1,23 @@
-/**
- * SVG → 图元缓存解析与可见性索引（Canvas 渲染方案的数据层）
- *
- * 职责：
- * 1. 解析 OSMD（内嵌 VexFlow 1.2 fork，Raphael 风格 SVGContext）输出的 SVG：
- *    path / text / rect / line / ellipse / circle / polygon / polyline / g，
- *    未知元素跳过并计数（探针已确认渲染路径不回查已摘除节点，见 ADR 0010）。
- * 2. 为每个图元计算内容坐标包围盒（自解析 path d 指令，A 弧按半径保守扩大），
- *    供每帧可见窗口裁剪。
- * 3. PrimitiveIndex：按 x 分桶的可见性索引，queryVisible 返回按文档序（seq）
- *    排列的图元下标，绘制顺序与 SVG 文档序一致，保证遮挡关系不变。
- *
- * 坐标约定：所有图元坐标为 OSMD SVG 的未缩放内容坐标（px @ OSMD zoom 1）。
- * Path2D 由浏览器原生解析（C++ 层，微秒级），本模块不自绘路径。
- */
-
-/** 矢量路径图元（w < 0 表示包围盒不可信，恒参与绘制） */
 export interface PathPrimitive {
   kind: "path";
-  /** 文档序号（绘制顺序 = SVG 文档序） */
   seq: number;
   path: Path2D;
-  /**
-   * 原始 d 指令字符串（rect/line/ellipse/polygon 为合成等价轮廓）。
-   * 三维乐谱挤出（ADR 0018）需要轮廓指令，Path2D 无法读回，故冗余保留。
-   */
   d: string;
   x: number;
   y: number;
   w: number;
   h: number;
-  /** null = 不填充（fill="none" 或未设置） */
   fill: string | null;
   stroke: string | null;
   strokeWidth: number;
   opacity: number;
-  /**
-   * 符头标记：解析完成后与 ScoreNoteInfo 符头矩形几何匹配打上
-   * （markNoteheadPrimitives），高光染色（Notehead Tint）仅对标记图元生效。
-   */
   notehead?: boolean;
 }
-
-/** 文字图元（歌词/力度/指法/小节号/速度标记等 <text> 元素） */
 export interface TextPrimitive {
   kind: "text";
   seq: number;
-  /** 包围盒左上角（裁剪用，与 PathPrimitive 语义一致） */
   x: number;
   y: number;
-  /** 基线锚点（SVG text 默认 alphabetic 基线，与 canvas 一致，fillText 用） */
   ax: number;
   ay: number;
   text: string;
@@ -59,14 +28,10 @@ export interface TextPrimitive {
   fontWeight: string;
   textAlign: "left" | "center" | "right";
   opacity: number;
-  /** 估算包围盒尺寸（裁剪用途，粗值；w<0 = 不可信恒绘制） */
   w: number;
   h: number;
 }
-
 export type ScorePrimitive = PathPrimitive | TextPrimitive;
-
-/** 解析统计（首次运行即得真实元素构成，日志输出） */
 export interface ParseStats {
   paths: number;
   texts: number;
@@ -77,25 +42,18 @@ export interface ParseStats {
   groups: number;
   skipped: number;
 }
-
 export interface ParseResult {
   prims: ScorePrimitive[];
   stats: ParseStats;
-  /** 解析过的顶层节点（调用方负责从 DOM 摘除） */
   nodes: Element[];
 }
-
-// ── path d 指令解析：计算保守包围盒 ──
-
 interface BBox {
   x0: number;
   y0: number;
   x1: number;
   y1: number;
 }
-
 const NUM_RE = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
-
 function extend(b: BBox | null, x: number, y: number): BBox {
   if (!b) return { x0: x, y0: y, x1: x, y1: y };
   if (x < b.x0) b.x0 = x;
@@ -104,18 +62,11 @@ function extend(b: BBox | null, x: number, y: number): BBox {
   if (y > b.y1) b.y1 = y;
   return b;
 }
-
-/**
- * 从 path d 字符串计算保守包围盒。
- * 贝塞尔取控制点与端点并集（略大于真实曲线，裁剪方向安全：多画不丢）；
- * A 弧按端点 + 两半径的圆心估计扩大。
- */
 export function pathBBoxFromD(d: string): BBox | null {
   let box: BBox | null = null;
   const tokens = d.match(/[MmLlHhVvCcSsQqTtAaZz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
   if (!tokens) return null;
   let i = 0;
-  // 当前点与上一个指令的末控制点（S/T 反射用）
   let cx = 0;
   let cy = 0;
   let startX = 0;
@@ -132,9 +83,7 @@ export function pathBBoxFromD(d: string): BBox | null {
       const cmd = t.toUpperCase();
       if (cmd === "M") {
         let first = true;
-        // 隐式连续 lineto
         for (;;) {
-          // 退出条件必须同时覆盖「令牌耗尽」：VexFlow 轮廓路径常以坐标结尾
           if (i >= tokens.length || /[a-zA-Z]/.test(tokens[i])) break;
           const x = num() + (rel ? cx : 0);
           const y = num() + (rel ? cy : 0);
@@ -236,7 +185,6 @@ export function pathBBoxFromD(d: string): BBox | null {
           num(); // sweep
           const x = num() + (rel ? cx : 0);
           const y = num() + (rel ? cy : 0);
-          // 保守：端点 + 圆心可能范围（半径水平/垂直投影）
           box = extend(box, x - rx, y - ry);
           box = extend(box, x + rx, y + ry);
           box = extend(box, cx - rx, cy - ry);
@@ -251,27 +199,20 @@ export function pathBBoxFromD(d: string): BBox | null {
       }
       prevCmd = cmd;
     } else {
-      // 无指令开头的数字流：视作隐式 L（SVG 规范）
       i++;
     }
   }
   return box;
 }
-
-// ── 属性辅助 ──
-
 function attr(el: Element, name: string): string | null {
   return el.getAttribute(name);
 }
-
 function numAttr(el: Element, name: string, fallback = 0): number {
   const v = attr(el, name);
   if (v == null) return fallback;
   const n = parseFloat(v);
   return Number.isFinite(n) ? n : fallback;
 }
-
-/** 继承状态（g 元素下钻时传递） */
 interface Inherited {
   fill: string | null;
   stroke: string | null;
@@ -283,7 +224,6 @@ interface Inherited {
   fontWeight: string;
   textAnchor: "left" | "center" | "right";
 }
-
 const DEFAULT_INHERITED: Inherited = {
   fill: null,
   stroke: null,
@@ -295,19 +235,14 @@ const DEFAULT_INHERITED: Inherited = {
   fontWeight: "",
   textAnchor: "left",
 };
-
-/** 仿射变换（仅支持 translate/scale 组合；matrix 退化为恒等并标记不可裁剪） */
 interface Affine {
   sx: number;
   sy: number;
   tx: number;
   ty: number;
-  /** matrix 等复杂变换，bbox 不可信 */
   unsafe: boolean;
 }
-
 const IDENTITY: Affine = { sx: 1, sy: 1, tx: 0, ty: 0, unsafe: false };
-
 function parseTransform(value: string): Affine {
   let a = IDENTITY;
   const re = /(translate|scale|matrix)\s*\(([^)]*)\)/g;
@@ -338,7 +273,6 @@ function parseTransform(value: string): Affine {
         unsafe: a.unsafe,
       };
     } else {
-      // matrix：仅在纯平移/纯缩放时精确，其余标记不可裁剪
       const [m11, , , m22, m41, m42] = args;
       const isDiag = (args[1] === 0 && args[2] === 0) || args.length < 6;
       a = {
@@ -352,7 +286,6 @@ function parseTransform(value: string): Affine {
   }
   return a;
 }
-
 function applyAffine(a: Affine, box: BBox | null): BBox | null {
   if (!box) return null;
   const x0 = a.tx + box.x0 * a.sx;
@@ -366,9 +299,6 @@ function applyAffine(a: Affine, box: BBox | null): BBox | null {
     y1: Math.max(y0, y1),
   };
 }
-
-// ── 主解析入口 ──
-
 const PAINT_NONE = new Set(["none", "transparent"]);
 const SKIP_TAGS = new Set([
   "defs",
@@ -384,13 +314,11 @@ const SKIP_TAGS = new Set([
   "desc",
   "metadata",
 ]);
-
 function colorOrNull(v: string | null): string | null {
   if (!v) return null;
   const s = v.trim().toLowerCase();
   return PAINT_NONE.has(s) ? null : v.trim();
 }
-
 function makePathPrim(
   path: Path2D,
   d: string,
@@ -415,22 +343,17 @@ function makePathPrim(
     opacity: inh.opacity,
   };
 }
-
 function rectToPath(x: number, y: number, w: number, h: number): Path2D {
   const p = new Path2D();
   p.rect(x, y, w, h);
   return p;
 }
-
 function rectToD(x: number, y: number, w: number, h: number): string {
   return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
 }
-
 function lineToD(x1: number, y1: number, x2: number, y2: number): string {
   return `M${x1} ${y1}L${x2} ${y2}`;
 }
-
-/** 椭圆采样为多边形轮廓 d（24 段，挤出/描边用途足够平滑） */
 function ellipseToD(cx: number, cy: number, rx: number, ry: number): string {
   const SEG = 24;
   let d = "";
@@ -442,20 +365,17 @@ function ellipseToD(cx: number, cy: number, rx: number, ry: number): string {
   }
   return d + "Z";
 }
-
 function lineToPath(x1: number, y1: number, x2: number, y2: number): Path2D {
   const p = new Path2D();
   p.moveTo(x1, y1);
   p.lineTo(x2, y2);
   return p;
 }
-
 function ellipseToPath(cx: number, cy: number, rx: number, ry: number): Path2D {
   const p = new Path2D();
   p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   return p;
 }
-
 function pointsToPath(points: string, close: boolean): Path2D | null {
   const nums = points.match(NUM_RE);
   if (!nums || nums.length < 4) return null;
@@ -467,8 +387,6 @@ function pointsToPath(points: string, close: boolean): Path2D | null {
   if (close) p.closePath();
   return p;
 }
-
-/** polygon/polyline points 属性 → 等价 path d 字符串 */
 function pointsToD(points: string, close: boolean): string | null {
   const nums = points.match(NUM_RE);
   if (!nums || nums.length < 4) return null;
@@ -478,7 +396,6 @@ function pointsToD(points: string, close: boolean): string | null {
   }
   return close ? d + "Z" : d;
 }
-
 function textEstBox(
   x: number,
   y: number,
@@ -491,12 +408,6 @@ function textEstBox(
   const by = y - size * 0.95;
   return { x: bx, y: by, w, h: size * 1.3 };
 }
-
-/**
- * 解析 SVG 根当前的顶层子节点为图元（调用方随后摘除 nodes）。
- * limit 限制单次解析的顶层节点数：增量渲染路径每批新增量小、一次解析完；
- * 全量重渲染后的存量按片解析（空闲分片），避免一次性长任务。
- */
 export function parseSvgTopLevel(
   svg: SVGSVGElement,
   limit = Number.POSITIVE_INFINITY,
@@ -520,20 +431,8 @@ export function parseSvgTopLevel(
   }
   return { prims, stats, nodes };
 }
-
-// ── 符头标记：ScoreNoteInfo 矩形 × 图元中心点几何匹配 ──
-
-/** 符头矩形匹配外扩（px）：图形模型包围盒略紧，留容差防漏标 */
 const NOTEHEAD_MATCH_MARGIN_PX = 2;
-/** 单图元反向扫描候选上限：符头矩形宽度有限，兜底防御异常宽矩形 */
 const NOTEHEAD_SCAN_BACK_MAX = 256;
-
-/**
- * 对图元批量打符头标记：path 图元中心点落入任一符头外接矩形（含容差）
- * 即标记 notehead。notes 与图元同为 OSMD zoom-1 内容坐标（OSMD 固定
- * zoom=1 渲染，extractNotes 的 UNIT_IN_PX×1 缩放与 SVG 坐标一致）。
- * notes 按 x 排序 + 二分定位 + 有界回扫，一次性 O(N log M)。
- */
 export function markNoteheadPrimitives(
   prims: readonly ScorePrimitive[],
   notes: ReadonlyArray<{
@@ -549,7 +448,6 @@ export function markNoteheadPrimitives(
     if (p.kind !== "path" || p.w < 0 || p.h < 0) continue;
     const cx = p.x + p.w / 2;
     const cy = p.y + p.h / 2;
-    // 第一个 x > cx + margin 的候选：其矩形起点已越过中心点右界
     let lo = 0;
     let hi = sorted.length;
     while (lo < hi) {
@@ -576,7 +474,6 @@ export function markNoteheadPrimitives(
     }
   }
 }
-
 function visit(
   el: Element,
   inh: Inherited,
@@ -589,8 +486,6 @@ function visit(
     stats.skipped++;
     return;
   }
-
-  // 继承状态合并（g 与可绘制元素都可能带表示性属性）
   const next: Inherited = { ...inh };
   const fillAttr = attr(el, "fill");
   if (fillAttr != null) next.fill = colorOrNull(fillAttr);
@@ -623,7 +518,6 @@ function visit(
     else if (ta === "end") next.textAnchor = "right";
     else next.textAnchor = "left";
   }
-
   const tf = attr(el, "transform");
   const a2 = tf ? parseTransform(tf) : aff;
   const combined: Affine =
@@ -636,7 +530,6 @@ function visit(
           unsafe: a2.unsafe || aff.unsafe,
         }
       : a2;
-
   const seq = out.length;
   switch (tag) {
     case "g": {
@@ -783,7 +676,6 @@ function visit(
     }
     case "a":
     case "tspan": {
-      // a/tspan 递归下钻（text 内 tspan 已由 textContent 覆盖，防御性处理）
       for (const child of Array.from(el.children)) {
         visit(child, next, combined, out, stats);
       }
@@ -795,34 +687,20 @@ function visit(
     }
   }
 }
-
-// ── 可见性分桶索引 ──
-
-/** 桶宽（未缩放内容 px）。视口典型覆盖 1-3 桶 */
 const BUCKET_PX = 120;
-
-/**
- * 图元索引：add 追加（增量解析的批次直接推入），queryVisible 返回
- * 与可见窗口相交的图元下标，顺序 = 文档序（seq 升序）。
- * 内部复用结果数组与代际标记，播放期每帧零分配。
- */
 export class PrimitiveIndex {
   private prims: ScorePrimitive[] = [];
   private buckets = new Map<number, number[]>();
-  /** 恒绘制图元（包围盒不可信，w<0）：始终并入可见集 */
   private always: number[] = [];
   private gens = new Int32Array(0);
   private queryGen = 0;
   private result: number[] = [];
-
   get count(): number {
     return this.prims.length;
   }
-
   get items(): readonly ScorePrimitive[] {
     return this.prims;
   }
-
   clear(): void {
     this.prims.length = 0;
     this.buckets.clear();
@@ -830,7 +708,6 @@ export class PrimitiveIndex {
     this.queryGen = 0;
     this.result.length = 0;
   }
-
   add(items: ScorePrimitive[]): void {
     const base = this.prims.length;
     if (this.gens.length < base + items.length) {
@@ -843,15 +720,12 @@ export class PrimitiveIndex {
       const idx = base + k;
       this.prims.push(prim);
       if (prim.w < 0) {
-        // 恒绘制图元不入桶，queryVisible 时始终并入
         this.always.push(idx);
         continue;
       }
       const b0 = Math.floor(prim.x / BUCKET_PX);
-      // 非有限 x（异常数据）不入桶：±Infinity 上 b++ 无进展会死循环
       if (!Number.isFinite(b0)) continue;
       const b1 = Math.floor((prim.x + prim.w) / BUCKET_PX);
-      // 病态超宽元素封顶登记（正常谱面最长元素为系统行连线）
       const end = Math.min(b1, b0 + 4096);
       for (let b = b0; b <= end; b++) {
         let bucket = this.buckets.get(b);
@@ -863,8 +737,6 @@ export class PrimitiveIndex {
       }
     }
   }
-
-  /** 返回内部复用数组（按 seq 升序），下一次调用前必须消费完毕 */
   queryVisible(x0: number, x1: number): number[] {
     const gen = ++this.queryGen;
     const result = this.result;
@@ -876,7 +748,6 @@ export class PrimitiveIndex {
     }
     const b0 = Math.floor(x0 / BUCKET_PX);
     const b1 = Math.floor(x1 / BUCKET_PX);
-    // 非有限窗口（异常视图状态）直接返回已并入的恒绘制集，防死循环
     if (!Number.isFinite(b0) || !Number.isFinite(b1)) return result;
     for (let b = b0; b <= b1; b++) {
       const bucket = this.buckets.get(b);
@@ -890,8 +761,6 @@ export class PrimitiveIndex {
         result.push(idx);
       }
     }
-    // 桶内 push 序 = 文档序；跨桶按 b 升序遍历也近似文档序。
-    // 谱面从左到右绘制，几乎恒有序；仅局部乱序时修正（长横线跨桶）。
     let sorted = true;
     for (let k = 1; k < result.length; k++) {
       if (this.prims[result[k]].seq < this.prims[result[k - 1]].seq) {

@@ -18,13 +18,11 @@
             >
               <Icon :name="mapMdiToIcon(icon)" class="w-7 h-7" :size="28" />
             </div>
-
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-lg font-semibold text-base-content truncate">
                   {{ title }}
                 </h3>
-
                 <RouterLink
                   v-if="settingsTo"
                   :to="settingsTo"
@@ -36,7 +34,6 @@
                   <Icon name="settings" :size="16" aria-hidden="true" />
                 </RouterLink>
               </div>
-
               <p
                 v-if="description"
                 class="mt-2 text-sm text-base-content/70 line-clamp-2 leading-relaxed"
@@ -50,12 +47,10 @@
     </RouterLink>
   </div>
 </template>
-
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import Icon from "@/components/Icon/Icon.vue";
 import type { IconName } from "@/components/Icon/types";
-
 defineProps<{
   to: string;
   settingsTo?: string;
@@ -63,7 +58,6 @@ defineProps<{
   description?: string;
   icon: string;
 }>();
-
 const MDI_TO_ICON: Record<string, string> = {
   "mdi-piano": "piano",
   "mdi-help-circle-outline": "help-circle",
@@ -79,7 +73,6 @@ const MDI_TO_ICON: Record<string, string> = {
   "mdi-metronome": "metronome",
   "mdi-puzzle": "plugin",
 };
-
 function mapMdiToIcon(mdiName: string): IconName {
   return (MDI_TO_ICON[mdiName] || "home") as IconName;
 }

@@ -9,7 +9,6 @@
         i18n-prefix="settings.chordDictionarySettings"
         @update="update"
       />
-
       <SettingsCollapse
         :title="t('settings.chordDictionarySettings.disabledChords')"
         icon="cross"
@@ -45,7 +44,6 @@
           </li>
         </ul>
       </SettingsCollapse>
-
       <SettingsFieldGroup
         :fields="preferredNotationGroup.fields"
         :model="model"
@@ -95,7 +93,6 @@
     </div>
   </SettingsSection>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -108,25 +105,20 @@ import {
 } from "@/components/Settings";
 import type { SettingsFieldModel } from "@/components/Settings/schema";
 import { browseGroup, preferredNotationGroup } from "./schema";
-
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
-
 const model = computed(
   () => settingsStore.settings.chordDictionary as unknown as SettingsFieldModel,
 );
-
 function update(key: string, value: boolean | number | string | null) {
   settingsStore.updateSetting(`chordDictionary.${key}`, value);
 }
-
 const deleteDisabled = (value: string) => {
   const disabledChords = settingsStore.settings.chordDictionary.disabled.filter(
     (c) => c !== value,
   );
   settingsStore.updateSetting("chordDictionary.disabled", disabledChords);
 };
-
 const deleteAlias = (value: string) => {
   const aliases = settingsStore.settings.chordDictionary.aliases.filter(
     ([chordType]) => chordType !== value,

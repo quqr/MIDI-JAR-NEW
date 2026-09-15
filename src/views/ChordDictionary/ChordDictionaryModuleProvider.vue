@@ -5,12 +5,10 @@
     <slot />
   </div>
 </template>
-
 <script setup lang="ts">
 import { provide, reactive, watch } from "vue";
 import type { KeySignatureConfig } from "@/helpers";
 import { getKeySignature } from "@/helpers";
-
 interface ChordDictionaryModuleContext {
   keySignature: KeySignatureConfig;
   midiNotes: number[];
@@ -19,7 +17,6 @@ interface ChordDictionaryModuleContext {
   pitchClasses: string[];
   disableUpdate: boolean;
 }
-
 interface Props {
   keySignature?: KeySignatureConfig;
   midiNotes?: number[];
@@ -28,7 +25,6 @@ interface Props {
   pitchClasses?: string[];
   disableUpdate?: boolean;
 }
-
 const props = withDefaults(defineProps<Props>(), {
   keySignature: () => getKeySignature("C"),
   midiNotes: () => [],
@@ -37,7 +33,6 @@ const props = withDefaults(defineProps<Props>(), {
   pitchClasses: () => [],
   disableUpdate: false,
 });
-
 const contextValue: ChordDictionaryModuleContext = reactive({
   keySignature: props.keySignature,
   midiNotes: props.midiNotes,
@@ -46,7 +41,6 @@ const contextValue: ChordDictionaryModuleContext = reactive({
   pitchClasses: props.pitchClasses,
   disableUpdate: props.disableUpdate,
 });
-
 watch(
   () => props.keySignature,
   (v) => {
@@ -84,6 +78,5 @@ watch(
     contextValue.disableUpdate = v;
   },
 );
-
 provide("chordDictionaryModule", contextValue);
 </script>

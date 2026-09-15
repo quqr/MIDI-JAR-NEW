@@ -23,7 +23,6 @@ export const MIDI_CMD: Record<number, string> = {
   0xfe: "Active Sensing",
   0xff: "System Reset",
 };
-
 export const MIDI_CC: Record<number, string> = {
   0x0: "Bank Select",
   0x1: "ModWheel",

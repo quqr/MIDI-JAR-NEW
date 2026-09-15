@@ -27,13 +27,10 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { useId, computed } from "vue";
-
 const id = useId();
 const rangeLabelId = `range-label-${id}`;
-
 interface Props {
   modelValue: number;
   label?: string;
@@ -43,14 +40,10 @@ interface Props {
   step: number;
   disabled?: boolean;
 }
-
 const props = defineProps<Props>();
-
 defineEmits<{
   "update:modelValue": [value: number];
 }>();
-
-// 由 step 推导小数位，消除 3.0000000001 类浮点误差
 const displayValue = computed(() => {
   const { step, modelValue } = props;
   if (modelValue == null) return "—";

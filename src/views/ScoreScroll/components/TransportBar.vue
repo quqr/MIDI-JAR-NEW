@@ -2,7 +2,7 @@
   <div
     class="h-14 min-h-14 flex items-center gap-3 px-4 bg-base-100 border-t border-base-content/10"
   >
-    <!-- 播放控制 -->
+    
     <div class="flex items-center gap-1">
       <button
         class="btn btn-sm btn-circle"
@@ -36,8 +36,7 @@
         <Icon name="stop" :size="16" aria-hidden="true" />
       </button>
     </div>
-
-    <!-- 进度 -->
+    
     <div class="flex-1 flex items-center gap-2 min-w-0">
       <span class="text-xs tabular-nums text-base-content/70 w-12 text-right">
         {{ formatTime(currentTime) }}
@@ -57,8 +56,7 @@
         {{ formatTime(duration) }}
       </span>
     </div>
-
-    <!-- 小节与谱面信息（对齐原站 BARLINES/MEASURES/TIME SIG/BAR） -->
+    
     <div
       v-if="meta"
       class="hidden lg:flex items-center gap-3 text-xs text-base-content/60 tabular-nums shrink-0"
@@ -86,24 +84,19 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
-/** 播放控制条：播放/暂停/停止、进度、小节与谱面元信息 */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import type { ScoreMetaInfo, ScorePlaybackState } from "../types";
-
 const props = defineProps<{
   playbackState: ScorePlaybackState;
   currentTime: number;
   duration: number;
   currentMeasureIndex: number;
   meta: ScoreMetaInfo | null;
-  /** 视频导出进行中：禁用传输控件，避免与离屏导出争抢 CPU（ADR 0026） */
   exporting?: boolean;
 }>();
-
 const emit = defineEmits<{
   (e: "play"): void;
   (e: "pause"): void;
@@ -111,12 +104,9 @@ const emit = defineEmits<{
   (e: "seek", seconds: number): void;
   (e: "export"): void;
 }>();
-
 const { t } = useI18n();
-
 const isPlaying = computed(() => props.playbackState === "playing");
 const disabled = computed(() => props.duration <= 0 || !!props.exporting);
-
 function onToggle(): void {
   if (isPlaying.value) {
     emit("pause");
@@ -124,14 +114,12 @@ function onToggle(): void {
     emit("play");
   }
 }
-
 function formatTime(seconds: number): string {
   const s = Math.max(0, seconds);
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
   return `${m}:${rest.toFixed(2).padStart(5, "0")}`;
 }
-
 function onSeekInput(e: Event): void {
   const value = Number((e.target as HTMLInputElement).value);
   if (Number.isFinite(value)) emit("seek", value);

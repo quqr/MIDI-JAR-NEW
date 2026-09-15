@@ -27,7 +27,6 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -37,7 +36,6 @@ import {
   isIncludedAs,
   getPlayedIntervals,
 } from "./utils";
-
 export interface ChordIntervalsProps {
   className?: string;
   intervals?: string[];
@@ -46,7 +44,6 @@ export interface ChordIntervalsProps {
   tonic?: string | null;
   quizMode?: boolean;
 }
-
 const props = withDefaults(defineProps<ChordIntervalsProps>(), {
   className: "",
   intervals: () => [],
@@ -55,30 +52,22 @@ const props = withDefaults(defineProps<ChordIntervalsProps>(), {
   tonic: null,
   quizMode: false,
 });
-
 const { t } = useI18n();
-
 const ariaLabel = computed(() => t("chordIntervals.label", { count: 12 }));
-
-/** 从 intervals prop 推导的活跃音程映射 */
 const activeFromIntervals = computed(() =>
   INTERVALS.BASE.map((i) => isIncludedAs(i, props.intervals)),
 );
-
-/** 从 pitchClasses + tonic 回退推导的活跃音程映射（当 intervals 为空时使用） */
 const activeFromPitchClasses = computed(() => {
   if (props.intervals.length > 0) return Array(12).fill(null);
   const played = getPlayedIntervals(props.tonic, props.pitchClasses);
   return played.map((count) => (count > 0 ? true : null));
 });
-
 const activeAsMap = computed(() =>
   INTERVALS.BASE.map(
     (_, index) =>
       activeFromIntervals.value[index] || activeFromPitchClasses.value[index],
   ),
 );
-
 const targetAsMap = computed(() =>
   INTERVALS.BASE.map((i) => isIncludedAs(i, props.targets)),
 );

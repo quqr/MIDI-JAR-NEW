@@ -23,12 +23,9 @@
     }}</span>
   </fieldset>
 </template>
-
 <script setup lang="ts">
 import { useId } from "vue";
-
 const id = useId();
-
 interface Props {
   modelValue: string;
   label?: string;
@@ -38,11 +35,8 @@ interface Props {
   error?: boolean;
   errorMessage?: string;
 }
-
 const props = defineProps<Props>();
-
 const inputId = `input-${id}`;
-
 defineEmits<{
   "update:modelValue": [value: string];
 }>();

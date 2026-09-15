@@ -13,11 +13,9 @@
     </button>
   </div>
 </template>
-
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { useMidiLatency } from "@/composables/useMidiLatency";
-
 const { t } = useI18n();
 const { currentLatency, highestLatency, resetHighest } = useMidiLatency();
 </script>

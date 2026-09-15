@@ -1,13 +1,10 @@
-// 模糊顶点着色器：带 1.333 偏移的双邻采样
 export const blurVertexShader = `
     precision highp float;
-
     attribute vec2 aPosition;
     varying vec2 vUv;
     varying vec2 vL;
     varying vec2 vR;
     uniform vec2 texelSize;
-
     void main () {
         vUv = aPosition * 0.5 + 0.5;
         float offset = 1.33333333;

@@ -18,27 +18,22 @@
       <template #node-input="inputNodeProps">
         <InputNode v-bind="inputNodeProps" />
       </template>
-
       <template #node-internal-output="outputNodeProps">
         <OutputNode v-bind="outputNodeProps" />
       </template>
-
       <template #node-physical-output="outputNodeProps">
         <OutputNode v-bind="outputNodeProps" />
       </template>
-
       <template #edge-wire="wireEdgeProps">
         <Wire v-bind="wireEdgeProps" />
       </template>
-
-      <!-- 点阵背景：半径/间距随画布缩放联动，缩放时视觉密度保持一致 -->
+      
       <Background
         variant="dots"
         :gap="20"
         :size="2"
         color="color-mix(in oklch, var(--color-base-content) 16%, transparent)"
       />
-
       <Controls position="top-right">
         <template #top-actions>
           <ControlButton
@@ -50,7 +45,6 @@
     </VueFlow>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch, nextTick, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -64,14 +58,12 @@ import type {
   Edge,
   MarkerType,
 } from "@vue-flow/core";
-
 import InputNode from "./InputNode.vue";
 import OutputNode from "./OutputNode.vue";
 import Wire from "./Wire.vue";
 import { mapDevicesToNodes, mapRoutesToEdges } from "./graphUtils";
 import { useLayout } from "./useLayout";
 import { useHelperLines } from "./useHelperLines";
-
 import type {
   MidiInput,
   MidiOutput,
@@ -79,7 +71,6 @@ import type {
   MidiWire,
 } from "@/stores/midiRouting";
 import { useMidiRoutingStore } from "@/stores/midiRouting";
-
 const props = defineProps<{
   inputs: MidiInput[];
   outputs: MidiOutput[];
@@ -88,36 +79,29 @@ const props = defineProps<{
   onAddRoute: (input: string, output: string, type: string) => void;
   onDeleteRoute: (route: MidiRoute) => void;
 }>();
-
 const routingStore = useMidiRoutingStore();
 const { t } = useI18n();
 const { fitView, getViewport, setViewport } = useVueFlow();
 const { layout } = useLayout();
 const { onNodeDrag } = useHelperLines();
-
 const flowNodes = ref<any[]>([]);
 const flowEdges = shallowRef<Edge[]>([]);
-
 function addFlowEdge(edge: Edge) {
   flowEdges.value = [...flowEdges.value, edge];
 }
-
 function removeFlowEdge(edgeId: string) {
   flowEdges.value = flowEdges.value.filter((e) => e.id !== edgeId);
 }
-
 const computedNodes = computed(() =>
   mapDevicesToNodes(props.inputs, props.outputs, routingStore.nodePositions),
 );
 const computedEdges = computed(() =>
   mapRoutesToEdges(props.routes, props.wires),
 );
-
 function persistViewport() {
   const vp = getViewport();
   routingStore.setViewport({ x: vp.x, y: vp.y, zoom: vp.zoom });
 }
-
 function handleAutoLayout() {
   const laidOutNodes = layout(computedNodes.value, computedEdges.value, "LR");
   flowNodes.value = laidOutNodes as Node[];
@@ -129,14 +113,11 @@ function handleAutoLayout() {
     nextTick(() => persistViewport());
   });
 }
-
 function handleConnect(connection: Connection) {
   const inputName = connection.source?.replace("input-", "") ?? "";
   const targetId = connection.target ?? "";
-
   let outputName: string;
   let type: string;
-
   if (targetId === "output-internal") {
     outputName = "internal";
     type = "internal";
@@ -144,9 +125,7 @@ function handleConnect(connection: Connection) {
     outputName = targetId.replace("output-", "");
     type = "physical";
   }
-
   props.onAddRoute(inputName, outputName, type);
-
   const route: MidiRoute = {
     input: inputName,
     output: outputName,
@@ -154,7 +133,6 @@ function handleConnect(connection: Connection) {
     enabled: true,
   };
   const edgeId = `edge-${connection.source}-${targetId}`;
-
   const exists = flowEdges.value.some((e) => e.id === edgeId);
   if (!exists) {
     addFlowEdge({
@@ -173,7 +151,6 @@ function handleConnect(connection: Connection) {
     });
   }
 }
-
 function handleEdgeClick(edgeMouseEvent: EdgeMouseEvent) {
   const route = edgeMouseEvent.edge.data?.route as MidiRoute | undefined;
   if (route) {
@@ -181,14 +158,12 @@ function handleEdgeClick(edgeMouseEvent: EdgeMouseEvent) {
     removeFlowEdge(edgeMouseEvent.edge.id);
   }
 }
-
 function onDragStop({ nodes: draggedNodes }: { nodes: Node[] }) {
   for (const node of draggedNodes) {
     routingStore.setNodePosition(node.id, { ...node.position });
   }
   persistViewport();
 }
-
 watch(
   computedNodes,
   (newNodes) => {
@@ -203,7 +178,6 @@ watch(
   },
   { immediate: true },
 );
-
 watch(
   computedEdges,
   (newEdges) => {
@@ -222,7 +196,6 @@ watch(
   },
   { immediate: true },
 );
-
 onMounted(() => {
   const hasSavedPositions = Object.keys(routingStore.nodePositions).length > 0;
   flowNodes.value = computedNodes.value as Node[];
@@ -243,13 +216,11 @@ onMounted(() => {
   });
 });
 </script>
-
 <style>
 @import "@vue-flow/core/dist/style.css";
 @import "@vue-flow/core/dist/theme-default.css";
 @import "@vue-flow/controls/dist/style.css";
 @import "@vue-flow/minimap/dist/style.css";
-
 .vue-flow__handle {
   height: 24px;
   width: 8px;

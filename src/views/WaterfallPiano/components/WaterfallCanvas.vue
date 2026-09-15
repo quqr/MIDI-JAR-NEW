@@ -8,11 +8,11 @@
     class="absolute inset-0 overflow-hidden z-0"
     :style="{ backgroundColor: settings.background.solidColor }"
   >
-    <!-- PixiJS Application canvas is appended here by createWaterfallApp() -->
-    <!-- WebGL fluid simulation canvas: independent GL context -->
+    
+    
     <!-- w-full h-full 必需：canvas 是 replaced element，inset:0 不会拉伸其 CSS 尺寸，
          必须显式设置 width/height:100% 以防止 canvas.width 属性反噬 CSS 尺寸导致指数级增长 -->
-    <!-- z-index 由 fluidLayerPosition 决定：top=2（流体在 PixiJS 之上），bottom=0（流体在 PixiJS 之下） -->
+    
     <canvas
       v-if="showFluidCanvas"
       ref="fluidRef"
@@ -21,7 +21,6 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { Application, Container } from "pixi.js";
@@ -34,43 +33,30 @@ import { keyboardMap } from "../constants";
 import { createWaterfallApp } from "../engine/PixiAppFactory";
 import type { WaterfallPianoSettings } from "../types";
 import type { NoteBlockMode } from "../engine/NoteBlockSystem";
-
 const props = defineProps<{
   settings: WaterfallPianoSettings;
   mode: NoteBlockMode;
 }>();
-
 const emit = defineEmits<{
   (e: "ready", engine: WaterfallEngine): void;
 }>();
-
 const containerRef = ref<HTMLDivElement>();
 const fluidRef = ref<HTMLCanvasElement>();
 const showFluidCanvas = ref(false);
-
-/**
- * 流体 canvas 的 z-index：
- * - "top": 流体在 PixiJS 之上（z=2，PixiJS=1）
- * - "bottom": 流体在 PixiJS 之下（z=0，PixiJS=1）
- * PixiJS canvas 的 z-index 在 PixiAppFactory 中固定设为 1。
- */
 const fluidZIndex = computed(() =>
   props.settings.background.fluidLayerPosition === "top" ? 2 : 0,
 );
-
 let engine: WaterfallEngine | null = null;
 let soundEngine: SamplerSoundEngine | null = null;
 let pixiApp: Application | null = null;
 let resizeObserver: ResizeObserver | null = null;
 const heldKeys = new Set<string>();
 let audioInitialized = false;
-
 function midiFromKey(key: string): number | null {
   const base = keyboardMap[key.toLowerCase()];
   if (base === undefined) return null;
   return base;
 }
-
 function onKeyDown(e: KeyboardEvent): void {
   if (e.repeat) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -88,18 +74,15 @@ function onKeyDown(e: KeyboardEvent): void {
   const key = e.key.toLowerCase();
   if (heldKeys.has(key)) return;
   heldKeys.add(key);
-
   if (!audioInitialized && soundEngine) {
     audioInitialized = true;
     soundEngine.init().catch(() => {
       audioInitialized = false;
     });
   }
-
   const velocity = props.settings.keyboard.defaultVelocity;
   engine?.triggerNoteOn(midi, velocity);
 }
-
 function onKeyUp(e: KeyboardEvent): void {
   const midi = midiFromKey(e.key);
   if (midi === null) return;
@@ -108,7 +91,6 @@ function onKeyUp(e: KeyboardEvent): void {
   heldKeys.delete(key);
   engine?.triggerNoteOff(midi);
 }
-
 function clearAllHeld(): void {
   for (const key of heldKeys) {
     const midi = midiFromKey(key);
@@ -118,26 +100,16 @@ function clearAllHeld(): void {
   }
   heldKeys.clear();
 }
-
 onMounted(async () => {
   if (!containerRef.value) return;
-
   soundEngine = new SamplerSoundEngine();
   await soundEngine.init();
   audioInitialized = true;
-
-  // 先挂载流体 canvas 并等待 DOM 更新，确保其在 PixiJS canvas 之下
-  // （PixiJS canvas 由 createWaterfallApp append 到 containerRef，
-  //  后 append 的元素在 DOM 顺序上靠后，视觉上位于上层）
   showFluidCanvas.value = props.settings.background.fluidEnabled;
   if (showFluidCanvas.value) {
     await nextTick();
   }
-
-  // 创建 PixiJS Application（canvas 会 append 到 containerRef 末尾，位于 fluid canvas 之上）
   pixiApp = await createWaterfallApp(containerRef.value);
-
-  // 创建四层 Container
   const backgroundLayer = new Container();
   backgroundLayer.label = "background";
   const fluidLayer = new Container();
@@ -146,32 +118,25 @@ onMounted(async () => {
   waterfallLayer.label = "waterfall";
   const keyboardLayer = new Container();
   keyboardLayer.label = "keyboard";
-
   const layers: WaterfallLayers = {
     background: backgroundLayer,
     fluid: fluidLayer,
     waterfall: waterfallLayer,
     keyboard: keyboardLayer,
   };
-
   pixiApp.stage.addChild(
     backgroundLayer,
     fluidLayer,
     waterfallLayer,
     keyboardLayer,
   );
-
-  // 初始化引擎
   const fluidCanvas = props.settings.background.fluidEnabled
     ? (fluidRef.value ?? undefined)
     : undefined;
-
   engine = new WaterfallEngine();
   engine.init(pixiApp, layers, props.settings, fluidCanvas);
   engine.setSoundEngine(soundEngine);
   engine.setMode(props.mode);
-
-  // 初始 resize
   const container = containerRef.value;
   const doResize = () => {
     if (!engine || !container) return;
@@ -181,21 +146,16 @@ onMounted(async () => {
   doResize();
   resizeObserver = new ResizeObserver(doResize);
   resizeObserver.observe(container);
-
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", clearAllHeld);
-
   emit("ready", engine);
 });
-
 watch(
   () => props.settings,
   async (s) => {
-    // 先同步 fluid canvas 显示状态
     const wasFluidShown = showFluidCanvas.value;
     showFluidCanvas.value = s.background.fluidEnabled;
-    // 若刚开启流体，需等待 canvas 挂载后再 applySettings，让 engine 能拿到 canvas
     if (s.background.fluidEnabled && !wasFluidShown) {
       await nextTick();
       engine?.setFluidCanvas(fluidRef.value ?? null);
@@ -206,12 +166,10 @@ watch(
   },
   { deep: true },
 );
-
 watch(
   () => props.mode,
   (m) => engine?.setMode(m),
 );
-
 onUnmounted(() => {
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("keyup", onKeyUp);
@@ -228,7 +186,6 @@ onUnmounted(() => {
     pixiApp = null;
   }
 });
-
 defineExpose({
   getEngine: () => engine,
   getSoundEngine: () => soundEngine,
@@ -238,7 +195,6 @@ defineExpose({
         await soundEngine.init();
         audioInitialized = true;
       } catch {
-        // ignore
       }
     }
   },

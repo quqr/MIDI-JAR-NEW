@@ -1,6 +1,5 @@
 import { inject } from "vue";
 import type { KeySignatureConfig } from "@/helpers";
-
 export interface ChordDictionaryModuleContext {
   keySignature: KeySignatureConfig;
   midiNotes: number[];
@@ -9,7 +8,6 @@ export interface ChordDictionaryModuleContext {
   pitchClasses: string[];
   disableUpdate: boolean;
 }
-
 export function useChordDictionaryModule() {
   const context = inject<ChordDictionaryModuleContext>("chordDictionaryModule");
   if (!context) {

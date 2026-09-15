@@ -4,9 +4,8 @@
       v-if="!chordName || !chord"
       :chord-name="chordName ?? undefined"
     />
-
     <div v-else :key="chordName" class="flex flex-col items-center w-full">
-      <!-- Core: Chord name + toggle -->
+      
       <h1
         class="flex justify-center items-center border-b border-base-200 mb-1 py-2 w-full flex-wrap gap-3"
       >
@@ -30,16 +29,14 @@
           {{ t("chordDictionary.disableEnableChord") }}
         </label>
       </h1>
-
       <div
         class="text-center text-lg font-normal leading-tight text-base-content/70 mb-3"
       >
         {{ chord.name }}
       </div>
-
-      <!-- 和弦播放控制 -->
+      
       <div class="flex items-center gap-3 mb-3">
-        <!-- 声音开关 -->
+        
         <label class="flex items-center gap-1.5 cursor-pointer text-sm">
           <input
             type="checkbox"
@@ -48,8 +45,7 @@
           />
           <Icon name="speaker" :size="14" aria-hidden="true" />
         </label>
-
-        <!-- 播放模式切换 -->
+        
         <div class="join">
           <button
             class="btn btn-xs join-item"
@@ -70,8 +66,7 @@
             {{ t("sampler.arpeggiatedChord") }}
           </button>
         </div>
-
-        <!-- 播放/停止按钮 -->
+        
         <button
           class="btn btn-sm btn-circle"
           :class="isPlayingChord ? 'btn-error' : 'btn-primary'"
@@ -85,8 +80,7 @@
           />
         </button>
       </div>
-
-      <!-- Core: Piano keyboard -->
+      
       <PianoKeyboard
         class="w-full my-4 p-3 sm:p-4 bg-base-200 rounded-xl border border-base-300"
         style="height: 140px"
@@ -97,28 +91,21 @@
         :chord="chord"
         :keyboard="keyboardSettings"
       />
-
-      <!-- Core: Intervals -->
+      
       <ChordIntervalsTable />
-
-      <!-- Core: Notation -->
+      
       <ChordNotesDisplay />
-
-      <!-- Secondary: Aliases -->
+      
       <ChordAliases />
-
-      <!-- Tertiary: Other interpretations -->
+      
       <ChordAlternatives />
-
-      <!-- Tertiary: Inversions -->
+      
       <ChordInversions />
-
-      <!-- Exploratory: Simplified & Extended -->
+      
       <ChordRelated />
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import ChordName from "@/components/ChordName/ChordName.vue";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
@@ -131,7 +118,6 @@ import ChordAlternatives from "./components/ChordAlternatives.vue";
 import ChordInversions from "./components/ChordInversions.vue";
 import ChordRelated from "./components/ChordRelated.vue";
 import { useChordDetail } from "./composables/useChordDetail";
-
 const {
   detailRef,
   chordName,
@@ -151,6 +137,5 @@ const {
   stopChord,
   soundEnabled,
 } = useChordDetail();
-
 defineExpose({ detailRef });
 </script>

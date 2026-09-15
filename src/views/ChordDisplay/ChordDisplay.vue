@@ -3,9 +3,9 @@
     id="chordDisplay"
     class="relative h-full w-full grid grid-rows-[2fr_1fr]"
   >
-    <!-- ===== 上方显示区域 (grid: 2列桌面, 1列移动端) ===== -->
+    
     <div class="bg-base-100 grid grid-cols-2">
-      <!-- 左侧：五线谱 -->
+      
       <div
         v-if="displayNotation"
         class="flex flex-col items-center justify-center"
@@ -22,10 +22,9 @@
           :style="notationStyle"
         />
       </div>
-
-      <!-- 右侧：和弦信息 -->
+      
       <div class="flex flex-col">
-        <!-- 和弦名称 -->
+        
         <div
           v-if="displayChord"
           id="chord"
@@ -44,7 +43,7 @@
             />
           </div>
         </div>
-        <!-- 和弦全名 -->
+        
         <div
           v-if="displayName"
           id="name"
@@ -52,7 +51,7 @@
         >
           {{ translatedChordName }}
         </div>
-        <!-- 音程网格 -->
+        
         <div
           v-if="displayIntervals"
           id="intervals"
@@ -65,8 +64,7 @@
           />
         </div>
       </div>
-
-      <!-- 浮动：备选和弦 + 声音开关 + 设置 -->
+      
       <div
         class="absolute top-2 right-2 sm:top-3 sm:right-3 md:top-4 md:right-4 z-sticky flex flex-col gap-2 items-end"
       >
@@ -98,8 +96,7 @@
             </template>
           </div>
         </div>
-
-        <!-- 声音开关 -->
+        
         <div
           class="bg-base-100/80 backdrop-blur-xl rounded-btn px-3 py-2 flex items-center gap-2"
           role="group"
@@ -135,15 +132,13 @@
             "
           />
         </div>
-
         <SettingsButton
           :aria-label="t('chordDisplay.openSettings')"
           @click="settingsOpen = true"
         />
       </div>
     </div>
-
-    <!-- ===== 钢琴键盘 ===== -->
+    
     <div v-if="displayKeyboard" class="bg-base-100 w-full h-full">
       <PianoKeyboard
         id="keyboard"
@@ -158,13 +153,11 @@
         @note-click="onNoteClick"
       />
     </div>
-
     <SettingsDrawer v-model="settingsOpen" :title="t('chordDisplay.settings')">
       <ChordDisplayModuleSettings :module-id="moduleId" />
     </SettingsDrawer>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -174,7 +167,6 @@ import { ChordNameLink } from "@/components/ChordNameLink/";
 import { ChordIntervals } from "@/components/ChordIntervals/";
 import { SettingsButton } from "@/components/SettingsButton/";
 import { SettingsDrawer } from "@/components/SettingsDrawer/";
-
 import { useNotes } from "@/composables/";
 import { useSettingsStore } from "@/stores";
 import { useSamplerStore } from "@/stores/sampler";
@@ -188,19 +180,14 @@ import { defaultChordDisplaySettings } from "@/types";
 import ChordDisplayModuleSettings from "@/views/Settings/ChordDisplaySettings/ChordDisplayModuleSettings.vue";
 import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
 import type { StaffClef } from "@/components/Notation/types";
-
 const { t } = useI18n();
 const settingsOpen = ref(false);
-
 const samplerStore = useSamplerStore();
 const samplerService = useSamplerService();
-
 const props = defineProps<{
   moduleId: string;
 }>();
-
 const settingsStore = useSettingsStore();
-
 const moduleSettings = computed(() => {
   return (
     settingsStore.settings.chordDisplay.find(
@@ -208,7 +195,6 @@ const moduleSettings = computed(() => {
     ) ?? { ...defaultChordDisplaySettings, id: props.moduleId }
   );
 });
-
 const staffClef = computed<StaffClef>(
   () => settingsStore.settings.notation.staffClef,
 );
@@ -224,7 +210,6 @@ const notationLayout = computed(() =>
 const notationStyle = computed(() =>
   mergeStyleConfig(settingsStore.settings.notation.style),
 );
-
 const {
   midiNotes,
   pitchClasses,
@@ -244,9 +229,7 @@ const {
   disabledChords: settingsStore.settings.chordDictionary.disabled,
   namespace: `chord-display/${props.moduleId}`,
 });
-
 function onNoteClick(midi: number) {
-  // toggleNote 是持久切换：点击同音则关闭，否则加入
   const wasOn = clickedMidiNotes.value.includes(midi);
   toggleNote(midi);
   if (samplerStore.soundEnabled && samplerStore.isReady) {
@@ -257,17 +240,14 @@ function onNoteClick(midi: number) {
     }
   }
 }
-
 const combinedPlayedMidi = computed(() => [
   ...playedMidiNotes.value,
   ...clickedMidiNotes.value,
 ]);
-
 watch(
   () => props.moduleId,
   () => clearClickedNotes(),
 );
-
 const chordNotation = computed(
   () => moduleSettings.value?.chordNotation ?? "preferred",
 );
@@ -288,33 +268,24 @@ const displayAltChords = computed(
 const displayIntervals = computed(
   () => moduleSettings.value?.displayIntervals ?? true,
 );
-// 模块级键盘优先；未指定时回退到"钢琴设置"页驱动的全局默认键盘
 const keyboard = computed(
   () =>
     moduleSettings.value?.keyboard ??
     createKeyboardSettingsFromPiano(settingsStore.settings.piano),
 );
-
 const soundEnabled = computed(() => samplerStore.soundEnabled);
-
 function toggleSound() {
   samplerStore.soundEnabled = !samplerStore.soundEnabled;
 }
-
-/** 翻译和弦全名（如 "C major seventh" → "C 大七和弦"） */
 const translatedChordName = computed(() => {
   const name = chords.value[0]?.name;
   if (!name) return "";
-  // 和弦名格式: "C major seventh" 或 "C major seventh flat five"
-  // 第一个空格前是根音，之后是和弦类型描述
   const spaceIdx = name.indexOf(" ");
   if (spaceIdx === -1) return name;
   const tonic = name.slice(0, spaceIdx);
   const quality = name.slice(spaceIdx + 1);
-  // 将空格和连字符替换为下划线以匹配 locale 键名
   const qualityKey = quality.replace(/[\s-]/g, "_");
   const translated = t(`chordDisplay.chordQualities.${qualityKey}`);
-  // 如果翻译返回的是原始字符串（语言包中无此条目），回退使用英文
   if (
     translated === qualityKey ||
     translated.startsWith("chordDisplay.chordQualities.")

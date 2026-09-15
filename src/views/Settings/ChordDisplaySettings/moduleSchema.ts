@@ -1,6 +1,4 @@
 import type { SettingsGroupSchema } from "@/components/Settings/schema";
-
-/** 字段 key 支持点路径（如 "keyboard.sizes.radius"），由 SettingsFieldGroup 按路径读写 */
 export const moduleGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.chordDisplaySettings.chords",

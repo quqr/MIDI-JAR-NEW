@@ -35,36 +35,24 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useWaterfallPianoStore } from "../stores/WaterfallPiano";
-
-/**
- * 自定义背景图片设置项（背景色层的专属控件，不适用通用字段渲染器）：
- * 文件选择 → canvas 降采样（最长边 ≤ 1920）→ JPEG 0.75 → dataURL 存入
- * settings.background.backgroundImage，由 BackgroundRenderer 作为最底层绘制。
- */
 const { t } = useI18n();
 const store = useWaterfallPianoStore();
 const fileInput = ref<HTMLInputElement | null>(null);
-
 const imageUrl = computed(
   () => store.settings.background.backgroundImage ?? "",
 );
-
-/** 清除自定义背景图，回退到纯色底 */
 function clearImage(): void {
   store.updateSetting("background", "backgroundImage", undefined);
 }
-
 function onFileChange(e: Event): void {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = ""; // 允许重复选择同一文件
   if (!file) return;
-
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();

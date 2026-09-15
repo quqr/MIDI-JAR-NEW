@@ -1,11 +1,7 @@
-// ─── WebGL 上下文初始化 + 扩展检测 ───
-// 参考 WebGL-Fluid-Simulation by PavelDoGreat (MIT)
-
 export interface GLFormat {
   internalFormat: number;
   format: number;
 }
-
 export interface GLExtensions {
   formatRGBA: GLFormat | null;
   formatRG: GLFormat | null;
@@ -13,16 +9,10 @@ export interface GLExtensions {
   halfFloatTexType: number;
   supportLinearFiltering: boolean;
 }
-
 export interface GLContextResult {
   gl: WebGLRenderingContext;
   ext: GLExtensions;
 }
-
-/**
- * 初始化 WebGL 上下文并检测扩展支持
- * 优先尝试 WebGL2，回退到 WebGL1
- */
 export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
   const params: WebGLContextAttributes = {
     alpha: true,
@@ -31,7 +21,6 @@ export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
     antialias: true,
     preserveDrawingBuffer: false,
   };
-
   let gl: WebGLRenderingContext | null = canvas.getContext(
     "webgl2",
     params,
@@ -48,7 +37,6 @@ export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
   if (!gl) {
     throw new Error("WebGL not supported");
   }
-
   let halfFloat: OES_texture_half_float | undefined;
   let supportLinearFiltering: boolean;
   if (isWebGL2) {
@@ -58,17 +46,13 @@ export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
     halfFloat = gl.getExtension("OES_texture_half_float") ?? undefined;
     supportLinearFiltering = !!gl.getExtension("OES_texture_half_float_linear");
   }
-
   gl.clearColor(0.0, 0.0, 0.0, 1.0);
-
   const halfFloatTexType = isWebGL2
     ? (gl as WebGL2RenderingContext).HALF_FLOAT
     : (halfFloat?.HALF_FLOAT_OES ?? 0);
-
   let formatRGBA: GLFormat | null;
   let formatRG: GLFormat | null;
   let formatR: GLFormat | null;
-
   if (isWebGL2) {
     const wgl2 = gl as WebGL2RenderingContext;
     formatRGBA = getSupportedFormat(
@@ -84,7 +68,6 @@ export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
     formatRG = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
     formatR = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
   }
-
   return {
     gl,
     ext: {
@@ -96,7 +79,6 @@ export function getWebGLContext(canvas: HTMLCanvasElement): GLContextResult {
     },
   };
 }
-
 function supportRenderTextureFormat(
   gl: WebGLRenderingContext,
   internalFormat: number,
@@ -111,7 +93,6 @@ function supportRenderTextureFormat(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, 4, 4, 0, format, type, null);
-
   const fbo = gl.createFramebuffer();
   if (!fbo) return false;
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -122,14 +103,9 @@ function supportRenderTextureFormat(
     texture,
     0,
   );
-
   const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   return status === gl.FRAMEBUFFER_COMPLETE;
 }
-
-/**
- * 递归查找可渲染纹理格式：若目标格式不支持则降级到更小通道数的格式
- */
 export function getSupportedFormat(
   gl: WebGLRenderingContext,
   internalFormat: number,

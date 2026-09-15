@@ -19,23 +19,18 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
 import { useId } from "vue";
 import ColorPicker from "@/components/common/ColorPicker.vue";
-
 const id = useId();
 const colorLabelId = `color-label-${id}`;
-
 interface Props {
   modelValue: string | null;
   label?: string;
   description?: string;
   disabled?: boolean;
-  /** 是否启用透明度通道（默认开启；仅在实际 a<1 时输出 8 位 hex） */
   alpha?: boolean;
 }
-
 withDefaults(defineProps<Props>(), {
   label: undefined,
   description: undefined,

@@ -1,11 +1,4 @@
 <script setup lang="ts">
-/**
- * 节拍器模块页面 — 合成 click + 精确网格调度 + 拍点阵可视化
- *
- * 布局：主舞台（可视化 + 大号走带按钮）居中突出，参数区在其下两列排布，
- * 拍号与重音因需要横向空间单独占一行。
- * 页面级生命周期：离开页面即停止并拆除音频节点。
- */
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { animate, createTimeline, stagger } from "animejs";
@@ -21,10 +14,8 @@ import TempoControls from "./components/TempoControls.vue";
 import TimeSignatureControls from "./components/TimeSignatureControls.vue";
 import { useMetronome } from "./composables/useMetronome";
 import { slotsPerBeatOf } from "./types";
-
 const { params, status, isPlaying, visual, getState, toggle } = useMetronome();
 const { t } = useI18n();
-
 const slotsPerBeat = computed(() => slotsPerBeatOf(params.value.subdivision));
 const currentBeat = computed(() =>
   isPlaying.value && visual.value && !visual.value.silent
@@ -44,30 +35,23 @@ const statusType = computed(() => {
   if (status.value === "starting") return "warning" as const;
   return "neutral" as const;
 });
-
 const volumePercent = computed(() => Math.round(params.value.volume * 100));
 const countInLabels = [
   "metronome.countIn.off",
   "metronome.countIn.oneBar",
   "metronome.countIn.twoBars",
 ];
-
-/** 走带主按钮下方的一句提示 */
 const transportHint = computed(() =>
   isPlaying.value ? t("metronome.hintPlaying") : t("metronome.hintIdle"),
 );
-
 function onVolume(value: RangeSliderValue): void {
   const raw = Number(Array.isArray(value) ? value[0] : value);
   params.value.volume = Math.min(1, Math.max(0, raw / 100));
 }
-
 function onCountIn(value: RangeSliderValue): void {
   const raw = Number(Array.isArray(value) ? value[0] : value);
   params.value.countInBars = Math.min(2, Math.max(0, raw)) as 0 | 1 | 2;
 }
-
-// ── 空格键启停（输入框内不拦截，避免打断数字录入） ──
 function onKeydown(event: KeyboardEvent): void {
   if (event.code !== "Space" || event.repeat) return;
   const target = event.target as HTMLElement | null;
@@ -77,22 +61,17 @@ function onKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   toggle();
 }
-
-// ── 进入动画（animejs v4 timeline） ──
 const headerRef = ref<HTMLElement>();
 const stageRef = ref<HTMLElement>();
 const panelsRef = ref<HTMLElement>();
 const accentRef = ref<HTMLElement>();
 const outputRef = ref<HTMLElement>();
 let introAnims: { revert: () => void }[] = [];
-
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
-
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
-
   const sections = [
     headerRef.value,
     stageRef.value,
@@ -100,14 +79,12 @@ onMounted(() => {
     accentRef.value,
     outputRef.value,
   ].filter((el): el is HTMLElement => !!el);
-
   if (prefersReducedMotion) {
     introAnims = sections.map((el) =>
       animate(el, { opacity: [0, 1], duration: 200 }),
     );
     return;
   }
-
   const tl = createTimeline({ defaults: { duration: 550, ease: "outExpo" } });
   tl.add(sections, {
     opacity: [0, 1],
@@ -116,20 +93,18 @@ onMounted(() => {
   });
   introAnims = [tl];
 });
-
 onUnmounted(() => {
   window.removeEventListener("keydown", onKeydown);
   for (const anim of introAnims) anim.revert();
   introAnims = [];
 });
 </script>
-
 <template>
   <div class="h-full overflow-y-auto">
     <div
       class="w-full max-w-5xl mx-auto px-4 py-4 sm:px-6 flex flex-col gap-3 sm:gap-4"
     >
-      <!-- ===== 标题行（播放键已下沉到走带区，这里只留状态） ===== -->
+      
       <header ref="headerRef" class="flex items-center gap-3">
         <div
           class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -155,8 +130,7 @@ onUnmounted(() => {
           </span>
         </div>
       </header>
-
-      <!-- ===== 主舞台：走带条（读数 + 播放 + Tap + BPM 滑条） + 拍点阵 ===== -->
+      
       <section
         ref="stageRef"
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
@@ -178,8 +152,7 @@ onUnmounted(() => {
           :count-in-text="countInText"
         />
       </section>
-
-      <!-- ===== 拍号 | 细分 ===== -->
+      
       <div
         ref="panelsRef"
         class="grid gap-3 sm:gap-4 lg:grid-cols-2 lg:items-start"
@@ -197,7 +170,6 @@ onUnmounted(() => {
             @update:denominator="params.timeSignature.denominator = $event"
           />
         </section>
-
         <section
           class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
         >
@@ -212,8 +184,7 @@ onUnmounted(() => {
           />
         </section>
       </div>
-
-      <!-- ===== 重音（canvas 需要横向空间，独占一行） ===== -->
+      
       <section
         ref="accentRef"
         class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
@@ -227,8 +198,7 @@ onUnmounted(() => {
           @update:accents="params.accents = $event"
         />
       </section>
-
-      <!-- ===== 预备拍 | 主音量（轻量行，两条自带标签的设置并排） ===== -->
+      
       <section
         ref="outputRef"
         class="grid gap-x-8 gap-y-3 sm:grid-cols-2 rounded-2xl border border-base-content/5 bg-base-200/40 p-4 sm:p-5"
@@ -247,7 +217,6 @@ onUnmounted(() => {
             />
           </div>
         </SettingRow>
-
         <SettingRow :title="$t('metronome.volume.title')">
           <div class="w-40 sm:w-48">
             <RangeSlider
@@ -262,7 +231,6 @@ onUnmounted(() => {
           </div>
         </SettingRow>
       </section>
-
       <p class="text-xs text-base-content/40 text-center pb-1">
         {{ transportHint }}
       </p>

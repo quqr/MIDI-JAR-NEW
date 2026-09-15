@@ -30,6 +30,14 @@
           </div>
           <div>
             <ModuleCard
+              to="/chord-sheet"
+              :title="$t('home.chordSheet')"
+              :description="$t('home.chordSheetDesc')"
+              icon="mdi-file-music-outline"
+            />
+          </div>
+          <div>
+            <ModuleCard
               to="/waterfall-piano"
               settings-to="/settings/waterfall-piano"
               :title="$t('nav.WaterfallPiano')"
@@ -96,14 +104,6 @@
           </div>
           <div>
             <ModuleCard
-              to="/chord-chart"
-              :title="$t('nav.chordChart')"
-              :description="$t('home.moduleDescriptions.chordChart')"
-              icon="mdi-lead-sheet"
-            />
-          </div>
-          <div>
-            <ModuleCard
               to="/vst"
               :title="$t('nav.vst')"
               :description="$t('home.moduleDescriptions.vst')"
@@ -133,10 +133,8 @@
     </main>
   </div>
 </template>
-
 <script setup lang="ts">
 import { useSettingsStore } from "@/stores";
 import ModuleCard from "./components/ModuleCard.vue";
-
 const settingsStore = useSettingsStore();
 </script>

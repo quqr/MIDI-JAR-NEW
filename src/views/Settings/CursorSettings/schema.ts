@@ -1,5 +1,4 @@
 import type { SettingsGroupSchema } from "@/components/Settings/schema";
-
 export const cursorGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.cursorSettings.general",

@@ -2,16 +2,12 @@ import { defineStore } from "pinia";
 import { computed, ref, watchEffect } from "vue";
 import { loadFromStorage, saveToStorage } from "@/helpers";
 import { createLogger } from "@/utils/logger";
-
 const logger = createLogger("ThemeStore");
-
 const THEME_STORAGE_KEY = "midi-jar-theme";
-
 export interface ThemeInfo {
   name: string;
   colorScheme: "light" | "dark";
 }
-
 export const themes: ThemeInfo[] = [
   { name: "light", colorScheme: "light" },
   { name: "dark", colorScheme: "dark" },
@@ -49,19 +45,15 @@ export const themes: ThemeInfo[] = [
   { name: "abyss", colorScheme: "dark" },
   { name: "silk", colorScheme: "light" },
 ];
-
 const darkThemeNames = themes
   .filter((t) => t.colorScheme === "dark")
   .map((t) => t.name);
-
 export function getThemes(): ThemeInfo[] {
   return themes;
 }
-
 export function isDarkTheme(themeName: string): boolean {
   return darkThemeNames.includes(themeName);
 }
-
 export const useThemeStore = defineStore("theme", () => {
   const defaultTheme = "light";
   const savedTheme = loadFromStorage<string>({
@@ -69,25 +61,20 @@ export const useThemeStore = defineStore("theme", () => {
     defaultValue: defaultTheme,
   });
   const currentTheme = ref<string>(savedTheme);
-
   const isDark = computed(() => isDarkTheme(currentTheme.value));
-
   watchEffect(() => {
     document.documentElement.setAttribute("data-theme", currentTheme.value);
   });
-
   function setTheme(theme: string) {
     currentTheme.value = theme;
     saveToStorage(THEME_STORAGE_KEY, theme);
     document.documentElement.setAttribute("data-theme", theme);
     logger.info(`主题已切换为: ${theme}`);
   }
-
   function toggleTheme() {
     const newTheme = isDark.value ? defaultTheme : "dark";
     setTheme(newTheme);
   }
-
   return {
     currentTheme,
     isDark,

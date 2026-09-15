@@ -30,28 +30,22 @@
     </div>
   </Teleport>
 </template>
-
 <script setup lang="ts">
 import { watch, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import PageHeader from "@/components/common/PageHeader.vue";
-
 const { t } = useI18n();
-
 const props = defineProps<{
   modelValue: boolean;
   title?: string;
 }>();
-
 const emit = defineEmits<{
   (e: "update:modelValue", value: boolean): void;
 }>();
-
 function close() {
   emit("update:modelValue", false);
 }
-
 function onEsc(e: KeyboardEvent) {
   if (e.key !== "Escape") return;
   const target = e.target;
@@ -63,7 +57,6 @@ function onEsc(e: KeyboardEvent) {
   }
   close();
 }
-
 watch(
   () => props.modelValue,
   (open) => {
@@ -75,7 +68,6 @@ watch(
   },
   { immediate: true },
 );
-
 onUnmounted(() => {
   window.removeEventListener("keydown", onEsc);
 });

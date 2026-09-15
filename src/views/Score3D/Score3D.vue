@@ -1,23 +1,20 @@
 <template>
   <div class="relative h-full w-full overflow-hidden">
     <Score3dCanvas @ready="onEngineReady" />
-
-    <!-- OSMD 离屏渲染容器：只为取数据（音符坐标 / 谱表归属 / 速度标记） -->
+    
     <div
       ref="osmdContainer"
       aria-hidden="true"
       class="pointer-events-none absolute -left-[10000px] top-0 w-[1200px] opacity-0"
     />
-
-    <!-- 加载失败提示 -->
+    
     <div
       v-if="error"
       class="alert alert-error absolute left-1/2 top-4 z-20 w-[min(92%,36rem)] -translate-x-1/2"
     >
       <span class="text-sm">{{ error }}</span>
     </div>
-
-    <!-- 顶部提示 -->
+    
     <div
       v-if="!loaded"
       class="absolute inset-0 flex items-center justify-center pointer-events-none"
@@ -26,16 +23,14 @@
         {{ $t("score3d.emptyHint") }}
       </p>
     </div>
-
-    <!-- 加载中遮罩 -->
+    
     <div
       v-if="loading"
       class="absolute inset-0 flex items-center justify-center bg-black/30"
     >
       <span class="loading loading-spinner loading-lg text-primary" />
     </div>
-
-    <!-- 底部控制面板 -->
+    
     <div
       class="absolute bottom-0 left-0 right-0 z-10 bg-base-200/80 backdrop-blur px-4 py-3 space-y-3"
     >
@@ -49,7 +44,6 @@
             @change="onFileChange"
           />
         </label>
-
         <button
           class="btn btn-square btn-sm"
           :disabled="!loaded"
@@ -74,7 +68,6 @@
         >
           <Icon name="stop" :size="16" />
         </button>
-
         <button
           class="btn btn-square btn-sm"
           :disabled="!loaded"
@@ -84,7 +77,6 @@
         >
           <Icon name="reset" :size="16" />
         </button>
-
         <input
           type="range"
           class="range range-primary range-xs flex-1"
@@ -100,8 +92,7 @@
           {{ formatTime(currentTime) }} / {{ formatTime(duration) }}
         </span>
       </div>
-
-      <!-- 视角操作提示 -->
+      
       <p
         v-if="loaded"
         class="text-[11px] leading-none text-base-content/40 select-none"
@@ -111,20 +102,12 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref } from "vue";
 import { Icon } from "@/components/Icon";
 import { useScore3dEngine } from "./composables/useScore3dEngine";
 import Score3dCanvas from "./components/Score3dCanvas.vue";
-
-/**
- * OSMD 需要一个真实参与布局的容器才能算出音符坐标与谱表归属。
- * 三维场景不显示谱面，故把容器移出视野但保留布局尺寸
- * （不能用 display:none，否则 OSMD 量不到尺寸）。
- */
 const osmdContainer = ref<HTMLElement>();
-
 const {
   currentTime,
   duration,
@@ -139,18 +122,15 @@ const {
   seek,
   recenter,
 } = useScore3dEngine(osmdContainer);
-
 function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (file) void load(file);
   input.value = "";
 }
-
 function onSeek(event: Event): void {
   seek(Number((event.target as HTMLInputElement).value));
 }
-
 function formatTime(seconds: number): string {
   const s = Math.max(0, seconds);
   const m = Math.floor(s / 60);

@@ -1,7 +1,3 @@
-// 流体模拟深度诊断类型定义
-// 用于 FluidSolver / FluidSimulation 内部插桩，定位渲染异常
-
-/** Solver 各步骤耗时（ms） */
 export interface SolverStepTimings {
   curl: number;
   vorticity: number;
@@ -13,16 +9,12 @@ export interface SolverStepTimings {
   advectDye: number;
   total: number;
 }
-
-/** 纹理像素采样（dye 纹理中心像素 RGBA，0-1） */
 export interface TextureSample {
   r: number;
   g: number;
   b: number;
   a: number;
 }
-
-/** 后处理 pass 状态 */
 export interface PassStatus {
   bloom: {
     enabled: boolean;
@@ -36,22 +28,16 @@ export interface PassStatus {
   };
   display: { outputFormat: string };
 }
-
-/** Splat 参数链路追踪 */
 export interface SplatTrace {
   input: { x: number; y: number; dx: number; dy: number };
   color: { r: number; g: number; b: number };
 }
-
-/** 完整诊断数据 */
 export interface FluidDiagnostics {
   stepTimings: SolverStepTimings;
   dyeSample: TextureSample;
   passes: PassStatus;
   lastSplat?: SplatTrace;
 }
-
-/** 空计时模板，用于初始化 */
 export const EMPTY_TIMINGS: SolverStepTimings = {
   curl: 0,
   vorticity: 0,
@@ -63,6 +49,4 @@ export const EMPTY_TIMINGS: SolverStepTimings = {
   advectDye: 0,
   total: 0,
 };
-
-/** 空采样模板 */
 export const EMPTY_SAMPLE: TextureSample = { r: 0, g: 0, b: 0, a: 0 };

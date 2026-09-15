@@ -4,24 +4,19 @@ import { useI18n } from "vue-i18n";
 import { useInstrumentCache } from "@/composables/useInstrumentCache";
 import { Icon } from "@/components/Icon";
 import { SettingsCollapse } from "@/components/Settings";
-
 defineProps<{
   open: boolean;
   searchQuery?: string;
 }>();
-
 const emit = defineEmits<{
   (e: "update:open", value: boolean): void;
 }>();
-
 const { t } = useI18n();
 const { getLocalStorageSize, getCacheStorageSize, clearAllCaches, isClearing } =
   useInstrumentCache();
-
 const localStorageSize = ref(0);
 const cacheStorageSize = ref(0);
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
-
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -29,29 +24,24 @@ function formatBytes(bytes: number): string {
   const value = bytes / Math.pow(1024, i);
   return `${value.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
-
 async function refreshSizes() {
   localStorageSize.value = getLocalStorageSize();
   cacheStorageSize.value = await getCacheStorageSize();
 }
-
 async function handleClearAllCaches() {
   await clearAllCaches();
   await refreshSizes();
 }
-
 onMounted(() => {
   refreshSizes();
   refreshTimer = setInterval(refreshSizes, 5000);
 });
-
 onUnmounted(() => {
   if (refreshTimer) {
     clearInterval(refreshTimer);
   }
 });
 </script>
-
 <template>
   <SettingsCollapse
     :open="open"
@@ -59,23 +49,21 @@ onUnmounted(() => {
     @update:open="emit('update:open', $event)"
   >
     <div class="space-y-4">
-      <!-- localStorage 大小 -->
+      
       <div class="flex items-center justify-between">
         <span class="text-sm">{{ t("advancedDebug.cache.localStorage") }}</span>
         <span class="badge badge-neutral">{{
           formatBytes(localStorageSize)
         }}</span>
       </div>
-
-      <!-- CacheStorage 大小 -->
+      
       <div class="flex items-center justify-between">
         <span class="text-sm">{{ t("advancedDebug.cache.cacheStorage") }}</span>
         <span class="badge badge-neutral">{{
           formatBytes(cacheStorageSize)
         }}</span>
       </div>
-
-      <!-- 总大小 -->
+      
       <div
         class="flex items-center justify-between pt-2 border-t border-base-300"
       >
@@ -86,8 +74,7 @@ onUnmounted(() => {
           formatBytes(localStorageSize + cacheStorageSize)
         }}</span>
       </div>
-
-      <!-- 清除按钮 -->
+      
       <button
         class="btn btn-error btn-sm w-full"
         :disabled="isClearing"
@@ -100,8 +87,7 @@ onUnmounted(() => {
         />
         <span>{{ t("advancedDebug.cache.clearAll") }}</span>
       </button>
-
-      <!-- 说明 -->
+      
       <p class="text-xs text-base-content/70">
         {{ t("advancedDebug.cache.note") }}
       </p>

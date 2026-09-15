@@ -35,7 +35,6 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
@@ -44,26 +43,20 @@ import { useSettingsStore } from "@/stores/settings";
 import Icon from "@/components/Icon/Icon.vue";
 import ChordDisplayAddModal from "./ChordDisplayAddModal.vue";
 import { addModule } from "./utils";
-
 const { t } = useI18n();
 const route = useRoute();
 const settingsStore = useSettingsStore();
-
 const addModalOpen = ref(false);
 const addModal = ref<InstanceType<typeof ChordDisplayAddModal>>();
-
 const moduleIds = computed(() =>
   settingsStore.settings.chordDisplay.map((m) => m.id),
 );
 const currentRoute = computed(
   () => `/settings/chords/${route.params.moduleId}`,
 );
-
-/** 当前路由对应的模块 tab（激活项用主题强调色底 + 反色文字） */
 function isCurrent(moduleId: string): boolean {
   return currentRoute.value === `/settings/chords/${moduleId}`;
 }
-
 function handleSave(name: string) {
   try {
     settingsStore.settings.chordDisplay = addModule(

@@ -12,13 +12,10 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    /** 左侧标签 */
     title: string;
-    /** 可选说明文字 */
     description?: string;
   }>(),
   { description: "" },

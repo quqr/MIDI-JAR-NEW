@@ -6,69 +6,36 @@ import type {
 import type { IconName } from "@/components/Icon/types";
 import { getThemeColors, type PianoTheme } from "./config/pianoThemes";
 import type { WaterfallPianoSettings } from "./types";
-
-/** 瀑布流设置字段 schema：正式设置页与 AdvancedDebug 共用（差异经字段 key/前缀/debug range 表达） */
-
 type FieldChangeEmit = (
   key: string,
   value: SettingsFieldValue | undefined,
 ) => void;
-
 const particleGate = (m: Record<string, unknown>) =>
   Boolean((m.hitLine as Record<string, unknown> | undefined)?.visible);
 const colorSchemeCustom = (m: Record<string, unknown>) =>
   m.colorScheme === "custom";
 const blockParticleGate = (m: Record<string, unknown>) =>
   Boolean((m.blockParticle as Record<string, unknown> | undefined)?.enabled);
-
-/* ─── 渲染层级组织 ───────────────────────────────────────────────
- * 用户视角的设置分组 = 引擎渲染层级（从底到顶）：
- *   1. 背景色层（纯色 + 自定义背景图片）
- *   2. 特殊效果层（galaxy 星系 + bloom/blur 后期）
- *   3. 流体模拟层（fluid 基础 + 高级参数）
- *   4. Note Block 层（方块外观/配色 + 粒子方块 + 光晕）
- *   5. 钢琴层
- *   6. UI 层（其余不适合上述层级的组）
- * 新增层级只需向 LAYERS 追加一项；数组顺序即渲染顺序。
- * 一个层级组可跨多个设置段（section），字段经 LayerFieldEntry 显式归属。
- * ────────────────────────────────────────────────────────────── */
-
 type SettingsSectionKey = keyof WaterfallPianoSettings;
-
-/** 层级字段条目：字段 + 所属设置段（层级组可跨 section） */
 export interface LayerFieldEntry {
   section: SettingsSectionKey;
   field: SettingsFieldSchema;
-  /**
-   * 进阶参数标记（ADR 0024）：仅在全局设置页展示，
-   * 侧边设置抽屉过滤隐藏（如流体"随机扰动"干扰抖动组）。
-   */
   advanced?: boolean;
 }
-
-/** 渲染层级组：id + 标题 i18n key + 图标 + 字段条目（数组顺序 = 渲染顺序） */
 export interface LayerGroupSchema {
   id: string;
   titleKey: string;
   icon?: IconName;
   fields: readonly LayerFieldEntry[];
 }
-
 const f = (
   section: SettingsSectionKey,
   field: SettingsFieldSchema,
 ): LayerFieldEntry => ({ section, field });
-
-/** 将既有 SettingsGroupSchema 的字段按指定 section 包装为层级条目 */
 const ofGroup = (
   section: SettingsSectionKey,
   group: SettingsGroupSchema,
 ): LayerFieldEntry[] => group.fields.map((field) => f(section, field));
-
-/**
- * 标记进阶字段：key 匹配给定前缀（或精确 key）的条目置 advanced=true。
- * 用于把高频干扰项（随机扰动/抖动）从侧边抽屉移到全局设置页。
- */
 const markAdvanced = (
   entries: LayerFieldEntry[],
   ...keys: Array<string | RegExp>
@@ -80,14 +47,12 @@ const markAdvanced = (
       ? { ...entry, advanced: true }
       : entry,
   );
-
 const auraEnabled = (m: Record<string, unknown>) => Boolean(m.enabled);
 const auraStyle = (m: Record<string, unknown>) => m.style;
 const auraStyleIs =
   (...styles: string[]) =>
   (m: Record<string, unknown>) =>
     auraEnabled(m) && styles.includes(auraStyle(m) as string);
-
 export const particlesGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.particles",
   icon: "sparkles",
@@ -248,7 +213,6 @@ export const particlesGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 export const auraGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.aura",
   icon: "sparkles",
@@ -372,24 +336,20 @@ export const auraGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 const fluidGate = (m: Record<string, unknown>) => Boolean(m.fluidEnabled);
 const fluidParamsOf = (m: Record<string, unknown>) =>
   (m.fluidParams as Record<string, unknown> | undefined) ?? {};
-
 const galaxyOf = (m: Record<string, unknown>) =>
   (m.galaxy as Record<string, unknown> | undefined) ?? {};
 const galaxyEnabled = (m: Record<string, unknown>) =>
   Boolean(galaxyOf(m).enabled);
 const galaxyManualHue = (m: Record<string, unknown>) =>
   galaxyEnabled(m) && !galaxyOf(m).useThemeColors;
-
 export const backgroundGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.background",
   icon: "image",
   fields: [{ key: "solidColor", control: "color" }],
 };
-
 export const galaxyGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.galaxy",
   icon: "sparkles",
@@ -466,7 +426,6 @@ export const galaxyGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 export const fluidGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.fluid",
   icon: "droplet",
@@ -496,7 +455,6 @@ export const fluidGroup: SettingsGroupSchema = {
     },
   ],
 };
-
 export const fluidAdvancedGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.fluidAdvancedParams",
   icon: "droplet",
@@ -576,11 +534,9 @@ export const fluidAdvancedGroup: SettingsGroupSchema = {
     ),
   ],
 };
-
 const bloomGate = (m: Record<string, unknown>) =>
   Boolean(m.advancedBloomEnabled);
 const blurGate = (m: Record<string, unknown>) => Boolean(m.backdropBlurEnabled);
-
 export const effectsGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.effects",
   icon: "filter",
@@ -622,8 +578,6 @@ export const effectsGroup: SettingsGroupSchema = {
     },
   ],
 };
-
-/** 选主题时一键应用色板；value 为空时清除主题 */
 function themeOnChange(
   value: SettingsFieldValue,
   _model: Record<string, unknown>,
@@ -642,8 +596,6 @@ function themeOnChange(
     emit("separatorColor", colors.separatorColor);
   }
 }
-
-/** 单独修改颜色时清除主题，切回自定义模式 */
 function clearColorTheme(
   _value: SettingsFieldValue,
   _model: Record<string, unknown>,
@@ -651,7 +603,6 @@ function clearColorTheme(
 ): void {
   emit("theme", undefined);
 }
-
 export const keyboardGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.keyboard",
   icon: "piano",
@@ -698,7 +649,6 @@ export const keyboardGroup: SettingsGroupSchema = {
     { key: "showNoteNames", control: "toggle" },
   ],
 };
-
 export const midiFileGroup: SettingsGroupSchema = {
   titleKey: "WaterfallPiano.midiFile",
   fields: [
@@ -706,9 +656,6 @@ export const midiFileGroup: SettingsGroupSchema = {
     { key: "loop", control: "toggle" },
   ],
 };
-
-/* ─── LAYERS：层级清单（数组顺序 = 渲染顺序）────────────────────── */
-
 export const LAYERS: readonly LayerGroupSchema[] = [
   {
     id: "background",
@@ -760,8 +707,6 @@ export const LAYERS: readonly LayerGroupSchema[] = [
     fields: [...ofGroup("midiFile", midiFileGroup)],
   },
 ];
-
-/** 层级内顶层 key（字段 key 首段）→ 所属设置段，用于字段写回路由 */
 export function layerSectionOf(
   layer: LayerGroupSchema,
   key: string,
@@ -770,8 +715,6 @@ export function layerSectionOf(
   const entry = layer.fields.find((e) => e.field.key.split(".")[0] === top);
   return entry?.section;
 }
-
-/** 层级涉及的设置段（去重，按出现顺序） */
 export function layerSections(layer: LayerGroupSchema): SettingsSectionKey[] {
   const out: SettingsSectionKey[] = [];
   for (const e of layer.fields) {

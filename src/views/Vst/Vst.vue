@@ -12,22 +12,11 @@ import {
   VstPluginLibrary,
   VstScanSettings,
 } from "./components";
-
-// ─── VST 页容器（仪表盘式布局） ───
-// 结构：标题 → 浏览器降级提示 → 状态面板（一卡三区）→ 插件库分栏 →
-// 扫描设置（内联折叠）→ 音源提示卡（无音源 / 采样器）。
-// 数据全部来自两个 store；三个子组件只收 props、发事件。
-
 const logger = createLogger("Vst");
-
 const { t } = useI18n();
 const samplerStore = useSamplerStore();
 const vstStore = useVstStore();
-
 const inDesktop = isTauri();
-
-// ─── 音源来源选项（3 档：无音源 / 采样器 / VST） ───
-// i18n 是响应式的，选项文案用 computed 保持语言切换即时生效。
 const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(
   () => [
     { value: "none", label: t("vst.sourceNone") },
@@ -35,26 +24,18 @@ const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(
     { value: "vst", label: t("vst.sourceVst") },
   ],
 );
-
 function onChangeToneSource(value: ToneSource) {
   if (value === samplerStore.toneSource) return;
   samplerStore.toneSource = value;
-
-  // 切到 VST 且有选中项 → 立即加载（后端幂等，重复调用是安全的）。
-  // 例外：扫描已完成且结果为空（hasScannedAndEmpty）——此时不应假装 VST 可用，
-  // 保留持久化的选中项但不自动加载，由空态提示与"重新扫描/添加目录"接管；
-  // 首次启动（尚未扫描）与老用户的持久化选择不受影响。
   if (
     value === "vst" &&
     vstStore.selectedPluginPath &&
     !vstStore.hasScannedAndEmpty
   ) {
     void vstStore.selectPlugin(vstStore.selectedPluginPath, true).catch(() => {
-      // 错误已记录到 vstStore.loadError，由状态面板就地呈现
     });
   }
 }
-
 function onToggleEditor() {
   if (vstStore.pluginInfo?.editorOpen) {
     void vstStore.closeEditor();
@@ -62,7 +43,6 @@ function onToggleEditor() {
     void vstStore.openEditor();
   }
 }
-
 async function onSelectPlugin(path: string) {
   try {
     await vstStore.selectPlugin(path, true);
@@ -70,10 +50,7 @@ async function onSelectPlugin(path: string) {
     logger.warn("[Vst] load failed: %s", err);
   }
 }
-
-// ─── 扫描目录 ───
 const isAdding = ref(false);
-
 async function onAddScanPath() {
   if (!inDesktop) return;
   isAdding.value = true;
@@ -88,20 +65,17 @@ async function onAddScanPath() {
     isAdding.value = false;
   }
 }
-
-// ─── 派生展示 ───
 const formattedScannedAt = computed(() => {
   if (!vstStore.scannedAt) return "";
   return new Date(vstStore.scannedAt).toLocaleString();
 });
 </script>
-
 <template>
   <div class="h-full overflow-y-auto">
     <div
       class="w-full max-w-6xl mx-auto px-4 py-5 sm:px-6 flex flex-col gap-4 sm:gap-5"
     >
-      <!-- ===== 标题行 ===== -->
+      
       <header class="flex flex-wrap items-center gap-3">
         <div
           class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
@@ -117,8 +91,7 @@ const formattedScannedAt = computed(() => {
           </p>
         </div>
       </header>
-
-      <!-- ===== 浏览器环境：桌面端专属 ===== -->
+      
       <div
         v-if="!inDesktop"
         class="alert alert-info items-start gap-2"
@@ -130,9 +103,8 @@ const formattedScannedAt = computed(() => {
           <span class="text-xs opacity-80">{{ t("vst.desktopOnlyHint") }}</span>
         </div>
       </div>
-
       <template v-else>
-        <!-- ===== 顶部状态面板：音源 3 档 + 当前插件 + 操作 ===== -->
+        
         <VstStatusPanel
           :tone-source="samplerStore.toneSource"
           :tone-source-options="toneSourceOptions"
@@ -145,8 +117,7 @@ const formattedScannedAt = computed(() => {
           @toggle-editor="onToggleEditor"
           @unload="vstStore.unload()"
         />
-
-        <!-- ===== 插件库分栏 + 扫描设置（仅切到 VST 时） ===== -->
+        
         <template v-if="samplerStore.toneSource === 'vst'">
           <VstPluginLibrary
             :plugins="vstStore.plugins"
@@ -159,7 +130,6 @@ const formattedScannedAt = computed(() => {
             @select="onSelectPlugin"
             @rescan="vstStore.scan()"
           />
-
           <VstScanSettings
             :skipped="vstStore.skipped"
             :custom-scan-paths="vstStore.customScanPaths"
@@ -169,8 +139,7 @@ const formattedScannedAt = computed(() => {
             @remove-path="vstStore.removeScanPath($event)"
           />
         </template>
-
-        <!-- ===== 无音源提示（仅 toneSource === 'none'） ===== -->
+        
         <section
           v-if="samplerStore.toneSource === 'none'"
           class="card bg-base-100 border border-base-300"
@@ -192,8 +161,7 @@ const formattedScannedAt = computed(() => {
             </div>
           </div>
         </section>
-
-        <!-- ===== 内置采样器提示（仅切到采样器时） ===== -->
+        
         <section
           v-else-if="samplerStore.toneSource === 'sampler'"
           class="card bg-base-100 border border-base-300"

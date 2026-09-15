@@ -61,13 +61,11 @@
     </details>
   </div>
 </template>
-
 <script setup lang="ts">
 import ChordName from "@/components/ChordName/ChordName.vue";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
 import Notation from "@/components/Notation/Notation.vue";
 import { useChordDetailContext } from "../composables/useChordDetail";
-
 const {
   t,
   chord,

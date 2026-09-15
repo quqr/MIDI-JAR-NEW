@@ -4,12 +4,11 @@
     class="inline-flex items-end text-accent"
     style="line-height: 1.2; vertical-align: baseline"
   >
-    <!-- 根音 -->
+    
     <span :class="[sizeClass.root, 'font-bold']">
       {{ latinSharpsFlats ? tonicPart : formatSharpsFlats(tonicPart) }}
     </span>
-
-    <!-- 质量 + 上标扩展 -->
+    
     <span
       :class="[sizeClass.quality, 'font-bold italic']"
       style="line-height: inherit"
@@ -20,7 +19,6 @@
       >
         {{ formatQuality(firstToken) }}
       </span>
-
       <template v-for="(part, index) in restTokens" :key="`${part}_${index}`">
         <sup
           :class="[
@@ -34,8 +32,7 @@
         </sup>
       </template>
     </span>
-
-    <!-- 低音（可选） -->
+    
     <span
       v-if="!hideRoot && chord?.root"
       :class="[sizeClass.bass]"
@@ -45,7 +42,6 @@
     </span>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Chord } from "@tonaljs/chord";
@@ -56,7 +52,6 @@ import {
   formatQuality,
   ALIAS_NOTATION,
 } from "@/helpers";
-
 export interface ChordNameProps {
   chord: Chord | null;
   className?: string;
@@ -66,7 +61,6 @@ export interface ChordNameProps {
   latinSharpsFlats?: boolean;
   size?: "xl" | "6xl";
 }
-
 const props = withDefaults(defineProps<ChordNameProps>(), {
   className: "",
   notation: "preferred",
@@ -76,7 +70,6 @@ const props = withDefaults(defineProps<ChordNameProps>(), {
   chord: null,
   size: "xl",
 });
-
 type SizeClass = { root: string; quality: string; sup: string; bass: string };
 const FONT_SIZE_MAP: Record<string, SizeClass> = {
   xl: { root: "text-xl", quality: "text-lg", sup: "text-sm", bass: "text-sm" },
@@ -87,19 +80,15 @@ const FONT_SIZE_MAP: Record<string, SizeClass> = {
     bass: "text-2xl",
   },
 };
-
 const sizeClass = computed<SizeClass>(() => {
   return FONT_SIZE_MAP[props.size] ?? FONT_SIZE_MAP.xl;
 });
-
 const defaultNotation = ALIAS_NOTATION.short;
-
 function getChordSymbol(
   chord: Chord,
   notation: "long" | "short" | "symbol" | number,
 ): string {
   if (!chord) return "";
-
   if (typeof notation === "string") {
     const aliasKey = ALIAS_NOTATION[notation as keyof typeof ALIAS_NOTATION];
     if (aliasKey !== undefined && chord.aliases[aliasKey] !== undefined) {
@@ -111,18 +100,15 @@ function getChordSymbol(
   ) {
     return chord.tonic + chord.aliases[notation];
   }
-
   const shortAliasKey = ALIAS_NOTATION.short;
   if (chord.aliases[shortAliasKey] !== undefined) {
     return chord.tonic + chord.aliases[shortAliasKey];
   }
   return chord.symbol;
 }
-
 const displaySymbol = computed(() => {
   const chord = props.chord;
   if (!chord) return "";
-
   if (props.notation === "preferred") {
     const firstAlias = chord.aliases[0];
     if (firstAlias !== undefined) {
@@ -130,22 +116,18 @@ const displaySymbol = computed(() => {
     }
     return getChordSymbol(chord, defaultNotation);
   }
-
   return getChordSymbol(chord, props.notation);
 });
-
 const tonicPart = computed(() => {
   if (!displaySymbol.value) return "";
   const [tonic] = tokenizeChord(displaySymbol.value);
   return tonic;
 });
-
 const chordTokens = computed(() => {
   if (!displaySymbol.value) return [];
   const [, type] = tokenizeChord(displaySymbol.value);
   return tokenizeChordType(type);
 });
-
 const firstToken = computed(() => chordTokens.value[0] || "");
 const restTokens = computed(() => chordTokens.value.slice(1));
 </script>

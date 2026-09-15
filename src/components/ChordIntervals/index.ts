@@ -5,8 +5,6 @@ export {
   getPlayedIntervals,
   isIncludedAs,
 } from "./utils";
-
-// Props类型定义（避免从.vue文件导出）
 export interface ChordIntervalsProps {
   className?: string;
   intervals?: string[];

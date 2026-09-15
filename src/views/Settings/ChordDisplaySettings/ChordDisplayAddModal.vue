@@ -35,26 +35,20 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { FieldError } from "./utils";
-
 const { t } = useI18n();
-
 const props = defineProps<{
   open: boolean;
 }>();
-
 const emit = defineEmits<{
   cancel: [];
   save: [name: string];
 }>();
-
 const name = ref("");
 const errors = ref<Record<string, string>>({});
-
 watch(
   () => props.open,
   (val) => {
@@ -64,15 +58,12 @@ watch(
     }
   },
 );
-
 const handleSave = () => {
   emit("save", name.value);
 };
-
 defineExpose({
   handleSaveError(err: unknown) {
     if (err instanceof FieldError) {
-      // FieldError 携带 i18n key（如 cannotBeEmpty），在展示层翻译
       errors.value = Object.fromEntries(
         Object.entries(err.fields).map(([field, key]) => [
           field,

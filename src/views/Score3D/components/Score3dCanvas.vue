@@ -12,24 +12,18 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 import { Score3dEngine } from "../engine/Score3dEngine";
-
 const emit = defineEmits<{
   (e: "ready", engine: Score3dEngine): void;
 }>();
-
 const containerRef = ref<HTMLDivElement>();
 const canvasRef = ref<HTMLCanvasElement>();
-
 let engine: Score3dEngine | null = null;
 let resizeObserver: ResizeObserver | null = null;
-
 onMounted(() => {
   if (!canvasRef.value || !containerRef.value) return;
-
   engine = new Score3dEngine(canvasRef.value);
   const container = containerRef.value;
   const doResize = () => {
@@ -41,17 +35,14 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(doResize);
   resizeObserver.observe(container);
   engine.start();
-
   emit("ready", engine);
 });
-
 onUnmounted(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
   engine?.dispose();
   engine = null;
 });
-
 defineExpose({
   getEngine: () => engine,
 });

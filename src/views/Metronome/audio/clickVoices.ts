@@ -1,11 +1,4 @@
 import type { ClickKind, ClickVoiceConfig } from "../types";
-
-/**
- * 各级重音 / 细分的点击音色。
- *
- * 音高递减 + 衰减递减 = 强弱层次可听；噪声瞬态提供木鱼般的「敲击感」。
- * silent 档峰值 0，保留配置只为让类型完备（调用方不会触发它）。
- */
 export const CLICK_VOICES: Record<ClickKind, ClickVoiceConfig> = {
   strong: {
     wave: "triangle",

@@ -1,5 +1,5 @@
 <template>
-  <!-- Inline mode: always-visible input field -->
+  
   <div v-if="mode === 'inline'" class="relative" ref="containerRef">
     <div class="relative">
       <Icon
@@ -28,7 +28,6 @@
         <Icon name="x" class="w-3 h-3" :size="12" />
       </button>
     </div>
-
     <Teleport to="body">
       <div
         v-if="
@@ -48,7 +47,6 @@
               }}
             </span>
           </li>
-
           <template v-if="search">
             <ChordSearchOption
               v-for="(option, i) in searchResults"
@@ -65,7 +63,6 @@
               {{ t("chordDictionary.noChordsFound") }}
             </li>
           </template>
-
           <template v-else>
             <ChordSearchOption
               v-for="(chord, i) in previousChords"
@@ -86,8 +83,7 @@
       </div>
     </Teleport>
   </div>
-
-  <!-- Button mode: original popup button -->
+  
   <div v-else class="relative inline-block">
     <button class="btn btn-sm btn-outline" @click="menuOpen = !menuOpen">
       <Icon name="search" class="w-4 h-4 mr-1" :size="16" />
@@ -95,7 +91,6 @@
         {{ search || t("chordDictionary.searchChord") }}
       </span>
     </button>
-
     <div
       v-show="menuOpen"
       class="absolute top-full left-0 z-dropdown mt-1 card bg-base-100 shadow-xl w-72"
@@ -129,9 +124,7 @@
           </div>
         </div>
       </div>
-
       <div class="divider my-0"></div>
-
       <ul class="menu bg-base-100 w-full max-h-72 overflow-y-auto p-0">
         <li class="menu-title">
           <span>
@@ -142,7 +135,6 @@
             }}
           </span>
         </li>
-
         <template v-if="search">
           <ChordSearchOption
             v-for="(option, i) in searchResults"
@@ -159,7 +151,6 @@
             {{ t("chordDictionary.noChordsFound") }}
           </li>
         </template>
-
         <template v-else>
           <ChordSearchOption
             v-for="(chord, i) in previousChords"
@@ -178,7 +169,6 @@
         </template>
       </ul>
     </div>
-
     <div
       v-show="menuOpen"
       class="fixed inset-0 z-overlay"
@@ -186,7 +176,6 @@
     ></div>
   </div>
 </template>
-
 <script setup lang="ts">
 import {
   ref,
@@ -203,18 +192,14 @@ import { isSameChord } from "@/helpers";
 import { searchChords } from "./utils";
 import ChordSearchOption from "./ChordSearchOption.vue";
 import Icon from "@/components/Icon/Icon.vue";
-
 interface Props {
   onSelect: (value: string | null) => void;
   mode?: "inline" | "button";
 }
-
 const props = withDefaults(defineProps<Props>(), {
   mode: "button",
 });
-
 const { t } = useI18n();
-
 const search = ref("");
 const previousChords = ref<TChord[]>([]);
 const menuOpen = ref(false);
@@ -223,22 +208,15 @@ const inputRef = ref<HTMLInputElement | null>(null);
 const containerRef = ref<HTMLElement | null>(null);
 const dropdownRef = ref<HTMLElement | null>(null);
 const dropdownStyle = ref<Record<string, string>>({});
-
 const searchResults = computed(() => searchChords(search.value));
-
-// 搜索结果变化时重置 active 到首项（标准搜索行为：首项默认 active）
 watch(searchResults, () => {
   activeIndex.value = searchResults.value.length ? 0 : -1;
 });
-
-// menuOpen 打开时立即定位下拉（修复首次打开位置错乱）
 watch(menuOpen, (open) => {
   if (open && props.mode === "inline") {
     nextTick(updateDropdownPosition);
   }
 });
-
-// activeIndex 变化时滚动到可见区（修复键盘导航时高亮项跑出视口）
 watch(activeIndex, () => {
   if (activeIndex.value < 0) return;
   nextTick(() => {
@@ -247,7 +225,6 @@ watch(activeIndex, () => {
       ?.scrollIntoView({ block: "nearest" });
   });
 });
-
 function updateDropdownPosition() {
   if (!containerRef.value || props.mode !== "inline") return;
   const rect = containerRef.value.getBoundingClientRect();
@@ -256,30 +233,25 @@ function updateDropdownPosition() {
     left: `${rect.left}px`,
   };
 }
-
 function handleScrollResize() {
   if (menuOpen.value && props.mode === "inline") {
     updateDropdownPosition();
   }
 }
-
 function clearSearch() {
   search.value = "";
   nextTick(() => inputRef.value?.focus());
 }
-
 function handleKeydown(e: KeyboardEvent) {
   if (!menuOpen.value) return;
   const len = searchResults.value.length;
   if (e.key === "ArrowDown") {
     e.preventDefault();
     if (!len) return;
-    // 不循环：到末项停止
     if (activeIndex.value < len - 1) activeIndex.value += 1;
   } else if (e.key === "ArrowUp") {
     e.preventDefault();
     if (!len) return;
-    // 不循环：到首项停止
     if (activeIndex.value > 0) activeIndex.value -= 1;
   } else if (e.key === "Enter") {
     if (activeIndex.value >= 0 && activeIndex.value < len) {
@@ -293,9 +265,6 @@ function handleKeydown(e: KeyboardEvent) {
     }
   }
 }
-
-// 修复点击 bug：teleport 后的 dropdown 不在 containerRef 内，
-// 需要同时检查 dropdownRef，否则点击候选项时 mousedown 先关闭菜单，click 永远到不了 <li>
 function handleClickOutside(e: MouseEvent) {
   if (!menuOpen.value) return;
   const target = e.target as Node;
@@ -303,7 +272,6 @@ function handleClickOutside(e: MouseEvent) {
   if (dropdownRef.value?.contains(target)) return;
   menuOpen.value = false;
 }
-
 onMounted(() => {
   if (props.mode === "inline") {
     document.addEventListener("mousedown", handleClickOutside);
@@ -315,13 +283,11 @@ onMounted(() => {
     }
   }
 });
-
 onBeforeUnmount(() => {
   document.removeEventListener("mousedown", handleClickOutside);
   window.removeEventListener("scroll", handleScrollResize, true);
   window.removeEventListener("resize", handleScrollResize);
 });
-
 function handleSelect(val: string | null) {
   if (val) {
     props.onSelect(val);

@@ -94,4 +94,7 @@ export type IconName =
   | "tuner"
   | "metronome"
   | "lead-sheet"
-  | "list";
+  | "list"
+  | "copy"
+  | "chevrons-left"
+  | "chevrons-right";

@@ -1,5 +1,5 @@
 <template>
-  <!-- 侧栏常驻展开：所有宽度下固定左栏（窄屏收窄为图标列），不再使用抽屉/汉堡 -->
+  
   <div class="flex h-full w-full min-h-0">
     <aside
       class="flex flex-col flex-none w-16 sm:w-64 min-h-0 border-r border-base-content/10 bg-base-200/40"
@@ -9,7 +9,7 @@
       >
         {{ $t("settings.title") }}
       </div>
-      <!-- 分组导航 -->
+      
       <ul
         class="menu w-full grow gap-1 pt-1 overflow-y-auto overflow-x-clip"
         :aria-label="t('settings.navigation')"
@@ -43,7 +43,6 @@
         </template>
       </ul>
     </aside>
-
     <div class="flex flex-col flex-1 min-w-0 min-h-0">
       <div class="navbar w-full flex-none min-h-10">
         <div class="px-4 text-lg font-semibold max-sm:hidden">
@@ -74,7 +73,6 @@
         <RouterView />
       </div>
     </div>
-
     <dialog
       ref="resetDialog"
       class="modal"
@@ -102,7 +100,6 @@
     </dialog>
   </div>
 </template>
-
 <script setup lang="ts">
 import Icon from "@/components/Icon/Icon.vue";
 import { navItems, groupOrder, groupLabels } from "./constants";
@@ -113,16 +110,13 @@ import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
 import { useWaterfallPianoStore } from "@/views/WaterfallPiano/stores/WaterfallPiano";
 import { ref, computed } from "vue";
-
 const route = useRoute();
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
 const themeStore = useThemeStore();
 const WaterfallPianoStore = useWaterfallPianoStore();
-
 const resetDialog = ref<HTMLDialogElement>();
 const resetTarget = ref<"current" | "all">("current");
-
 const routeToSettingKey: Record<string, string> = {
   "/settings/general": "general",
   "/settings/cursor": "cursor",
@@ -132,7 +126,6 @@ const routeToSettingKey: Record<string, string> = {
   "/settings/piano": "piano",
   "/settings/advanced-debug": "advancedDebug",
 };
-
 const currentSettingKey = computed(() => {
   const path = route.path;
   if (path.startsWith("/settings/chords/")) return "chordDisplay";
@@ -141,7 +134,6 @@ const currentSettingKey = computed(() => {
   }
   return "";
 });
-
 const currentSectionLabel = computed(() => {
   const key = currentSettingKey.value;
   if (!key) return t("settings.title");
@@ -157,12 +149,9 @@ const currentSectionLabel = computed(() => {
   };
   return labelMap[key] || key;
 });
-
-// 按分组获取导航项
 function getItemsForGroup(group: SettingsGroup) {
   return navItems.filter((item) => item.group === group);
 }
-
 const resetConfirmMessage = computed(() => {
   if (resetTarget.value === "all") {
     return t("settings.resetAllConfirmMessage");
@@ -171,22 +160,18 @@ const resetConfirmMessage = computed(() => {
     section: currentSectionLabel.value,
   });
 });
-
 function handleResetCurrent() {
   if (!currentSettingKey.value) return;
   resetTarget.value = "current";
   resetDialog.value?.showModal();
 }
-
 function handleResetAll() {
   resetTarget.value = "all";
   resetDialog.value?.showModal();
 }
-
 function closeDialog() {
   resetDialog.value?.close();
 }
-
 function confirmReset() {
   if (resetTarget.value === "all") {
     settingsStore.resetSettings();
@@ -202,7 +187,6 @@ function confirmReset() {
   }
   closeDialog();
 }
-
 function isActive(to: string): boolean {
   if (to === "/settings/general")
     return route.path === "/settings/general" || route.path === "/settings";

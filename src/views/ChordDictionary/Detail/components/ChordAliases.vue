@@ -70,12 +70,10 @@
     </details>
   </div>
 </template>
-
 <script setup lang="ts">
 import Icon from "@/components/Icon/Icon.vue";
 import ChordName from "@/components/ChordName/ChordName.vue";
 import { useChordDetailContext } from "../composables/useChordDetail";
-
 const { t, chord, notationLabels, isPreferred, isDefault, toggleAlias } =
   useChordDetailContext();
 </script>

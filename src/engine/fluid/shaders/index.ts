@@ -1,4 +1,3 @@
-// Shader 模块统一导出
 export { baseVertexShader } from "./baseVertex";
 export { blurVertexShader } from "./blurVertex";
 export { blurShader } from "./blur";

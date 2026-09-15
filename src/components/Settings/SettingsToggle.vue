@@ -35,13 +35,10 @@
     </div>
   </label>
 </template>
-
 <script setup lang="ts">
 import { useId } from "vue";
-
 const id = useId();
 const toggleId = `toggle-${id}`;
-
 interface Props {
   modelValue: boolean;
   label: string;
@@ -49,9 +46,7 @@ interface Props {
   disabled?: boolean;
   loading?: boolean;
 }
-
 defineProps<Props>();
-
 defineEmits<{
   "update:modelValue": [value: boolean];
 }>();

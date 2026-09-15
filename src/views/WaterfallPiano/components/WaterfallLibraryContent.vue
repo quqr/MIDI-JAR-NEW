@@ -3,7 +3,7 @@
        纯内容组件——抽屉外壳（遮罩/滑入/关闭）由 WaterfallSidePanel 提供，
        本组件只负责分组内容与事件上报，可在任意容器里复用。 -->
   <div class="p-4 space-y-5">
-    <!-- 显示模式 -->
+    
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -27,8 +27,7 @@
         </button>
       </div>
     </section>
-
-    <!-- 文件加载：MIDI / MusicXML -->
+    
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -59,8 +58,7 @@
         {{ fileName }}
       </p>
     </section>
-
-    <!-- 播放选项 -->
+    
     <section class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -100,8 +98,7 @@
         />
       </div>
     </section>
-
-    <!-- 音轨选择（仅 MIDI 文件） -->
+    
     <section v-if="tracks.length > 0" class="space-y-2">
       <h3
         class="text-xs font-semibold uppercase tracking-wide text-base-content/50"
@@ -121,7 +118,10 @@
             @change="onTrackToggle(track.index)"
           />
           <span class="text-xs">
-            {{ track.name || t("WaterfallPiano.library.trackFallback", { n: track.index + 1 }) }}
+            {{
+              track.name ||
+              t("WaterfallPiano.library.trackFallback", { n: track.index + 1 })
+            }}
             <span class="opacity-60">({{ track.noteCount }})</span>
           </span>
         </label>
@@ -129,19 +129,11 @@
     </section>
   </div>
 </template>
-
 <script setup lang="ts">
-/**
- * 资料内容（ADR 0025）：原左侧资料面板（WaterfallLibraryPanel）去掉抽屉外壳
- * 后的纯内容部分，供合并面板（WaterfallSidePanel）的「资料」页签使用。
- *
- * 不持有开合状态、不监听 Esc、不做 Teleport —— 这些属于外壳职责。
- */
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import type { MidiTrackInfo } from "../types";
 import type { NoteBlockMode } from "../engine/NoteBlockSystem";
-
 const props = defineProps<{
   mode: NoteBlockMode;
   fileName: string;
@@ -150,7 +142,6 @@ const props = defineProps<{
   playbackSpeed: number;
   loop: boolean;
 }>();
-
 const emit = defineEmits<{
   (e: "update:mode", mode: NoteBlockMode): void;
   (e: "load-midi", file: File): void;
@@ -159,9 +150,7 @@ const emit = defineEmits<{
   (e: "set-speed", speed: number): void;
   (e: "toggle-loop"): void;
 }>();
-
 const { t } = useI18n();
-
 function onFileSelect(e: Event, kind: "midi" | "musicxml") {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
@@ -174,7 +163,6 @@ function onFileSelect(e: Event, kind: "midi" | "musicxml") {
   }
   input.value = "";
 }
-
 function onTrackToggle(index: number) {
   const current = [...props.selectedTracks];
   const idx = current.indexOf(index);

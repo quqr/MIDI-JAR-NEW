@@ -46,11 +46,9 @@
     </details>
   </div>
 </template>
-
 <script setup lang="ts">
 import ChordName from "@/components/ChordName/ChordName.vue";
 import { useChordDetailContext } from "../composables/useChordDetail";
-
 const { t, subsetChords, supersetChords, goToChordDetail } =
   useChordDetailContext();
 </script>

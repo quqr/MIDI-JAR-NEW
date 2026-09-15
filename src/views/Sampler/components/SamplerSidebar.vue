@@ -5,25 +5,20 @@ import { useSamplerStore, INSTRUMENT_CATEGORIES } from "@/stores/sampler";
 import type { InstrumentCategory } from "@/stores/sampler";
 import { useInstrumentCache } from "@/composables/useInstrumentCache";
 import { Icon } from "@/components/Icon";
-
 const props = defineProps<{
   searchQuery: string;
   selectedCategory: InstrumentCategory | "all";
 }>();
-
 const emit = defineEmits<{
   (e: "update:searchQuery", value: string): void;
   (e: "update:selectedCategory", value: InstrumentCategory | "all"): void;
 }>();
-
 const { t } = useI18n();
 const samplerStore = useSamplerStore();
 const { getCacheStorageSize, clearAllCaches, isClearing } =
   useInstrumentCache();
-
 const cacheSize = ref(0);
 let cacheRefreshTimer: ReturnType<typeof setInterval> | null = null;
-
 const categories = computed(() => [
   { id: "all" as const, label: t("sampler.allCategories") },
   ...INSTRUMENT_CATEGORIES.map((cat) => ({
@@ -33,7 +28,6 @@ const categories = computed(() => [
 ]);
 import { batchDownloadInstruments } from "@/composables/useSamplerService";
 async function batchDownloadInstrumentsFunction() {
-  // 批量下载所有音色
   await batchDownloadInstruments(
     samplerStore.gmInstrumentCatalog.map((inst) => inst.id),
   );
@@ -45,18 +39,13 @@ function formatBytes(bytes: number): string {
   const value = bytes / Math.pow(1024, i);
   return `${value.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
-
 async function refreshCacheSize() {
   cacheSize.value = await getCacheStorageSize();
 }
-
 async function handleClearAllCache() {
   if (isClearing.value) return;
-
   await clearAllCaches();
   await refreshCacheSize();
-
-  // 清除所有音源的缓存状态
   for (const inst of samplerStore.gmInstrumentCatalog) {
     const record = samplerStore.instruments[inst.id];
     if (record) {
@@ -66,28 +55,23 @@ async function handleClearAllCache() {
     }
   }
 }
-
-/** 刷新音色列表 */
 async function handleRefreshInstruments() {
   if (samplerStore.isRefreshing) return;
   await samplerStore.refreshInstrumentList();
 }
-
 onMounted(() => {
   refreshCacheSize();
   cacheRefreshTimer = setInterval(refreshCacheSize, 5000);
 });
-
 onUnmounted(() => {
   if (cacheRefreshTimer) {
     clearInterval(cacheRefreshTimer);
   }
 });
 </script>
-
 <template>
   <div class="flex flex-col h-full">
-    <!-- 上部：VST 音源提示（仅 VST 激活时出现——管理入口在独立的 VST 页） -->
+    
     <div
       v-if="samplerStore.toneSource === 'vst'"
       class="shrink-0 p-3 border-b border-base-300"
@@ -112,10 +96,9 @@ onUnmounted(() => {
         </RouterLink>
       </div>
     </div>
-
-    <!-- 中部：分类列表 + 搜索框 -->
+    
     <div class="flex-1 overflow-y-auto p-4">
-      <!-- 刷新按钮 -->
+      
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-sm font-semibold text-base-content/70">
           {{ t("sampler.categories") }}
@@ -136,8 +119,7 @@ onUnmounted(() => {
           />
         </button>
       </div>
-
-      <!-- 搜索框 -->
+      
       <div class="fieldset mb-4">
         <input
           :value="searchQuery"
@@ -152,8 +134,7 @@ onUnmounted(() => {
           "
         />
       </div>
-
-      <!-- 分类列表 -->
+      
       <ul class="menu menu-sm rounded-lg">
         <li v-for="cat in categories" :key="cat.id">
           <button
@@ -176,8 +157,7 @@ onUnmounted(() => {
         </li>
       </ul>
     </div>
-
-    <!-- 底部：缓存管理区域 -->
+    
     <div class="flex flex-col border-t border-base-300 p-4 gap-3">
       <div class="flex items-baseline justify-between">
         <h3 class="text-sm font-semibold text-base-content/70">

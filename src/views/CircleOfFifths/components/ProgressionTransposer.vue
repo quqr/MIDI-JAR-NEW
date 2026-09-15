@@ -1,14 +1,4 @@
 <script setup lang="ts">
-/**
- * 五度循环圈 — 移调。
- *
- * 交互模型：先「固定源调」（取当下圈上的选中调），此后**圈上选中调即为目标调**，
- * 结果实时跟随 —— 圈本身就是目标调选择器，不另立一套调选择控件
- * （也避免违反 ADR 0014「select/radio 一律换 RangeSlider」的约定）。
- *
- * 语义：按目标主音的**音高**整体平移，保持各和弦的性质与级数关系不变；
- * 目标调为小调时同样只按主音音高移调。
- */
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
@@ -21,30 +11,20 @@ import {
   type KeyMode,
   type TransposedToken,
 } from "../circleOfFifths";
-
 const props = defineProps<{
-  /** 已固定的源调主音；null 表示尚未固定 */
   sourceTonic: string | null;
   sourceMode: KeyMode | null;
-  /** 目标调 = 圈上当前选中调 */
   targetTonic: string;
   targetMode: KeyMode;
-  /** 音名记法偏好 */
   accidentals: AccidentalPreference;
 }>();
-
 const emit = defineEmits<{
   (e: "pin-source"): void;
   (e: "clear-source"): void;
 }>();
-
 const { t } = useI18n();
-
-/** 和弦进行输入（组件内状态；「进行」不属于领域模型，不必上抛） */
 const progression = ref("C Am F G");
-
 const tokens = computed<string[]>(() => parseProgression(progression.value));
-
 const result = computed<TransposedToken[] | null>(() => {
   if (!props.sourceTonic) return null;
   if (!tokens.value.length) return null;
@@ -55,41 +35,31 @@ const result = computed<TransposedToken[] | null>(() => {
     props.accidentals,
   );
 });
-
 const hasInvalid = computed(
   () => result.value?.some((token) => !token.valid) ?? false,
 );
-
 const sourceLabel = computed(() =>
   props.sourceTonic
     ? keyDisplayName(props.sourceTonic, props.sourceMode ?? "major")
     : null,
 );
-
 const targetLabel = computed(() =>
   keyDisplayName(props.targetTonic, props.targetMode),
 );
-
-/** 源调与目标调是否同位置同调式（此时移调是恒等变换） */
 const isIdentity = computed(
   () =>
     !!props.sourceTonic &&
     props.sourceTonic === props.targetTonic &&
     props.sourceMode === props.targetMode,
 );
-
-/* ── 复制 ─────────────────────────────────────────────── */
-
 const copied = ref(false);
 let copiedTimer: number | undefined;
-
 async function copyResult(): Promise<void> {
   const text = result.value
     ?.filter((token) => token.valid)
     .map((token) => token.output)
     .join(" ");
   if (!text) return;
-
   try {
     await navigator.clipboard.writeText(text);
     copied.value = true;
@@ -98,16 +68,12 @@ async function copyResult(): Promise<void> {
       copied.value = false;
     }, 1400);
   } catch {
-    // 剪贴板不可用（无权限 / 非安全上下文）时静默失败，不打断用户
   }
 }
-
-/** 结果可跳和弦词典 */
 function dictionaryTo(symbol: string): string {
   return `/chord-dictionary/${encodeURIComponent(symbol)}`;
 }
 </script>
-
 <template>
   <section class="card bg-base-100 border border-base-300">
     <div class="card-body p-4 gap-3">
@@ -127,7 +93,6 @@ function dictionaryTo(symbol: string): string {
           {{ t("circleOfFifths.transpose.clear") }}
         </button>
       </div>
-
       <label class="input input-sm w-full">
         <span class="label text-xs text-base-content/50 shrink-0">
           {{ t("circleOfFifths.transpose.inputLabel") }}
@@ -141,8 +106,7 @@ function dictionaryTo(symbol: string): string {
           autocomplete="off"
         />
       </label>
-
-      <!-- 源调：由圈上选中调快照固定 -->
+      
       <div class="flex items-center gap-2 flex-wrap">
         <template v-if="sourceLabel">
           <span class="badge badge-sm badge-outline gap-1">
@@ -165,8 +129,7 @@ function dictionaryTo(symbol: string): string {
           {{ t("circleOfFifths.transpose.pinSource", { key: targetLabel }) }}
         </button>
       </div>
-
-      <!-- 结果 -->
+      
       <div v-if="result" class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <template
@@ -189,7 +152,6 @@ function dictionaryTo(symbol: string): string {
               {{ token.input }}
             </span>
           </template>
-
           <button
             v-if="!isIdentity"
             type="button"
@@ -205,11 +167,9 @@ function dictionaryTo(symbol: string): string {
             }}
           </button>
         </div>
-
         <p v-if="hasInvalid" class="text-xs text-error">
           {{ t("circleOfFifths.transpose.invalid") }}
         </p>
-
         <p
           v-else-if="!isIdentity"
           class="text-xs text-base-content/50 leading-relaxed"
@@ -217,14 +177,12 @@ function dictionaryTo(symbol: string): string {
           {{ t("circleOfFifths.transpose.semantics") }}
         </p>
       </div>
-
       <p
         v-else-if="!sourceTonic"
         class="text-xs text-base-content/50 leading-relaxed"
       >
         {{ t("circleOfFifths.transpose.hint") }}
       </p>
-
       <ul v-else class="flex flex-wrap gap-1.5">
         <li
           v-for="(token, index) in tokens"
@@ -234,7 +192,6 @@ function dictionaryTo(symbol: string): string {
           {{ token }}
         </li>
       </ul>
-
       <RouterLink
         v-if="result"
         to="/chord-dictionary"

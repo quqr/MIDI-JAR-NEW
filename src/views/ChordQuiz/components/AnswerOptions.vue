@@ -57,13 +57,8 @@
     </button>
   </div>
 </template>
-
 <script setup lang="ts">
-// 四选一选项区：作答后即时反馈（正确绿 / 错选红 / 其余置灰），daisyUI 风格
-// 注意：不用原生 disabled（会触发 .btn:disabled 的中性色覆盖，压制 success/error），
-// 改用 pointer-events-none + aria-disabled + 点击守卫实现「作答后锁定」。
 import { computed } from "vue";
-
 const props = withDefaults(
   defineProps<{
     options: string[];
@@ -78,40 +73,28 @@ const props = withDefaults(
     selectedIndex: -1,
   },
 );
-
 const emit = defineEmits<{
   select: [index: number];
 }>();
-
 const LETTERS = ["A", "B", "C", "D"] as const;
-
 function letter(index: number): string {
   return LETTERS[index] ?? "";
 }
-
-/** 作答后锁定交互的公共类 */
 const LOCK = "pointer-events-none";
-
 const optionClass = computed(() => (index: number) => {
   if (!props.answered) {
-    // 未答：描边按钮 + 主色 hover（避免实心跳变）
     return "btn-outline hover:border-primary/60 hover:text-primary";
   }
   if (index === props.correctIndex) return `btn-soft btn-success ${LOCK}`;
   if (index === props.selectedIndex) return `btn-soft btn-error ${LOCK}`;
-  // 其余项：手动挂 btn-disabled 类（只作用于本按钮，不会压制上面的颜色）
   return `btn-disabled ${LOCK}`;
 });
-
-/** 字母徽章配色：作答后正确项随绿、错选随红，其余淡化，与按钮状态联动 */
 const letterBadgeClass = computed(() => (index: number) => {
   if (!props.answered) return "badge-neutral";
   if (index === props.correctIndex) return "badge-success";
   if (index === props.selectedIndex) return "badge-error";
   return "badge-outline opacity-60";
 });
-
-/** 点击守卫：pointer-events-none 挡鼠标，这里兜底键盘 Enter/Space 触发的 click */
 function handleSelect(index: number) {
   if (props.answered) return;
   emit("select", index);

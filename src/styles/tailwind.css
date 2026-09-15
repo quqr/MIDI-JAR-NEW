@@ -7,11 +7,6 @@
     lemonade, night, coffee, winter, dim, nord, sunset, caramellatte, abyss,
     silk;
 }
-
-/* Bravura —— SMuFL 标准开源音乐字体（SIL Open Font License 1.1）
-   来源：https://github.com/steinbergmedia/bravura（redist/woff/Bravura.woff2）
-   仅用于渲染 SMuFL 码位音符字形（♩ U+E1D5 / ♪ U+E1D7 等），不做正文文本。
-   font-display: block —— 图标场景下宁可短暂空白也不闪现 fallback 豆腐块。 */
 @font-face {
   font-family: "Bravura";
   src: url("../assets/fonts/Bravura.woff2") format("woff2");
@@ -19,29 +14,13 @@
   font-style: normal;
   font-display: block;
 }
-
-/* 音乐字形容器：音符符号用，不带任何文本样式继承干扰 */
 .music-glyph {
   font-family: "Bravura", serif;
   font-weight: 400;
   line-height: 1;
-  /* Bravura 符号以 staff 空间设计，基线偏下；微调让字形在 flex 居中场景视觉居中 */
   display: inline-block;
   vertical-align: -0.08em;
 }
-
-/* z-index 规范 - 全局层级语义（从底到顶）：
-   base: 正常文档流
-   sticky: sticky header / 控件层
-   overlay: 遮罩层（与 dropdown 配对，overlay < dropdown）
-   dropdown: 下拉菜单 / popover
-   drawer: 抽屉 / 设置面板
-   popover: teleport 到 body 的锚定浮层（须盖过 drawer，如取色器面板）
-   modal: 模态框
-   toast: toast 提示
-   cursor: 自定义光标（始终最高）
-
-   Tailwind v4 要求使用 --z-index-* 格式才能生成 .z-* utility class */
 @theme {
   --z-index-base: 0;
   --z-index-sticky: 10;
@@ -53,6 +32,5 @@
   --z-index-toast: 70;
   --z-index-cursor: 9999;
 }
-
 @import "./magic.css";
 @import "./collapse.css";

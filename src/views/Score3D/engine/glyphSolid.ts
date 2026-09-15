@@ -1,30 +1,11 @@
 import * as THREE from "three";
-
-/**
- * SVG path d 指令 → 三维挤出几何（ADR 0018 符号实体的几何层）。
- *
- * 职责：
- * 1. 解析 d 指令为扁平化子路径（贝塞尔细分、A 弧转三次曲线，输出折线点列）；
- * 2. 按嵌套深度划分子路径的形状/挖孔角色（VexFlow 空心符头等挖孔轮廓）；
- * 3. 挤出为带厚度的浮雕几何；纯描边轮廓（连线、符杠、延音线）走管状几何。
- *
- * 全部为纯函数：输入谱面 px 坐标，输出世界坐标几何（缩放与 y 翻转在此完成）。
- */
-
 const TOKEN_RE = /[MmLlHhVvCcSsQqTtAaZz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g;
-
-/** 单条扁平化子路径：折线点列（x, y 交替）+ 是否闭合 */
 interface FlatSubpath {
   pts: number[];
   closed: boolean;
 }
-
-/** 三次贝塞尔细分段数（符头曲线 8 段足够平滑） */
 const CURVE_SEGMENTS = 8;
-/** 圆弧转三次曲线的分段数 */
 const ARC_SEGMENTS = 6;
-
-/** 按三次贝塞尔公式细分一段曲线，追加到点列 */
 function flattenCubic(
   out: number[],
   x0: number,
@@ -49,8 +30,6 @@ function flattenCubic(
     );
   }
 }
-
-/** 圆弧（A 指令）端点参数化 → 若干三次曲线（标准 SVG arc 转换） */
 function flattenArc(
   out: number[],
   x0: number,
@@ -72,7 +51,6 @@ function flattenArc(
   const y1p = -sinPhi * dx2 + cosPhi * dy2;
   rx = Math.abs(rx);
   ry = Math.abs(ry);
-  // 半径过小时的圆心半径修正（SVG 规范）
   const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
   if (lambda > 1) {
     const s = Math.sqrt(lambda);
@@ -88,13 +66,11 @@ function flattenArc(
   const cyp = (-co * ry * x1p) / rx;
   const cx = cosPhi * cxp - sinPhi * cyp + (x0 + x) / 2;
   const cy = sinPhi * cxp + cosPhi * cyp + (y0 + y) / 2;
-
   const theta1 = Math.atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
   const theta2 = Math.atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx);
   let delta = theta2 - theta1;
   if (sweep === 0 && delta > 0) delta -= Math.PI * 2;
   if (sweep === 1 && delta < 0) delta += Math.PI * 2;
-
   const segments = Math.max(
     1,
     Math.ceil((Math.abs(delta) / (Math.PI * 2)) * ARC_SEGMENTS * 2),
@@ -106,12 +82,6 @@ function flattenArc(
     out.push(px, py);
   }
 }
-
-/**
- * 解析 d 指令为扁平化子路径。覆盖 M/L/H/V/C/S/Q/T/A/Z 与隐式连线
- * （无指令开头的数字流）；与 primitives.pathBBoxFromD 相同的鲁棒性约定：
- * 退出条件必须覆盖令牌耗尽（VexFlow 路径常不带结尾 Z）。
- */
 export function parseDToSubpaths(d: string): FlatSubpath[] {
   const tokens = d.match(TOKEN_RE);
   if (!tokens) return [];
@@ -126,7 +96,6 @@ export function parseDToSubpaths(d: string): FlatSubpath[] {
   let prevCmd = "";
   let i = 0;
   const num = (): number => (i < tokens.length ? Number(tokens[i++]) : 0);
-
   const pushPoint = (x: number, y: number): void => {
     cur.push(x, y);
   };
@@ -134,11 +103,9 @@ export function parseDToSubpaths(d: string): FlatSubpath[] {
     if (cur.length >= 4) subpaths.push({ pts: cur, closed });
     cur = [];
   };
-
   while (i < tokens.length) {
     const t = tokens[i];
     if (!/[MmLlHhVvCcSsQqTtAaZz]/.test(t)) {
-      // 无指令开头的数字流：视作隐式 L（SVG 规范）
       i++;
       const x = num() + cx;
       const y = num() + cy;
@@ -161,8 +128,6 @@ export function parseDToSubpaths(d: string): FlatSubpath[] {
           startY = y;
           cx = x;
           cy = y;
-          // 起点必须压入点列：两点线段（谱线/符杆）只靠 M+L 两点构成，
-          // 缺起点会让子路径长度不足被丢弃（两点线段：谱线/符杆）
           pushPoint(x, y);
           first = false;
         } else {
@@ -222,7 +187,6 @@ export function parseDToSubpaths(d: string): FlatSubpath[] {
         const y1 = num() + (rel ? cy : 0);
         const x = num() + (rel ? cx : 0);
         const y = num() + (rel ? cy : 0);
-        // 二次 → 三次升阶后细分
         const cx1 = cx + (2 / 3) * (x1 - cx);
         const cy1 = cy + (2 / 3) * (y1 - cy);
         const cx2 = x + (2 / 3) * (x1 - x);
@@ -280,8 +244,6 @@ export function parseDToSubpaths(d: string): FlatSubpath[] {
   finishSubpath(false);
   return subpaths;
 }
-
-/** 点是否在多边形内（射线法；容差 1e-9 防 FP 噪声误判边界点） */
 function pointInPolygon(pts: number[], x: number, y: number): boolean {
   let inside = false;
   for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
@@ -298,19 +260,9 @@ function pointInPolygon(pts: number[], x: number, y: number): boolean {
   }
   return inside;
 }
-
-/**
- * 扁平化子路径 → THREE.Shape[]（外形 + 挖孔归属）。
- *
- * 嵌套深度判定：取子路径首点（若在外部则回退取中点）统计被其他子路径
- * 包含的次数；偶数次 = 外形，奇数次 = 其最近包含者的挖孔。即 even-odd
- * 语义——与 SMuFL/VexFlow 字形轮廓的书写习惯一致。
- */
 export function subpathsToShapes(subpaths: FlatSubpath[]): THREE.Shape[] {
   const usable = subpaths.filter((s) => s.pts.length >= 6);
   if (usable.length === 0) return [];
-
-  // 预计算各子路径的包围盒（嵌套粗筛）与参照点
   const boxes = usable.map((s) => {
     let x0 = Infinity;
     let y0 = Infinity;
@@ -325,12 +277,10 @@ export function subpathsToShapes(subpaths: FlatSubpath[]): THREE.Shape[] {
     return { x0, y0, x1, y1 };
   });
   const probes = usable.map((s) => {
-    // 首点可能在自交或贴边位置，中点更稳；两者都试
     const midX = s.pts[s.pts.length / 2] ?? s.pts[0];
     const midY = s.pts[s.pts.length / 2 + 1] ?? s.pts[1];
     return { x: s.pts[0], y: s.pts[1], mx: midX, my: midY };
   });
-
   const depth = new Array<number>(usable.length).fill(0);
   const parent = new Array<number>(usable.length).fill(-1);
   for (let a = 0; a < usable.length; a++) {
@@ -344,14 +294,12 @@ export function subpathsToShapes(subpaths: FlatSubpath[]): THREE.Shape[] {
       const pb = usable[b].pts;
       if (pointInPolygon(pb, pa.x, pa.y) || pointInPolygon(pb, pa.mx, pa.my)) {
         depth[a]++;
-        // 父取包围盒面积最小的直接包含者（多层嵌套时归属最近一层）
         if (parent[a] === -1 || areaOf(boxes[parent[a]]) > areaOf(boxes[b])) {
           parent[a] = b;
         }
       }
     }
   }
-
   const shapes: THREE.Shape[] = [];
   const shapeByIndex = new Map<number, THREE.Shape>();
   const holesByParent = new Map<number, THREE.Path[]>();
@@ -368,7 +316,6 @@ export function subpathsToShapes(subpaths: FlatSubpath[]): THREE.Shape[] {
       else holesByParent.set(p, [hole]);
     }
   }
-  // 挂挖孔：父若自身是挖孔（三层嵌套的怪异字形），向上找到最近外形
   for (const [idx, holes] of holesByParent) {
     let target = idx;
     while (target !== -1 && depth[target] % 2 !== 0) {
@@ -380,20 +327,16 @@ export function subpathsToShapes(subpaths: FlatSubpath[]): THREE.Shape[] {
   }
   return shapes;
 }
-
 function areaOf(b: { x0: number; y0: number; x1: number; y1: number }): number {
   return (b.x1 - b.x0) * (b.y1 - b.y0);
 }
-
 function shapeFromPoints(pts: number[]): THREE.Shape {
   const v: THREE.Vector2[] = [];
   for (let k = 0; k < pts.length; k += 2) {
-    // y 翻转：SVG y 向下 → 世界 y 向上
     v.push(new THREE.Vector2(pts[k], -pts[k + 1]));
   }
   return new THREE.Shape(v);
 }
-
 function pathFromPoints(pts: number[]): THREE.Path {
   const v: THREE.Vector2[] = [];
   for (let k = 0; k < pts.length; k += 2) {
@@ -401,11 +344,6 @@ function pathFromPoints(pts: number[]): THREE.Path {
   }
   return new THREE.Path(v);
 }
-
-/**
- * 纯描边轮廓（延音线、连线、符杠等）→ 管状几何。
- * 点列为谱面 px 折线，经 CatmullRom 平滑后成管（y 翻转在此完成）。
- */
 export function tubeFromPolyline(
   pts: number[],
   scale: number,
@@ -417,7 +355,6 @@ export function tubeFromPolyline(
     points.push(new THREE.Vector3(pts[k] * scale, -pts[k + 1] * scale, zWorld));
   }
   if (points.length < 2) return null;
-  // 去重相邻重复点（CatmullRom 对重复点会产生 NaN 切线）
   const deduped: THREE.Vector3[] = [points[0]];
   for (let k = 1; k < points.length; k++) {
     if (points[k].distanceToSquared(deduped[deduped.length - 1]) > 1e-10) {

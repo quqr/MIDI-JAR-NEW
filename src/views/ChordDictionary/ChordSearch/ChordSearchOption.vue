@@ -8,18 +8,14 @@
     <ChordName :chord="chord" />
   </li>
 </template>
-
 <script setup lang="ts">
 import type { Chord } from "@tonaljs/chord";
 import ChordName from "@/components/ChordName/ChordName.vue";
-
 interface Props {
   chord: Chord;
   active?: boolean;
 }
-
 defineProps<Props>();
-
 defineEmits<{
   (e: "select", value: string): void;
 }>();

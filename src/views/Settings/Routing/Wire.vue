@@ -63,14 +63,11 @@
     </g>
   </g>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { getBezierPath } from "@vue-flow/core";
 import type { EdgeProps } from "@vue-flow/core";
-
 const props = defineProps<EdgeProps>();
-
 const path = computed(() =>
   getBezierPath({
     sourceX: props.sourceX,
@@ -81,13 +78,11 @@ const path = computed(() =>
     targetPosition: props.targetPosition,
   }),
 );
-
 const currentStrokeWidth = computed(() => {
   const style = props.style as { strokeWidth?: number } | undefined;
   return style?.strokeWidth ?? 2.5;
 });
 </script>
-
 <style scoped>
 .wire-delete-btn:hover {
   opacity: 1;

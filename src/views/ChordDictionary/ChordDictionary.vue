@@ -15,9 +15,8 @@
       @toggle-drawer="toggleSidebar"
       @select-chroma="handleChromaChange"
     />
-
     <div class="flex flex-1 min-h-0 overflow-hidden relative">
-      <!-- Mobile/Tablet drawer: chord type list -->
+      
       <div class="xl:hidden">
         <template v-if="drawerOpen">
           <div
@@ -51,8 +50,7 @@
           </aside>
         </template>
       </div>
-
-      <!-- Tablet (sm-xl): collapsible sidebar -->
+      
       <aside
         v-if="sidebarVisible"
         class="hidden sm:flex xl:hidden flex-shrink-0 overflow-hidden border-r border-base-300"
@@ -64,13 +62,12 @@
           />
         </div>
       </aside>
-
-      <!-- Desktop (xl+): fixed two-column layout -->
+      
       <div
         class="hidden xl:grid flex-1 min-h-0"
         style="grid-template-columns: minmax(180px, 240px) 3fr"
       >
-        <!-- Left: Chord type list -->
+        
         <div
           class="min-h-0 overflow-y-auto min-w-full border-r border-base-300"
         >
@@ -79,27 +76,23 @@
             @select="handleChordTypeChange"
           />
         </div>
-
-        <!-- Right: Detail area -->
+        
         <div class="min-h-0 overflow-y-auto">
           <RouterView />
         </div>
       </div>
-
-      <!-- Tablet/Mobile: detail only -->
+      
       <div class="xl:hidden flex-1 min-h-0 overflow-y-auto">
         <RouterView />
       </div>
     </div>
   </ChordDictionaryModuleProvider>
 </template>
-
 <script setup lang="ts">
 import { ref, computed, watch, watchEffect, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Chord, Note } from "tonal";
-
 import { useSettingsStore } from "@/stores/settings";
 import useNotes from "@/composables/useNotes";
 import { NOTE_NAMES, getNoteInKeySignature } from "@/helpers";
@@ -107,20 +100,16 @@ import Icon from "@/components/Icon/Icon.vue";
 import ChordDictionaryModuleProvider from "./ChordDictionaryModuleProvider.vue";
 import ChordDictionaryToolbar from "./ChordDictionaryToolbar.vue";
 import ChordDictionaryChordMenu from "./ChordDictionaryChordMenu.vue";
-
 interface Props {
   disableUpdate?: boolean;
 }
-
 withDefaults(defineProps<Props>(), {
   disableUpdate: false,
 });
-
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
 const router = useRouter();
 const route = useRoute();
-
 const {
   chords,
   midiNotes,
@@ -137,30 +126,23 @@ const {
   disabledChords: settingsStore.settings.chordDictionary.disabled,
   namespace: "chord-dictionary",
 });
-
 const midiNotesArray = computed(() => midiNotes.value.slice());
 const playedMidiNotesArray = computed(() => playedMidiNotes.value.slice());
 const sustainedMidiNotesArray = computed(() =>
   sustainedMidiNotes.value.slice(),
 );
 const pitchClassesArray = computed(() => pitchClasses.value.slice());
-
 const chroma = ref<number | null>(null);
 const chordType = ref<string | null>(null);
 const drawerOpen = ref(false);
 const sidebarVisible = ref(false);
 const isTablet = ref(false);
-
 let tabletMql: MediaQueryList | null = null;
-
 const handleTabletChange = (e: MediaQueryListEvent | MediaQueryList) => {
   isTablet.value = e.matches;
-  // 平板端默认显示侧边栏
   sidebarVisible.value = e.matches;
-  // 平板端关闭抽屉
   if (e.matches) drawerOpen.value = false;
 };
-
 function toggleSidebar() {
   if (isTablet.value) {
     sidebarVisible.value = !sidebarVisible.value;
@@ -168,7 +150,6 @@ function toggleSidebar() {
     drawerOpen.value = !drawerOpen.value;
   }
 }
-
 const chordMenuProps = computed(() => ({
   keySignature: keySignature.value,
   selected: chordType.value,
@@ -177,7 +158,6 @@ const chordMenuProps = computed(() => ({
   disabledChords: settingsStore.settings.chordDictionary.disabled,
   hideDisabled: settingsStore.settings.chordDictionary.hideDisabled,
 }));
-
 function navigateToChord(tonic: string | null, type: string | null) {
   if (!tonic || type === null) {
     router.push({ path: "/chord-dictionary" });
@@ -188,12 +168,10 @@ function navigateToChord(tonic: string | null, type: string | null) {
     router.push({ path: `/chord-dictionary/${name}` });
   }
 }
-
 function handleChromaChange(newChroma: number) {
   chroma.value = newChroma;
   navigateToChord(NOTE_NAMES[newChroma], chordType.value);
 }
-
 function handleChordTypeChange(newChordType: string) {
   chordType.value = newChordType;
   navigateToChord(
@@ -201,12 +179,10 @@ function handleChordTypeChange(newChordType: string) {
     newChordType,
   );
 }
-
 function handleChordTypeChangeDrawer(newChordType: string) {
   handleChordTypeChange(newChordType);
   drawerOpen.value = false;
 }
-
 watchEffect(() => {
   if (settingsStore.settings.chordDictionary.interactive === "detect") {
     if (chords.value[0] && chords.value[0].tonic) {
@@ -214,25 +190,19 @@ watchEffect(() => {
     }
   }
 });
-
 const chordName = computed(() => route.params.chordName as string | undefined);
-
 watch(chordName, (newName) => {
   const chord = newName ? Chord.get(newName) : null;
-
   if (chord && chord.tonic) {
     chroma.value = Note.chroma(chord.tonic) ?? null;
     chordType.value = chord.aliases[0];
   }
 });
-
 onMounted(() => {
-  // sm-xl 为平板范围
   tabletMql = window.matchMedia("(min-width: 640px) and (max-width: 1279px)");
   handleTabletChange(tabletMql);
   tabletMql.addEventListener("change", handleTabletChange);
 });
-
 onUnmounted(() => {
   tabletMql?.removeEventListener("change", handleTabletChange);
 });

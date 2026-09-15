@@ -1,18 +1,12 @@
-// ─── 最终合成显示 pass：将 dye + bloom + sunrays + dithering 合成到屏幕 / target ───
-// 参考 WebGL-Fluid-Simulation by PavelDoGreat (MIT)
-
 import { Material, Program } from "./GLUtils";
 import type { FBO, TextureObject } from "./FramebufferManager";
 import type { FluidSimulationConfig } from "./FluidConfig";
-
 export class DisplayPass {
   private gl: WebGLRenderingContext;
   private blit: (target: FBO | null, clear?: boolean) => void;
   private config: FluidSimulationConfig;
-
   private displayMaterial: Material;
   private colorProgram: Program;
-
   constructor(
     gl: WebGLRenderingContext,
     blit: (target: FBO | null, clear?: boolean) => void,
@@ -26,8 +20,6 @@ export class DisplayPass {
     this.colorProgram = colorProgram;
     this.config = config;
   }
-
-  /** 根据 SHADING/BLOOM/SUNRAYS 开关重新编译 display shader */
   updateKeywords() {
     const displayKeywords: string[] = [];
     if (this.config.SHADING) displayKeywords.push("SHADING");
@@ -35,12 +27,6 @@ export class DisplayPass {
     if (this.config.SUNRAYS) displayKeywords.push("SUNRAYS");
     this.displayMaterial.setKeywords(displayKeywords);
   }
-
-  /**
-   * 渲染最终合成画面
-   * - target=null 渲染到屏幕，否则渲染到指定 FBO
-   * - TRANSPARENT=true 时清屏为透明，让 CSS 背景层透出
-   */
   render(
     target: FBO | null,
     dye: FBO,
@@ -50,7 +36,6 @@ export class DisplayPass {
   ) {
     const gl = this.gl;
     const config = this.config;
-
     if (target == null && config.TRANSPARENT) {
       gl.clearColor(0.0, 0.0, 0.0, 0.0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -63,10 +48,8 @@ export class DisplayPass {
     } else {
       gl.disable(gl.BLEND);
     }
-
     this.drawDisplay(target, dye, bloom, sunrays, ditheringTexture);
   }
-
   private drawColor(
     target: FBO | null,
     color: { r: number; g: number; b: number },
@@ -81,7 +64,6 @@ export class DisplayPass {
     );
     this.blit(target);
   }
-
   private drawDisplay(
     target: FBO | null,
     dye: FBO,
@@ -93,7 +75,6 @@ export class DisplayPass {
     const config = this.config;
     const width = target == null ? gl.drawingBufferWidth : target.width;
     const height = target == null ? gl.drawingBufferHeight : target.height;
-
     this.displayMaterial.bind();
     if (config.SHADING) {
       gl.uniform2f(
@@ -117,7 +98,6 @@ export class DisplayPass {
     }
     this.blit(target);
   }
-
   updateConfig(config: FluidSimulationConfig) {
     const needsKeywordUpdate =
       config.SHADING !== this.config.SHADING ||
@@ -128,12 +108,9 @@ export class DisplayPass {
       this.updateKeywords();
     }
   }
-
   destroy() {
-    // Program/Material 的销毁由 WebGL context 丢失处理；这里仅断引用
   }
 }
-
 function normalizeColor(input: { r: number; g: number; b: number }) {
   return {
     r: input.r / 255,
@@ -141,7 +118,6 @@ function normalizeColor(input: { r: number; g: number; b: number }) {
     b: input.b / 255,
   };
 }
-
 function getTextureScale(
   texture: TextureObject,
   width: number,

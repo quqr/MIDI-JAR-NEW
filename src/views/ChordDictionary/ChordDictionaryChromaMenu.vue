@@ -21,7 +21,6 @@
     </ul>
   </div>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { Note } from "tonal";
@@ -32,36 +31,28 @@ import {
   formatSharpsFlats,
   getNoteInKeySignature,
 } from "@/helpers";
-
 interface Props {
   keySignature: KeySignatureConfig;
   selected: number | null;
   filterChordsInKey: boolean;
 }
-
 interface Emits {
   (e: "select", chroma: number): void;
 }
-
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
-
 const { t } = useI18n();
-
 const notesList = computed(() => {
   return props.filterChordsInKey ? props.keySignature.scale : NOTE_NAMES;
 });
-
 function getChroma(note: string): number {
   return Note.chroma(note) as number;
 }
-
 function formatNote(note: string): string {
   return formatSharpsFlats(
     getNoteInKeySignature(note, props.keySignature.notes),
   );
 }
-
 function handleSelect(note: string) {
   const chroma = getChroma(note);
   emit("select", chroma);

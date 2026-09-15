@@ -14,20 +14,17 @@
     />
   </RouterLink>
 </template>
-
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { ChordName } from "@/components/ChordName/";
 import type { Chord } from "@tonaljs/chord";
 import type { ChordNameProps } from "@/components/ChordName/ChordName.vue";
-
 export interface ChordNameLinkProps extends Partial<ChordNameProps> {
   chord: Chord | null;
   dictionaryUrl?: string;
   size?: "xl" | "6xl";
 }
-
 const props = withDefaults(defineProps<ChordNameLinkProps>(), {
   dictionaryUrl: "/chord-dictionary/",
   chord: null,
@@ -37,7 +34,6 @@ const props = withDefaults(defineProps<ChordNameLinkProps>(), {
   latinSharpsFlats: undefined,
   size: "xl",
 });
-
 const to = computed(() => {
   if (!props.chord) return "";
   return `${props.dictionaryUrl}${encodeURIComponent(props.chord.tonic + props.chord.aliases[0])}`;

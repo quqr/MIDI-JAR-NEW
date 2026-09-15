@@ -25,7 +25,7 @@
           :selected="selected"
           @select="$emit('select', $event)"
         />
-        <!-- 递归组件，传递 depth + 1 -->
+        
         <ChordMenuGroup
           v-else
           :group="child"
@@ -37,14 +37,11 @@
     </ul>
   </details>
 </template>
-
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import type { ChordGroup, ChordItem } from "./utils";
 import ChordMenuItem from "./ChordMenuItem.vue";
 import Icon from "@/components/Icon/Icon.vue";
-
-// 定义 props，包含 depth，默认为 0
 const props = withDefaults(
   defineProps<{
     group: ChordGroup;
@@ -55,15 +52,11 @@ const props = withDefaults(
     depth: 0,
   },
 );
-
 defineEmits<{
   (e: "select", value: string): void;
 }>();
-
 const detailsRef = ref<HTMLDetailsElement | null>(null);
 const isOpen = ref(true);
-
-// 根据嵌套深度计算不同的背景色
 const bgClass = computed(() => {
   const colors = [
     "bg-base-300/90",
@@ -75,7 +68,6 @@ const bgClass = computed(() => {
   ];
   return colors[props.depth] || colors[0];
 });
-
 function getChildKey(child: ChordGroup | ChordItem): string {
   return child.type === "item" ? child.chordType.aliases[0] : child.value;
 }

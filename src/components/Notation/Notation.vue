@@ -9,12 +9,10 @@
     :aria-label="t('notation.ariaLabel')"
   />
 </template>
-
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { Renderer } from "vexflow";
-
 import { formatSharpsFlats } from "@/helpers";
 import { debounce } from "@/helpers/debounce";
 import type { NotationProps } from "./types";
@@ -26,7 +24,6 @@ import {
 } from "./utils";
 import { getLayoutDimensions } from "./layout";
 import { renderGrandStaff, renderSingleStaff } from "./renderer";
-
 const props = withDefaults(defineProps<NotationProps>(), {
   id: undefined,
   className: undefined,
@@ -37,18 +34,14 @@ const props = withDefaults(defineProps<NotationProps>(), {
   layout: undefined,
   style: undefined,
 });
-
 const { t } = useI18n();
-
 const containerRef = ref<HTMLElement | null>(null);
 let renderer: Renderer | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let lastWidth = 0;
-
 const display = computed(() => mergeDisplayConfig(props.display));
 const layout = computed(() => mergeLayoutConfig(props.layout));
 const style = computed(() => mergeStyleConfig(props.style));
-
 const notes = computed(() =>
   getTransposedNotes(
     props.midiNotes ?? [],
@@ -56,41 +49,30 @@ const notes = computed(() =>
     props.staffTranspose,
   ),
 );
-
 const keySignatureText = computed(() => {
   if (!display.value.keySignatureText) return undefined;
   return t("notation.key", {
     tonic: formatSharpsFlats(props.keySignature.tonic),
   });
 });
-
 const containerStyle = computed(() => ({
   backgroundColor: style.value.backgroundColor,
 }));
-
 const keySignatureKey = computed(() => JSON.stringify(props.keySignature));
-
 function renderNotation() {
   if (!renderer || !containerRef.value) return;
-
   const width = containerRef.value.clientWidth;
   if (width === 0) return;
-
-  // Width-driven only: use a large reference height so scaleY never constrains scale.
-  // The SVG renders at its natural height and the container auto-sizes via overflow:visible.
   const dimensions = getLayoutDimensions(width, 9999, {
     staffClef: props.staffClef as "both" | "bass" | "treble",
     alteration: props.keySignature.alteration,
     layout: layout.value,
     display: display.value,
   });
-
   renderer.resize(dimensions.totalWidth, dimensions.totalHeight);
-
   const context = renderer.getContext();
   context.setFont("Arial", style.value.fontSize * dimensions.scale, "");
   context.clear();
-
   if (props.staffClef === "both") {
     renderGrandStaff({
       context,
@@ -114,30 +96,24 @@ function renderNotation() {
     });
   }
 }
-
 function setupResizeObserver() {
   if (!containerRef.value || resizeObserver) return;
-
   const handleResize = (entries: ResizeObserverEntry[]) => {
     const entry = entries[0];
     if (!entry) return;
     const newWidth =
       entry.contentBoxSize[0]?.inlineSize ?? entry.contentRect.width;
-    // Only re-render on width change to break the height→resize→render loop
     if (Math.abs(newWidth - lastWidth) > 1) {
       lastWidth = newWidth;
       renderNotation();
     }
   };
-
   resizeObserver = new ResizeObserver(
     debounce(handleResize as (...args: unknown[]) => unknown, 80),
   );
-
   resizeObserver.observe(containerRef.value);
   lastWidth = containerRef.value.clientWidth;
 }
-
 onMounted(() => {
   if (containerRef.value) {
     renderer = new Renderer(
@@ -148,14 +124,12 @@ onMounted(() => {
     requestAnimationFrame(renderNotation);
   }
 });
-
 watch(
   [notes, () => props.staffClef, keySignatureKey, display, layout, style],
   () => {
     requestAnimationFrame(renderNotation);
   },
 );
-
 onBeforeUnmount(() => {
   if (resizeObserver) {
     resizeObserver.disconnect();
@@ -165,14 +139,11 @@ onBeforeUnmount(() => {
     try {
       renderer.getContext().clear();
     } catch (e) {
-      // ignore — renderer may already be disposed
     }
     renderer = null;
   }
 });
-
 let observer: MutationObserver;
-
 function oklchToRgb(oklchString: string): string {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
@@ -183,7 +154,6 @@ function oklchToRgb(oklchString: string): string {
   const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
   return `rgb(${r},${g},${b})`;
 }
-
 function updateNoteAndStaveColor() {
   const raw = getComputedStyle(document.documentElement)
     .getPropertyValue("--color-base-content")
@@ -192,11 +162,8 @@ function updateNoteAndStaveColor() {
   style.value.staffLineColor = color;
   style.value.noteColor = color;
 }
-
 onMounted(() => {
-  // 初始化颜色并首次绘制
   updateNoteAndStaveColor();
-  // 监听主题变化，重新获取颜色并重绘
   observer = new MutationObserver(() => {
     updateNoteAndStaveColor();
     renderNotation(); // 需要显式重绘
@@ -206,7 +173,6 @@ onMounted(() => {
     attributeFilter: ["data-theme", "class"],
   });
 });
-
 onBeforeUnmount(() => {
   observer?.disconnect();
 });

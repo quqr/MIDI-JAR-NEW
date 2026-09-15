@@ -32,30 +32,19 @@ import {
 } from "./utils/scoreFrameBuilder";
 import { videoCanvasSizeForRatio } from "@/utils/video/videoExport";
 import type { ScoreMetaInfo } from "./types";
-
 const { t } = useI18n();
 const store = useScoreScrollStore();
 const themeStore = useThemeStore();
 const { openFile } = useFilePicker();
-
-// ============ 缩放（与 ScoreViewport 同边界，纯数值，不触发任何重排） ============
-
-/** 与 ScoreViewport 内的常量保持一致（实用边界，体感无限） */
 const ZOOM_MIN = 0.02;
 const ZOOM_MAX = 50;
-
-/** 当前缩放。变化由 ScoreViewport 的 canvas 变换消化，OSMD 感知不到 */
 const zoom = ref(1);
-
 function onZoomChange(z: number): void {
   zoom.value = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 }
-
 const viewportRef = ref<InstanceType<typeof ScoreViewport>>();
 const osmdTarget = computed(() => viewportRef.value?.osmdEl);
 const osmd = useOsmd(osmdTarget);
-
-// 视口句柄 → 同步器（滚动控制）
 const viewportApi = shallowRef<ScoreSyncViewport | null>(null);
 watch(
   viewportRef,
@@ -64,26 +53,19 @@ watch(
   },
   { immediate: true, flush: "post" },
 );
-
-// 播放同步：滚动（每帧更新视口偏移 → 触发按帧重绘）
 const sync = useScoreSync({
   viewport: viewportApi,
   scanlinePosition: toRef(() => store.settings.display.scanlinePosition),
 });
-
 const scoreName = ref<string | null>(null);
 const parseError = ref(false);
 const meta = ref<ScoreMetaInfo | null>(null);
-
 const errorText = computed(() =>
   parseError.value ? t("scoreScroll.source.parseError") : "",
 );
-
 async function onPickScore(): Promise<void> {
   const picked = await openFile(".musicxml,.xml");
   if (!picked) return;
-  // 解析/渲染/图元解析阶段：失败报"解析错误"；
-  // 返回 null = 期间发生了新的加载/清空（会话被取代），静默忽略
   let result;
   try {
     result = await osmd.loadScore(picked.data);
@@ -95,11 +77,8 @@ async function onPickScore(): Promise<void> {
   scoreName.value = picked.name;
   parseError.value = false;
   meta.value = result.meta;
-  // 数据交接阶段：异常不伪装成解析错误，直接抛到控制台便于定位
-  // （内部完成视口尺寸/偏移同步；图元随渲染批次增量解析，无需额外处理）
   sync.setScoreData(result);
 }
-
 function onClearScore(): void {
   osmd.clear();
   sync.clearScore();
@@ -107,31 +86,14 @@ function onClearScore(): void {
   parseError.value = false;
   meta.value = null;
 }
-
 function onSeek(seconds: number): void {
   sync.seek(seconds);
 }
-
-// ============ 视频导出（离线渲染，见 useVideoExport / videoEncoder） ============
-
 const videoExport = useVideoExport();
-
-/** 导出期间前台让路标志（ADR 0026）：传给视口抑制重绘 */
 const exportSuspended = ref(false);
-
-// 挂载时预检各编码可用性（面板只展示当前环境支持的编码）
 onMounted(() => {
   void videoExport.probeCodecs();
 });
-
-/**
- * 导出期间前台让路（ADR 0026）
- *
- * 导出要独占 CPU 逐帧离线渲染 + 编码；前台若仍在播放（每帧 rAF 驱动整张
- * 谱面重绘 + 音频调度）会与之争抢。因此：
- * - suspend：暂停播放 + 抑制视口重绘
- * - resume：解除抑制并补一次重绘（不自动续播）
- */
 videoExport.bindExportSuspender({
   suspend: () => {
     sync.pause();
@@ -141,23 +103,13 @@ videoExport.bindExportSuspender({
     exportSuspended.value = false;
   },
 });
-
 onUnmounted(() => {
-  // 解绑即恢复（内部保证不留暂停态），避免卸载后前台仍被抑制
   videoExport.bindExportSuspender(null);
 });
-
-// 乐谱加载/更换时按谱面高度重置取景矩形默认值（谱面全高 + 余量，16:9）
 watch(
   () => sync.contentHeightPx.value,
   (h) => videoExport.initCamera(h),
 );
-
-/**
- * 导出取景矩形的完整边界（乐谱加载后恒提供，预览开关只控制是否绘制
- * 覆盖层）。矩形夹紧、画布尺寸与缩放换算与 videoEncoder 的导出取景
- * 共用同一组纯函数，预览即导出所见；矩形可直接在视口拖拽。
- */
 const cameraFrame = computed<CameraFrameRect | null>(() => {
   if (sync.contentHeightPx.value <= 0) return null;
   const rect = clampCameraRect(
@@ -180,12 +132,6 @@ const cameraFrame = computed<CameraFrameRect | null>(() => {
     rect.height,
   );
 });
-
-/**
- * 视口内拖拽取景矩形 → 写回导出状态：
- * top 换算为垂直位置百分比（centerY），宽高直接写回；
- * clampCameraRect 会在读取侧再次夹紧。
- */
 function onCameraUpdate(r: {
   width: number;
   height: number;
@@ -197,13 +143,10 @@ function onCameraUpdate(r: {
   videoExport.cameraHeight.value = r.height;
   videoExport.cameraCenterY.value = ((r.top + r.height / 2) / ch) * 100;
 }
-
 function onExportVideo(): void {
   if (osmd.primitives.items.length === 0 || sync.duration.value <= 0) return;
   void startVideoExport();
 }
-
-/** 一次性解析主题色（导出为纯函数管线，不读 DOM） */
 function resolveExportColors() {
   const cs = getComputedStyle(document.documentElement);
   const color = (name: string, fallback: string): string =>
@@ -214,7 +157,6 @@ function resolveExportColors() {
     dotColor: color("--color-base-content", "#52525b"),
   };
 }
-
 async function startVideoExport(): Promise<void> {
   await videoExport.run({
     primitives: osmd.primitives,
@@ -247,9 +189,6 @@ async function startVideoExport(): Promise<void> {
     },
   });
 }
-
-// 全局主题切换：谱面配色（深色 → 亮色符号）重渲染并一次性异步解析
-// （同上，固定 zoom = 1，缩放交给 canvas 变换）
 watch(
   () => themeStore.isDark,
   async (dark) => {
@@ -261,10 +200,9 @@ watch(
   { immediate: true },
 );
 </script>
-
 <template>
   <div class="flex-1 min-h-0 flex flex-col bg-base-300">
-    <!-- 主体：谱面视口 + 右侧设置面板 -->
+    
     <div class="flex-1 flex min-h-0">
       <div class="flex-1 min-w-0">
         <ScoreViewport
@@ -302,8 +240,7 @@ watch(
           @update:zoom="onZoomChange"
         />
       </div>
-
-      <!-- 右侧设置面板 -->
+      
       <aside
         class="w-72 shrink-0 overflow-y-auto border-l border-base-content/10 bg-base-100 p-3 flex flex-col gap-4"
       >
@@ -323,8 +260,7 @@ watch(
             />
           </div>
         </details>
-
-        <!-- 显示设置面板 -->
+        
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -335,8 +271,7 @@ watch(
             <ScoreDisplaySettings />
           </div>
         </details>
-
-        <!-- 外观设置面板 -->
+        
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -347,8 +282,7 @@ watch(
             <ScoreAppearanceSettings />
           </div>
         </details>
-
-        <!-- 视频导出设置面板 -->
+        
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary
             class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
@@ -361,8 +295,7 @@ watch(
         </details>
       </aside>
     </div>
-
-    <!-- 播放控制条 -->
+    
     <TransportBar
       :playback-state="sync.playbackState.value"
       :current-time="sync.currentTime.value"
@@ -376,8 +309,7 @@ watch(
       @seek="onSeek"
       @export="onExportVideo"
     />
-
-    <!-- 导出阻断弹窗：导出期间禁止其他操作，仅展示进度与取消 -->
+    
     <VideoExportOverlay
       :open="videoExport.isExporting.value"
       :progress="videoExport.progress.value"

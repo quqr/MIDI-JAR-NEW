@@ -2,9 +2,9 @@
   <div
     class="chord-dictionary-toolbar flex flex-col gap-2 px-4 py-2 border-b border-base-300 flex-shrink-0"
   >
-    <!-- Row 1: Search + controls -->
+    
     <div class="flex items-center gap-2">
-      <!-- Hamburger for mobile drawer -->
+      
       <button
         v-if="showDrawerToggle"
         class="btn btn-sm btn-ghost btn-square lg:hidden"
@@ -13,12 +13,10 @@
       >
         <Icon name="menu" :size="18" />
       </button>
-
-      <!-- Inline search -->
+      
       <ChordSearch :on-select="handleChordSelect" mode="inline" />
-
       <template v-if="!disableUpdate">
-        <!-- Group by dropdown -->
+        
         <div class="relative hidden sm:block">
           <button
             class="btn btn-sm btn-outline gap-1"
@@ -29,7 +27,6 @@
             </span>
             <Icon name="chevron-down" size="14" />
           </button>
-
           <div
             v-show="menuOpen"
             class="absolute top-full left-0 z-dropdown mt-1 card bg-base-100 shadow-md min-w-[180px]"
@@ -83,8 +80,7 @@
             @click="menuOpen = false"
           ></div>
         </div>
-
-        <!-- Filter toggles -->
+        
         <div class="hidden md:flex items-center gap-3 ml-1">
           <label
             class="flex items-center gap-1.5 cursor-pointer text-xs text-base-content/70 whitespace-nowrap"
@@ -99,9 +95,7 @@
           </label>
         </div>
       </template>
-
       <div class="flex-1"></div>
-
       <div v-if="!disableUpdate" class="join">
         <button
           class="btn btn-xs join-item"
@@ -132,12 +126,10 @@
           <Icon name="controller" :size="14" />
         </button>
       </div>
-
       <SettingsButton
         :aria-label="t('chordDictionary.openDictionarySettings')"
         @click="settingsOpen = true"
       />
-
       <SettingsDrawer
         v-model="settingsOpen"
         :title="t('chordDictionary.settings')"
@@ -145,8 +137,7 @@
         <ChordDictionarySettings />
       </SettingsDrawer>
     </div>
-
-    <!-- Row 2: Chroma selector auto-fit grid -->
+    
     <div
       class="grid gap-1"
       style="grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr))"
@@ -171,7 +162,6 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { Note } from "tonal";
@@ -189,31 +179,25 @@ import { SettingsDrawer } from "@/components/SettingsDrawer/";
 import Icon from "@/components/Icon/Icon.vue";
 import ChordSearch from "./ChordSearch/ChordSearch.vue";
 import ChordDictionarySettings from "../Settings/ChordDictionarySettings/ChordDictionarySettings.vue";
-
 interface Props {
   disableUpdate?: boolean;
   showDrawerToggle?: boolean;
   keySignature: KeySignatureConfig;
   selectedChroma: number | null;
 }
-
 const props = withDefaults(defineProps<Props>(), {
   disableUpdate: false,
   showDrawerToggle: false,
 });
-
 defineEmits<{
   (e: "toggleDrawer"): void;
   (e: "selectChroma", chroma: number): void;
 }>();
-
 const { t } = useI18n();
 const router = useRouter();
 const settingsStore = useSettingsStore();
-
 const settingsOpen = ref(false);
 const menuOpen = ref(false);
-
 const groupBy = computed(() => settingsStore.settings.chordDictionary.groupBy);
 const hideDisabled = computed(
   () => settingsStore.settings.chordDictionary.hideDisabled,
@@ -221,42 +205,33 @@ const hideDisabled = computed(
 const interactiveMode = computed(
   () => settingsStore.settings.chordDictionary.interactive,
 );
-
-// Chroma selector
 const notesList = computed(() => NOTE_NAMES);
-
 function getChroma(note: string): number {
   return Note.chroma(note) as number;
 }
-
 function formatNote(note: string): string {
   return formatSharpsFlats(
     getNoteInKeySignature(note, props.keySignature.notes),
   );
 }
-
 function getGroupLabel(groupByValue: string): string {
   if (groupByValue === "none") return t("chordDictionary.groupNames.noGroup");
   if (groupByValue === "quality")
     return t("chordDictionary.groupNames.byQuality");
   return t("chordDictionary.groupNames.byIntervals");
 }
-
 function toggleHideDisabled() {
   settingsStore.updateSetting(
     "chordDictionary.hideDisabled",
     !hideDisabled.value,
   );
 }
-
 function handleToggleInteractive(value: string) {
   settingsStore.updateSetting("chordDictionary.interactive", value);
 }
-
 function updateGroupBy(value: "none" | "quality" | "intervals") {
   settingsStore.updateSetting("chordDictionary.groupBy", value);
 }
-
 function handleChordSelect(chord: string | null) {
   if (chord) {
     router.push({

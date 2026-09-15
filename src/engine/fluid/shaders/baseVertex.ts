@@ -1,7 +1,5 @@
-// 基础顶点着色器：计算 vUv 及四向相邻纹素坐标 (vL/vR/vT/vB)
 export const baseVertexShader = `
     precision highp float;
-
     attribute vec2 aPosition;
     varying vec2 vUv;
     varying vec2 vL;
@@ -9,7 +7,6 @@ export const baseVertexShader = `
     varying vec2 vT;
     varying vec2 vB;
     uniform vec2 texelSize;
-
     void main () {
         vUv = aPosition * 0.5 + 0.5;
         vL = vUv - vec2(texelSize.x, 0.0);

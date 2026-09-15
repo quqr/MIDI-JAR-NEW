@@ -13,7 +13,6 @@ export type KeyboardSettings = {
     played: string | null;
   };
 };
-
 export type ChordDisplaySettings = {
   id: string;
   chordNotation: "long" | "short" | "symbol" | "preferred";
@@ -28,7 +27,6 @@ export type ChordDisplaySettings = {
   displayIntervals: boolean;
   keyboard: KeyboardSettings;
 };
-
 export type ChordDictionarySettings = {
   interactive: "detect" | "play";
   hideDisabled: boolean;
@@ -38,13 +36,11 @@ export type ChordDictionarySettings = {
   disabled: string[];
   aliases: Array<[key: string, value: string]>;
 };
-
 import type {
   NotationDisplayConfig,
   NotationLayoutConfig,
   NotationStyleConfig,
 } from "@/components/Notation/types";
-
 export type NotationSettings = {
   key: string;
   accidentals: "flat" | "sharp";
@@ -54,7 +50,6 @@ export type NotationSettings = {
   layout: Partial<NotationLayoutConfig>;
   style: Partial<NotationStyleConfig>;
 };
-
 export type CursorSettings = {
   enabled: boolean;
   innerSize: number;
@@ -71,13 +66,10 @@ export type CursorSettings = {
   pulseScale: number;
   hoverMode: "cover" | "border" | "none";
 };
-
 export type GeneralSettings = {
   language: "en" | "zh";
-  /** 全局帧率悬浮显示（界面左上角，所有页面生效） */
   showFps: boolean;
 };
-
 export type Settings = {
   general: GeneralSettings;
   cursor: CursorSettings;

@@ -1,40 +1,29 @@
 <script setup lang="ts">
-/**
- * 基准音调节控件 — 滑块 + 数字输入 + 预设按钮组（432/440/442）+ 恢复默认
- */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { A4_MIN, A4_MAX, A4_DEFAULT, A4_PRESETS } from "../types";
 import { clampA4 } from "../utils/pitchMath";
-
 const props = defineProps<{
   a4Frequency: number;
 }>();
-
 const emit = defineEmits<{
   (e: "update:a4Frequency", value: number): void;
 }>();
-
 const { t } = useI18n();
-
 function setA4(value: number): void {
   emit("update:a4Frequency", clampA4(value));
 }
-
-/** 数字输入框的受控显示值 */
 const numberModel = computed({
   get: () => props.a4Frequency,
   set: (v: number) => setA4(v),
 });
-
 function isPreset(preset: number): boolean {
   return props.a4Frequency === preset;
 }
 </script>
-
 <template>
   <div class="flex flex-col gap-4">
-    <!-- 滑块 + 数字输入 -->
+    
     <div class="flex items-end gap-4">
       <fieldset class="fieldset grow">
         <legend class="fieldset-legend text-xs">
@@ -59,7 +48,6 @@ function isPreset(preset: number): boolean {
           </span>
         </div>
       </fieldset>
-
       <label>
         <input
           v-model.number="numberModel"
@@ -72,8 +60,7 @@ function isPreset(preset: number): boolean {
         />
       </label>
     </div>
-
-    <!-- 预设 + 恢复默认 -->
+    
     <div class="flex flex-wrap items-center gap-3">
       <div class="join">
         <button
@@ -87,7 +74,6 @@ function isPreset(preset: number): boolean {
           {{ preset }} Hz
         </button>
       </div>
-
       <button
         type="button"
         class="btn btn-ghost btn-sm"

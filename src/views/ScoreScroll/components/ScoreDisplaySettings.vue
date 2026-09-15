@@ -74,9 +74,7 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
-/** 显示设置面板：扫描线/渐显、飞入、符头高光的参数与开关 */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsRange from "@/components/Settings/SettingsRange.vue";
@@ -85,32 +83,25 @@ import SettingsColorPicker from "@/components/Settings/SettingsColorPicker.vue";
 import { useScoreScrollStore } from "../stores/ScoreScroll";
 import { DISPLAY_PARAM_RANGE, EFFECT_PARAM_RANGE } from "../constants";
 import type { ScoreDisplaySettings } from "../types";
-
 const { t } = useI18n();
 const store = useScoreScrollStore();
 const display = computed<ScoreDisplaySettings>(() => store.settings.display);
-
-/** 0-100 数值型显示参数的键 */
 type NumericDisplayKey = {
   [K in keyof ScoreDisplaySettings]: ScoreDisplaySettings[K] extends number
     ? K
     : never;
 }[keyof ScoreDisplaySettings];
-
 const params: {
   key: NumericDisplayKey;
   range: { min: number; max: number; step: number };
 }[] = [
-  // 百分比类：0-100
   { key: "scanlinePosition", range: DISPLAY_PARAM_RANGE },
   { key: "snapPosition", range: DISPLAY_PARAM_RANGE },
-  // 世界坐标量纲类：0-200（200 档 = 原 100 档映射的翻倍上限）
   { key: "flyInDuration", range: EFFECT_PARAM_RANGE },
   { key: "flyInDistance", range: EFFECT_PARAM_RANGE },
   { key: "flyInScatter", range: EFFECT_PARAM_RANGE },
   { key: "flyInDelay", range: EFFECT_PARAM_RANGE },
   { key: "glowRange", range: EFFECT_PARAM_RANGE },
-  // 染色强度是插值百分比，超过 100 无意义
   { key: "glowIntensity", range: DISPLAY_PARAM_RANGE },
 ];
 </script>

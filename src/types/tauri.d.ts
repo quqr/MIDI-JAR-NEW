@@ -11,13 +11,10 @@ import type {
   VstSnapshot,
   VstStatusPayload,
 } from "./vst";
-
-/** 对话框文件过滤器（name 为显示名，extensions 为不带点的扩展名） */
 export interface DialogFilter {
   name: string;
   extensions: string[];
 }
-
 export interface TauriAPI {
   on: (channel: string, callback: (data?: any) => void) => void;
   app: {
@@ -50,7 +47,10 @@ export interface TauriAPI {
       filePath: string,
       content: string,
     ) => Promise<{ success: boolean; error?: string }>;
-    saveFileDialog: (fileName?: string, filters?: DialogFilter[]) => Promise<any>;
+    saveFileDialog: (
+      fileName?: string,
+      filters?: DialogFilter[],
+    ) => Promise<any>;
     writeTempFile: (data: ArrayBuffer | Uint8Array) => Promise<string>;
     moveFile: (from: string, to: string) => Promise<void>;
   };
@@ -77,7 +77,6 @@ export interface TauriAPI {
       namespace: string,
       callback: (message: number[], timestamp: number, device: string) => void,
     ) => Promise<UnlistenFn>;
-    // Virtual port methods
     isVirtualPortSupported: () => Promise<boolean>;
     createVirtualInput: (name: string) => Promise<void>;
     createVirtualOutput: (name: string) => Promise<void>;
@@ -107,7 +106,6 @@ export interface TauriAPI {
     ) => Promise<UnlistenFn>;
   };
 }
-
 declare global {
   interface Window {
     tauriAPI: TauriAPI;

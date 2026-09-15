@@ -1,18 +1,9 @@
-// ─── WebGL 工具：Program/Material 封装、Shader 编译、Blit、像素比缩放 ───
-// 参考 WebGL-Fluid-Simulation by PavelDoGreat (MIT)
-
 import type { FBO } from "./FramebufferManager";
-
 export type UniformMap = Record<string, WebGLUniformLocation | null>;
-
-/**
- * Shader 程序封装：固定 vertex+fragment，提供 uniforms 查询
- */
 export class Program {
   uniforms: UniformMap = {};
   program: WebGLProgram;
   private gl: WebGLRenderingContext;
-
   constructor(
     gl: WebGLRenderingContext,
     vertexShader: WebGLShader,
@@ -22,15 +13,10 @@ export class Program {
     this.program = createProgram(gl, vertexShader, fragmentShader);
     this.uniforms = getUniforms(gl, this.program);
   }
-
   bind() {
     this.gl.useProgram(this.program);
   }
 }
-
-/**
- * 材质：可按 keywords 切换编译产物的 fragment shader（条件编译）
- */
 export class Material {
   vertexShader: WebGLShader;
   fragmentShaderSource: string;
@@ -38,7 +24,6 @@ export class Material {
   activeProgram: WebGLProgram | null = null;
   uniforms: UniformMap = {};
   private gl: WebGLRenderingContext;
-
   constructor(
     gl: WebGLRenderingContext,
     vertexShader: WebGLShader,
@@ -48,11 +33,9 @@ export class Material {
     this.vertexShader = vertexShader;
     this.fragmentShaderSource = fragmentShaderSource;
   }
-
   setKeywords(keywords: string[]) {
     let hash = 0;
     for (let i = 0; i < keywords.length; i++) hash += hashCode(keywords[i]);
-
     let program = this.programs[hash];
     if (program == null) {
       const fragmentShader = compileShader(
@@ -64,20 +47,16 @@ export class Material {
       program = createProgram(this.gl, this.vertexShader, fragmentShader);
       this.programs[hash] = program;
     }
-
     if (program === this.activeProgram) return;
-
     this.uniforms = getUniforms(this.gl, program);
     this.activeProgram = program;
   }
-
   bind() {
     if (this.activeProgram) {
       this.gl.useProgram(this.activeProgram);
     }
   }
 }
-
 export function createProgram(
   gl: WebGLRenderingContext,
   vertexShader: WebGLShader,
@@ -88,13 +67,11 @@ export function createProgram(
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
-
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     console.trace(gl.getProgramInfoLog(program));
   }
   return program;
 }
-
 export function getUniforms(
   gl: WebGLRenderingContext,
   program: WebGLProgram,
@@ -109,7 +86,6 @@ export function getUniforms(
   }
   return uniforms;
 }
-
 export function compileShader(
   gl: WebGLRenderingContext,
   type: number,
@@ -121,13 +97,11 @@ export function compileShader(
   if (!shader) throw new Error("Failed to create WebGLShader");
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
     console.trace(gl.getShaderInfoLog(shader));
   }
   return shader;
 }
-
 function addKeywords(source: string, keywords?: string[] | null): string {
   if (keywords == null) return source;
   let keywordsString = "";
@@ -136,10 +110,6 @@ function addKeywords(source: string, keywords?: string[] | null): string {
   });
   return keywordsString + source;
 }
-
-/**
- * 创建全屏 quad blit 函数：在初始化时设置 VBO/EBO，调用时绑定 FBO 并 drawElements
- */
 export function createBlit(
   gl: WebGLRenderingContext,
 ): (target: FBO | null, clear?: boolean) => void {
@@ -157,7 +127,6 @@ export function createBlit(
   );
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.enableVertexAttribArray(0);
-
   return (target: FBO | null, clear = false) => {
     if (target == null) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -173,12 +142,10 @@ export function createBlit(
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
   };
 }
-
 export function scaleByPixelRatio(input: number): number {
   const pixelRatio = window.devicePixelRatio || 1;
   return Math.floor(input * pixelRatio);
 }
-
 function hashCode(s: string): number {
   if (s.length === 0) return 0;
   let hash = 0;

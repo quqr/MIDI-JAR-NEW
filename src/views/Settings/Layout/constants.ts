@@ -1,25 +1,19 @@
 import type { IconName } from "@/components/Icon/types";
-
 export type { IconName };
-
 export interface NavItem {
   icon: IconName;
   to: string;
   labelKey: string;
 }
-
 export type SettingsGroup = "general" | "display" | "advanced";
-
 export interface GroupedNavItem extends NavItem {
   group: SettingsGroup;
 }
-
 export const groupLabels: Record<SettingsGroup, string> = {
   general: "settings.groups.general",
   display: "settings.groups.display",
   advanced: "settings.groups.advanced",
 };
-
 export const navItems: GroupedNavItem[] = [
   {
     icon: "window",
@@ -88,5 +82,4 @@ export const navItems: GroupedNavItem[] = [
     group: "advanced",
   },
 ];
-
 export const groupOrder: SettingsGroup[] = ["general", "display", "advanced"];

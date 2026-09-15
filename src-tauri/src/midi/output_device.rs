@@ -1,7 +1,4 @@
-//! MIDI 输出设备模型：内部设备状态 + 前端 DTO（[`ApiMidiOutput`]）。
-
 use serde::{Deserialize, Serialize};
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiMidiOutput {
     pub name: String,
@@ -11,14 +8,12 @@ pub struct ApiMidiOutput {
     pub connected: bool,
     pub error: bool,
 }
-
 pub struct MidiOutputDevice {
     pub name: String,
     pub connected: bool,
     pub opened: bool,
     pub error: bool,
 }
-
 impl MidiOutputDevice {
     pub fn new(name: String, connected: bool) -> Self {
         Self {
@@ -28,7 +23,6 @@ impl MidiOutputDevice {
             error: false,
         }
     }
-
     pub fn to_api(&self) -> ApiMidiOutput {
         ApiMidiOutput {
             name: self.name.clone(),

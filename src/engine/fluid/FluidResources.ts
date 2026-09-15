@@ -1,6 +1,3 @@
-// ─── 流体仿真 FBO 资源管理：dye/velocity/divergence/curl/pressure 生命周期 ───
-// 从 FluidSolver.initFramebuffers/destroy/updateConfig 提取，隐藏纹理格式底层细节
-
 import type { GLExtensions } from "./GLContext";
 import { Program } from "./GLUtils";
 import {
@@ -12,21 +9,17 @@ import {
   getResolution,
 } from "./FramebufferManager";
 import type { FluidSimulationConfig } from "./FluidConfig";
-
 export class FluidResources {
-  // 仿真场（双缓冲 ping-pong + 单缓冲辅助场）
   dye: DoubleFBO | null = null;
   velocity: DoubleFBO | null = null;
   divergence: FBO | null = null;
   curl: FBO | null = null;
   pressure: DoubleFBO | null = null;
-
   private gl: WebGLRenderingContext;
   private ext: GLExtensions;
   private blit: (target: FBO | null, clear?: boolean) => void;
   private copyProgram: Program;
   private config: FluidSimulationConfig;
-
   constructor(
     gl: WebGLRenderingContext,
     ext: GLExtensions,
@@ -40,31 +33,21 @@ export class FluidResources {
     this.copyProgram = copyProgram;
     this.config = config;
   }
-
-  /**
-   * 创建或调整 FBO 尺寸。
-   * 首次分配走 createDoubleFBO；后续调用走 resizeDoubleFBO（保留旧纹理内容）。
-   */
   allocate(): void {
     const gl = this.gl;
     const ext = this.ext;
     const config = this.config;
-
     const simRes = getResolution(gl, config.SIM_RESOLUTION);
     const dyeRes = getResolution(gl, config.DYE_RESOLUTION);
-
     const texType = ext.halfFloatTexType;
     const rgba = ext.formatRGBA;
     const rg = ext.formatRG;
     const r = ext.formatR;
     const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
-
     if (!rgba || !rg || !r) {
       throw new Error("Required WebGL texture formats not supported");
     }
-
     gl.disable(gl.BLEND);
-
     if (this.dye == null) {
       this.dye = createDoubleFBO(
         gl,
@@ -91,7 +74,6 @@ export class FluidResources {
         this.blit,
       );
     }
-
     if (this.velocity == null) {
       this.velocity = createDoubleFBO(
         gl,
@@ -118,7 +100,6 @@ export class FluidResources {
         this.blit,
       );
     }
-
     this.divergence = createFBO(
       gl,
       ext,
@@ -150,8 +131,6 @@ export class FluidResources {
       gl.NEAREST,
     );
   }
-
-  /** 释放引用（纹理/帧缓冲随 WebGL context 丢失自动回收） */
   release(): void {
     this.dye = null;
     this.velocity = null;
@@ -159,12 +138,9 @@ export class FluidResources {
     this.curl = null;
     this.pressure = null;
   }
-
-  /** 调整尺寸：等价于重新 allocate（resizeDoubleFBO 内部判断尺寸是否变化） */
   resize(): void {
     this.allocate();
   }
-
   updateConfig(config: FluidSimulationConfig): void {
     const needsRebuild =
       config.SIM_RESOLUTION !== this.config.SIM_RESOLUTION ||
@@ -174,8 +150,6 @@ export class FluidResources {
       this.allocate();
     }
   }
-
-  /** 所有 FBO 就绪，可执行 step() */
   ready(): boolean {
     return !!(
       this.dye &&

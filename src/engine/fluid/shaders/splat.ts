@@ -1,15 +1,12 @@
-// 流体注入片元着色器：高斯衰减叠加颜色到目标纹理
 export const splatShader = `
     precision highp float;
     precision highp sampler2D;
-
     varying vec2 vUv;
     uniform sampler2D uTarget;
     uniform float aspectRatio;
     uniform vec3 color;
     uniform vec2 point;
     uniform float radius;
-
     void main () {
         vec2 p = vUv - point.xy;
         p.x *= aspectRatio;

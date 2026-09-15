@@ -11,7 +11,6 @@
     <p v-if="label" class="text-sm text-base-content/70">{{ label }}</p>
   </div>
 </template>
-
 <script setup lang="ts">
 defineProps<{
   label?: string;

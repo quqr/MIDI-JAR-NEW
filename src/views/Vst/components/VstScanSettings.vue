@@ -3,19 +3,12 @@ import { useI18n } from "vue-i18n";
 import { Icon } from "@/components/Icon";
 import type { SkippedPlugin } from "@/types/vst";
 import type { VstScanSettingsProps } from "./props";
-
-// ─── 底部扫描设置区（内联平铺，不进对话框） ───
-// 两个平铺卡片：被跳过的插件 / 扫描目录（不使用折叠）；底部附上次扫描时间。
-
 const props = defineProps<VstScanSettingsProps>();
-
 const emit = defineEmits<{
   (e: "addPath"): void;
   (e: "removePath", path: string): void;
 }>();
-
 const { t } = useI18n();
-
 function skipReasonText(skip: SkippedPlugin): string {
   const key =
     skip.reason === "crashed"
@@ -25,23 +18,19 @@ function skipReasonText(skip: SkippedPlugin): string {
         : "vst.skipFailed";
   return t(key);
 }
-
 function skipTooltip(skip: SkippedPlugin): string {
   const reason = skipReasonText(skip);
   return skip.detail ? `${reason}: ${skip.detail}` : `${reason}\n${skip.path}`;
 }
-
-/** 从 Windows/Unix 路径取文件名，供跳过项显示 */
 function basename(path: string): string {
   const parts = path.split(/[\\/]/);
   return parts[parts.length - 1] || path;
 }
 </script>
-
 <template>
   <section class="flex flex-col gap-3">
     <div class="grid lg:grid-cols-2 gap-3">
-      <!-- 被跳过的插件（平铺展示，不折叠） -->
+      
       <div
         v-if="props.skipped.length > 0"
         class="border border-base-300 rounded-lg bg-base-200/40 p-3"
@@ -73,8 +62,7 @@ function basename(path: string): string {
           </div>
         </div>
       </div>
-
-      <!-- 扫描目录（平铺展示，不折叠） -->
+      
       <div class="border border-base-300 rounded-lg bg-base-200/40 p-3">
         <h3 class="text-sm font-medium mb-2">{{ t("vst.scanPaths") }}</h3>
         <div class="flex flex-col gap-2">
@@ -115,8 +103,7 @@ function basename(path: string): string {
         </div>
       </div>
     </div>
-
-    <!-- 上次扫描时间 -->
+    
     <p v-if="props.formattedScannedAt" class="text-xs text-base-content/50">
       {{ t("vst.lastScan", { time: props.formattedScannedAt }) }}
     </p>

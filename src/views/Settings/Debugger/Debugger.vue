@@ -19,7 +19,6 @@
         {{ t("settings.debuggerSettings.clearMessages") }}
       </button>
     </div>
-
     <div
       class="flex-1 min-h-0 p-2 overflow-auto rounded-xl"
       ref="logContainer"
@@ -43,20 +42,16 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMidiMessages } from "@/composables";
 import { debuggerLogger, LogType } from "./debugger-logger";
 import { formatMidiMessage } from "./utils";
-
 const { t } = useI18n();
-
 const autoScroll = ref(true);
 const activeFilter = ref<LogType | "all">("all");
 const logContainer = ref<HTMLElement | null>(null);
-
 const filters = [
   { label: t("debugger.filter.all"), value: "all" as const },
   { label: t("debugger.filter.info"), value: "info" as const },
@@ -64,7 +59,6 @@ const filters = [
   { label: t("debugger.filter.error"), value: "error" as const },
   { label: t("debugger.filter.success"), value: "success" as const },
 ];
-
 function logTypeClass(type: LogType): string {
   switch (type) {
     case "info":
@@ -79,7 +73,6 @@ function logTypeClass(type: LogType): string {
       return "";
   }
 }
-
 function badgeClass(type: LogType): string {
   switch (type) {
     case "info":
@@ -94,7 +87,6 @@ function badgeClass(type: LogType): string {
       return "";
   }
 }
-
 const onMessages = (messages: Array<[number[], number, string]>) => {
   for (const [message, , device] of messages) {
     debuggerLogger.info(
@@ -102,13 +94,10 @@ const onMessages = (messages: Array<[number[], number, string]>) => {
     );
   }
 };
-
 const filteredLogs = computed(() => {
-  // 读取 logVersion 建立 Vue 依赖追踪——每次日志变更时此 ref 递增，触发重新计算
   void debuggerLogger.logVersion.value;
   return debuggerLogger.filterByType(activeFilter.value);
 });
-
 watch(
   filteredLogs,
   async () => {
@@ -122,10 +111,8 @@ watch(
   },
   { deep: true },
 );
-
 const clearLogs = () => {
   debuggerLogger.clearLogs();
 };
-
 useMidiMessages(onMessages, "debugger");
 </script>

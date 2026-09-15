@@ -14,8 +14,6 @@ import type {
   FluidAdvancedParams,
   BackgroundConfig,
 } from "../types";
-
-/** 深合并一个配置段：默认值 + 用户存储值 */
 function mergeSection<T extends object>(
   defaults: T,
   stored: Partial<T> | undefined,
@@ -23,18 +21,11 @@ function mergeSection<T extends object>(
   if (!stored) return deepClone(defaults);
   return { ...deepClone(defaults), ...stored };
 }
-
-/**
- * 迁移旧版 fluidParams（大写字段名）到新版用户友好字段名（小写驼峰）
- * @param raw - localStorage 中读取的原始流体参数对象
- * @returns 迁移后的 FluidAdvancedParams，缺失字段用默认值填充
- */
 function migrateFluidParams(
   raw: Record<string, unknown> | undefined,
 ): FluidAdvancedParams {
   const result: FluidAdvancedParams = {};
   if (!raw) return deepClone(defaultWaterfallSettings.background.fluidParams);
-
   for (const k of [
     "splatRadius",
     "trailLength",
@@ -49,8 +40,6 @@ function migrateFluidParams(
     result.hitExplosion = raw.hitExplosion as boolean;
   if (raw.blockCoverage !== undefined)
     result.blockCoverage = raw.blockCoverage as boolean;
-
-  // 扰动参数迁移（直接透传）
   for (const k of [
     "fluidSplatPerturbation",
     "hitExplosionPerturbation",
@@ -59,7 +48,6 @@ function migrateFluidParams(
   ] as const) {
     if (raw[k] !== undefined) (result as Record<string, unknown>)[k] = raw[k];
   }
-
   if (raw.SPLAT_RADIUS !== undefined && result.splatRadius === undefined) {
     let v = raw.SPLAT_RADIUS as number;
     if (v > 10) v = v / 100;
@@ -88,19 +76,12 @@ function migrateFluidParams(
     result.blockCoverage = raw.BLOCK_COVERAGE as boolean;
   if (raw.SPLAT_COLOR_HUE !== undefined && result.splatColorHue === undefined)
     result.splatColorHue = raw.SPLAT_COLOR_HUE as number;
-
   return {
     ...deepClone(defaultWaterfallSettings.background.fluidParams),
     ...result,
   };
 }
-
-/**
- * 从 localStorage 加载设置，处理版本不匹配重置与旧字段迁移
- * @returns 合并默认值后的完整 WaterfallPianoSettings
- */
 function loadSettings(): WaterfallPianoSettings {
-  // 检查设置版本号，不匹配则重置为默认值
   const versionKey = `${STORAGE_KEY}__version`;
   const storedVersion = loadFromStorage<number>({
     key: versionKey,
@@ -110,12 +91,10 @@ function loadSettings(): WaterfallPianoSettings {
     saveToStorage(versionKey, SETTINGS_VERSION);
     return deepClone(defaultWaterfallSettings);
   }
-
   const stored = loadFromStorage<Partial<WaterfallPianoSettings>>({
     key: STORAGE_KEY,
     defaultValue: {},
   });
-
   if (Object.keys(stored).length > 0) {
     const background: BackgroundConfig = {
       ...defaultWaterfallSettings.background,
@@ -128,12 +107,10 @@ function loadSettings(): WaterfallPianoSettings {
         stored.background?.fluidParams as Record<string, unknown> | undefined,
       ),
     };
-    // 清理历史版本的遗留字段
     const legacyBg = background as unknown as Record<string, unknown>;
     delete legacyBg.type;
     delete legacyBg.fluidAdvanced;
     delete legacyBg.fluidResolution;
-
     return {
       particles: mergeSection(
         defaultWaterfallSettings.particles,
@@ -154,32 +131,16 @@ function loadSettings(): WaterfallPianoSettings {
   }
   return deepClone(defaultWaterfallSettings);
 }
-
 export const useWaterfallPianoStore = defineStore("WaterfallPiano", () => {
   const settings = ref<WaterfallPianoSettings>(loadSettings());
   const recordedNotes = ref<RecordedNote[]>([]);
   const currentMidiFileName = ref<string>("");
-  /** 将全部设置恢复为默认值 */
   function resetSettings() {
     settings.value = deepClone(defaultWaterfallSettings);
   }
-
-  /**
-   * 将指定配置段恢复为默认值
-   * @template K - WaterfallPianoSettings 的键类型
-   * @param group - 要重置的配置段名称（如 "particles"、"keyboard"）
-   */
   function resetGroup<K extends keyof WaterfallPianoSettings>(group: K) {
     settings.value[group] = deepClone(defaultWaterfallSettings[group]);
   }
-
-  /**
-   * 更新某个配置段中的单个字段值
-   * @template K - WaterfallPianoSettings 的键类型
-   * @param section - 配置段名称（如 "particles"、"keyboard"）
-   * @param key - 该配置段内要修改的字段名
-   * @param value - 新值
-   */
   function updateSetting<K extends keyof WaterfallPianoSettings>(
     section: K,
     key: keyof WaterfallPianoSettings[K],
@@ -187,13 +148,10 @@ export const useWaterfallPianoStore = defineStore("WaterfallPiano", () => {
   ) {
     (settings.value[section] as Record<string, unknown>)[key as string] = value;
   }
-
   const debouncedSave = debounce((...args: unknown[]) => {
     saveToStorage(STORAGE_KEY, args[0] as WaterfallPianoSettings);
   }, 300) as (s: WaterfallPianoSettings) => void;
-
   watch(settings, (s) => debouncedSave(s), { deep: true });
-
   return {
     settings,
     recordedNotes,

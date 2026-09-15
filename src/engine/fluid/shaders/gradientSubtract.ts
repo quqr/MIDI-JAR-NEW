@@ -1,8 +1,6 @@
-// 梯度减法片元着色器：从速度场减去压力梯度，得到无散度速度
 export const gradientSubtractShader = `
     precision mediump float;
     precision mediump sampler2D;
-
     varying highp vec2 vUv;
     varying highp vec2 vL;
     varying highp vec2 vR;
@@ -10,7 +8,6 @@ export const gradientSubtractShader = `
     varying highp vec2 vB;
     uniform sampler2D uPressure;
     uniform sampler2D uVelocity;
-
     void main () {
         float L = texture2D(uPressure, vL).x;
         float R = texture2D(uPressure, vR).x;

@@ -6,24 +6,14 @@ import StateDot from "@/components/common/StateDot.vue";
 import { useVstStore } from "@/stores/vst";
 import type { ScannedPlugin } from "@/types/vst";
 import type { VstPluginLibraryProps } from "./props";
-
-// ─── 插件库分栏（左列表 + 右详情，`lg:grid-cols-[320px_1fr]`） ───
-// 左列：搜索框 + 可滚动插件列表（选中高亮、加载状态标记）；
-// 右列：选中插件详情（元信息、加载按钮、错误详情）。移动端退化为单列堆叠。
-
 const props = defineProps<VstPluginLibraryProps>();
-
 const emit = defineEmits<{
   (e: "select", path: string): void;
   (e: "rescan"): void;
 }>();
-
 const { t } = useI18n();
 const vstStore = useVstStore();
-
 const searchQuery = ref("");
-
-/** 按名称/厂商过滤（大小写不敏感）；空串返回原列表 */
 const filteredPlugins = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   if (!q) return props.plugins;
@@ -32,18 +22,13 @@ const filteredPlugins = computed(() => {
       p.name.toLowerCase().includes(q) || p.vendor.toLowerCase().includes(q),
   );
 });
-
 const usableCount = computed(
   () => props.plugins.filter((p) => vstStore.isPluginUsable(p)).length,
 );
-
-/** 右列详情对象：当前选中项（路径失效时回落为空） */
 const detailPlugin = computed<ScannedPlugin | null>(() => {
   if (!props.selectedPluginPath) return null;
   return props.plugins.find((p) => p.path === props.selectedPluginPath) ?? null;
 });
-
-/** 详情区的加载失败（只对选中项生效） */
 const detailLoadError = computed(() => {
   if (
     props.loadError &&
@@ -54,10 +39,7 @@ const detailLoadError = computed(() => {
   }
   return null;
 });
-
-/** 列表项状态徽标 */
 type ItemState = "running" | "loading" | "error" | "disabled" | "idle";
-
 function itemState(plugin: ScannedPlugin): ItemState {
   if (props.selectedPluginPath === plugin.path && props.isRunning)
     return "running";
@@ -66,12 +48,10 @@ function itemState(plugin: ScannedPlugin): ItemState {
   if (!vstStore.isPluginUsable(plugin)) return "disabled";
   return "idle";
 }
-
 function onSelect(plugin: ScannedPlugin) {
   if (!vstStore.isPluginUsable(plugin)) return;
   emit("select", plugin.path);
 }
-
 function pluginTooltip(plugin: ScannedPlugin): string {
   if (!vstStore.isPluginUsable(plugin)) {
     if (!plugin.hasMidiInput) return t("vst.disabledNoMidi");
@@ -80,7 +60,6 @@ function pluginTooltip(plugin: ScannedPlugin): string {
   return plugin.path;
 }
 </script>
-
 <template>
   <section class="card bg-base-100 border border-base-300">
     <div class="card-body p-5 gap-4">
@@ -107,8 +86,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
           <span class="hidden sm:inline">{{ t("vst.rescan") }}</span>
         </button>
       </div>
-
-      <!-- 扫描中 -->
+      
       <div
         v-if="props.isScanning"
         class="flex items-center gap-2 py-4 text-sm text-base-content/70"
@@ -116,8 +94,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
         <span class="loading loading-spinner loading-sm"></span>
         <span>{{ t("vst.scanning") }}</span>
       </div>
-
-      <!-- 扫描器本身失败——区别于"没有装插件" -->
+      
       <div
         v-else-if="props.scanError"
         class="alert alert-error items-start gap-2 text-sm"
@@ -129,18 +106,16 @@ function pluginTooltip(plugin: ScannedPlugin): string {
           <span class="break-all opacity-80">{{ props.scanError }}</span>
         </div>
       </div>
-
-      <!-- 空态 -->
+      
       <p
         v-else-if="props.plugins.length === 0"
         class="py-4 text-sm text-base-content/60"
       >
         {{ t("vst.noPlugins") }}
       </p>
-
-      <!-- 两栏：列表 + 详情 -->
+      
       <div v-else class="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <!-- ── 左列：搜索 + 可滚动列表 ── -->
+        
         <div class="flex flex-col gap-2 min-w-0">
           <div class="relative">
             <input
@@ -157,7 +132,6 @@ function pluginTooltip(plugin: ScannedPlugin): string {
               aria-hidden="true"
             />
           </div>
-
           <ul
             class="flex flex-col gap-1.5 overflow-y-auto max-h-72 lg:max-h-[26rem] pe-0.5"
           >
@@ -193,7 +167,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                       >
                     </div>
                   </div>
-                  <!-- 状态标记 -->
+                  
                   <span
                     v-if="itemState(plugin) === 'loading'"
                     class="loading loading-spinner loading-xs shrink-0"
@@ -228,8 +202,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
             {{ t("vst.noSearchResults") }}
           </p>
         </div>
-
-        <!-- ── 右列：选中插件详情 ── -->
+        
         <div
           class="min-w-0 rounded-lg bg-base-200/40 border border-base-300/60 p-4 flex flex-col gap-3"
         >
@@ -258,8 +231,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                 <span>{{ t("vst.loadPlugin") }}</span>
               </button>
             </div>
-
-            <!-- 详情区加载失败 -->
+            
             <div
               v-if="detailLoadError"
               class="alert alert-error items-start gap-2 text-xs"
@@ -270,7 +242,6 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                 {{ detailLoadError.message }}
               </span>
             </div>
-
             <div class="flex flex-wrap gap-1">
               <span
                 v-if="detailPlugin.category"
@@ -290,7 +261,6 @@ function pluginTooltip(plugin: ScannedPlugin): string {
                 GUI
               </span>
             </div>
-
             <dl
               class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs"
             >
@@ -321,8 +291,7 @@ function pluginTooltip(plugin: ScannedPlugin): string {
               </dd>
             </dl>
           </template>
-
-          <!-- 未选中任何插件 -->
+          
           <p v-else class="text-sm text-base-content/60">
             {{ t("vst.noPluginPicked") }}
           </p>

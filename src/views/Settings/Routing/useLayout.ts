@@ -1,9 +1,7 @@
 import dagre from "@dagrejs/dagre";
 import type { Node, Edge } from "@vue-flow/core";
-
 const NODE_WIDTH = 200;
 const NODE_HEIGHT = 64;
-
 export function useLayout() {
   function layout(
     nodes: Node[],
@@ -11,7 +9,6 @@ export function useLayout() {
     direction: "LR" | "TB" = "LR",
   ): Node[] {
     const g = new dagre.graphlib.Graph();
-
     g.setGraph({
       rankdir: direction,
       nodesep: 50,
@@ -20,9 +17,7 @@ export function useLayout() {
       marginx: 40,
       marginy: 40,
     });
-
     g.setDefaultEdgeLabel(() => ({}));
-
     for (const node of nodes) {
       const nodeData = node as any;
       const isInput = node.id.startsWith("input-");
@@ -32,21 +27,16 @@ export function useLayout() {
         rank: isInput ? 1 : 0,
       });
     }
-
     for (const edge of edges) {
       g.setEdge(edge.source, edge.target, { weight: 1 });
     }
-
     dagre.layout(g);
-
     return nodes.map((node) => {
       const dagreNode = g.node(node.id);
       if (!dagreNode) return node;
-
       const nodeData = node as any;
       const width = nodeData.dimensions?.width ?? NODE_WIDTH;
       const height = nodeData.dimensions?.height ?? NODE_HEIGHT;
-
       return {
         ...node,
         position: {
@@ -56,6 +46,5 @@ export function useLayout() {
       };
     });
   }
-
   return { layout };
 }
