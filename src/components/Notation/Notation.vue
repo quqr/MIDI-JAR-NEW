@@ -30,6 +30,8 @@ const props = withDefaults(defineProps<NotationProps>(), {
   midiNotes: () => [],
   staffClef: "both",
   staffTranspose: 0,
+  sequential: false,
+  notes: undefined,
   display: undefined,
   layout: undefined,
   style: undefined,
@@ -42,12 +44,15 @@ let lastWidth = 0;
 const display = computed(() => mergeDisplayConfig(props.display));
 const layout = computed(() => mergeLayoutConfig(props.layout));
 const style = computed(() => mergeStyleConfig(props.style));
+// notes 直传时用固定拼写（谱线不随调号偏移）；否则按调号重拼（和弦原行为）
 const notes = computed(() =>
-  getTransposedNotes(
-    props.midiNotes ?? [],
-    props.keySignature.notes,
-    props.staffTranspose,
-  ),
+  props.notes && props.notes.length
+    ? props.notes
+    : getTransposedNotes(
+        props.midiNotes ?? [],
+        props.keySignature.notes,
+        props.staffTranspose,
+      ),
 );
 const keySignatureText = computed(() => {
   if (!display.value.keySignatureText) return undefined;
@@ -82,6 +87,7 @@ function renderNotation() {
       keySignatureText: keySignatureText.value,
       display: display.value,
       style: style.value,
+      sequential: props.sequential,
     });
   } else if (props.staffClef === "bass" || props.staffClef === "treble") {
     renderSingleStaff({
@@ -93,6 +99,7 @@ function renderNotation() {
       keySignatureText: keySignatureText.value,
       display: display.value,
       style: style.value,
+      sequential: props.sequential,
     });
   }
 }

@@ -58,12 +58,21 @@ type RenderNotesOptions = {
   keySignatureTonic: string;
   filterClef: boolean;
   style: NotationStyleConfig;
+  sequential?: boolean;
 };
 function renderNotesToStave(options: RenderNotesOptions): void {
-  const { notes, clef, stave, context, keySignatureTonic, filterClef, style } =
-    options;
+  const {
+    notes,
+    clef,
+    stave,
+    context,
+    keySignatureTonic,
+    filterClef,
+    style,
+    sequential,
+  } = options;
   if (!notes.length) return;
-  const voice = getVoice(notes, clef, filterClef, style.noteDuration);
+  const voice = getVoice(notes, clef, filterClef, style.noteDuration, sequential);
   if (!voice) return;
   Accidental.applyAccidentals([voice], keySignatureTonic);
   applyNoteColor(voice, style.noteColor);
@@ -87,6 +96,7 @@ export type GrandStaffOptions = {
   keySignatureText?: string;
   display: NotationDisplayConfig;
   style: NotationStyleConfig;
+  sequential?: boolean;
 };
 export function renderGrandStaff(options: GrandStaffOptions): void {
   const {
@@ -97,6 +107,7 @@ export function renderGrandStaff(options: GrandStaffOptions): void {
     keySignatureText,
     display,
     style,
+    sequential,
   } = options;
   const staveTreble = createAndDrawStave(context, {
     x: 0,
@@ -125,8 +136,20 @@ export function renderGrandStaff(options: GrandStaffOptions): void {
     connector.setContext(context).draw();
   }
   if (notes.length) {
-    const voiceTreble = getVoice(notes, "treble", true, style.noteDuration);
-    const voiceBass = getVoice(notes, "bass", true, style.noteDuration);
+    const voiceTreble = getVoice(
+      notes,
+      "treble",
+      true,
+      style.noteDuration,
+      sequential,
+    );
+    const voiceBass = getVoice(
+      notes,
+      "bass",
+      true,
+      style.noteDuration,
+      sequential,
+    );
     const formatter = new Formatter();
     if (voiceTreble) {
       Accidental.applyAccidentals([voiceTreble], keySignatureTonic);
@@ -160,6 +183,7 @@ export type SingleStaffOptions = {
   keySignatureText?: string;
   display: NotationDisplayConfig;
   style: NotationStyleConfig;
+  sequential?: boolean;
 };
 export function renderSingleStaff(options: SingleStaffOptions): void {
   const {
@@ -171,6 +195,7 @@ export function renderSingleStaff(options: SingleStaffOptions): void {
     keySignatureText,
     display,
     style,
+    sequential,
   } = options;
   const stave = createAndDrawStave(context, {
     x: 0,
@@ -192,6 +217,7 @@ export function renderSingleStaff(options: SingleStaffOptions): void {
       keySignatureTonic,
       filterClef: display.filterClef,
       style,
+      sequential,
     });
   }
 }

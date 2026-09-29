@@ -35,6 +35,11 @@ export type NotationProps = {
   keySignature: KeySignatureConfig;
   staffClef?: StaffClef;
   staffTranspose?: number;
+  // 音符逐个横向排开（音阶等序列场景）；默认 false = 和弦式纵向叠放
+  sequential?: boolean;
+  // 直接指定音符拼写（带八度，如 "C4"/"F#4"）；提供时跳过按调号重拼，
+  // 谱线位置由字母固定（MuseScore 行为），调号只影响临时记号
+  notes?: string[];
   display?: Partial<NotationDisplayConfig>;
   layout?: Partial<NotationLayoutConfig>;
   style?: Partial<NotationStyleConfig>;
@@ -68,7 +73,8 @@ export const defaultLayoutConfig: NotationLayoutConfig = {
   sidePadding: 40,
   clefWidth: 50,
   noteWidth: 120,
-  keySignatureWidthPerAlteration: 120,
+  // 每个调号记号占宽 ~14px（真实 glyph 尺寸）；120px 会吃光容器导致谱面压缩+音符大幅右移
+  keySignatureWidthPerAlteration: 14,
   maxScale: 1.5,
   noteStartXOffset: 10,
   minScaleRatio: 0.8,

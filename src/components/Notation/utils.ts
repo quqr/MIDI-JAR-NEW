@@ -37,6 +37,7 @@ export const getVoice = (
   clef: "treble" | "bass",
   filterClef = true,
   duration: string = "1",
+  sequential = false,
 ) => {
   const voice = new Voice();
   let voiceNotes = notes
@@ -47,6 +48,29 @@ export const getVoice = (
   voiceNotes = deduplicateVexNotes(voiceNotes);
   voiceNotes = sortVexNotes(voiceNotes);
   if (voiceNotes.length) {
+    if (sequential) {
+      // 音阶等序列场景：每音一个 StaveNote 横向排开，不做纵向叠放。
+      // 全音符 glyph 过宽，多音必挤爆 stave（:style 保留属性传不进 style prop，
+      // 故在此强制四分音符）。Voice 时间签名按音符数构造，
+      // 否则默认 4/4 溢出 → "Too many ticks" 渲染崩溃
+      const dur = duration === "1" ? "4" : duration;
+      const beatValue = dur === "2" ? 2 : 4;
+      // vexflow Voice 构造参数为扁平的 { numBeats, beatValue }（非嵌套 time）
+      const voice = new Voice({
+        numBeats: voiceNotes.length,
+        beatValue,
+      });
+      const staveNotes = voiceNotes.map(
+        (vn) =>
+          new StaveNote({
+            keys: [vn.key],
+            duration: dur,
+            clef,
+          }),
+      );
+      voice.addTickables(staveNotes);
+      return voice;
+    }
     const staveNote = new StaveNote({
       keys: voiceNotes.map((vn) => vn.key),
       duration,
