@@ -81,124 +81,18 @@
     "routing": "Routing",
     "debugger": "Debugger",
     "WaterfallPiano": "Waterfall Piano",
-    "Sampler": "Sampler",
     "scoreScroll": "Score Scroll",
     "score3d": "3D Score",
     "circleOfFifths": "Circle of Fifths",
     "metronome": "Metronome",
     "vst": "VST Plugins",
-    "chordSheet": "Chord Sheets"
+    "scaleExplorer": "Scale Explorer"
   },
   "menubar": {
     "appName": "MIDI-JAR",
     "views": "Views",
     "about": "About",
     "settings": "Settings"
-  },
-  "chordSheet": {
-    "untitled": "Untitled",
-    "library": "Library",
-    "newSong": "New",
-    "import": "Import",
-    "importPlaceholder": "Paste an irealb:// or irealbook:// link",
-    "apply": "Apply",
-    "rename": "Rename",
-    "duplicate": "Duplicate",
-    "delete": "Delete",
-    "noSongs": "No songs yet",
-    "noCell": "Click the sheet to select a chord cell",
-    "root": "Root",
-    "accidental": "Accidental",
-    "quality": "Quality",
-    "maj": "maj",
-    "bass": "Bass",
-    "beatsMinus": "One beat less",
-    "beatsPlus": "One beat more",
-    "addCell": "Add chord",
-    "add": "Add",
-    "deleteCell": "Delete chord",
-    "marks": "Marks",
-    "editCell": "Edit Cell",
-    "chord": "Chord",
-    "timeSig": "Time Signature",
-    "measure": "Measure",
-    "insertMeasure": "Insert Measure",
-    "duplicateMeasure": "Duplicate Measure",
-    "deleteMeasure": "Delete Measure",
-    "paren": "Parentheses ( )",
-    "fillFirst": "Fill Selection with First",
-    "section": "Section",
-    "sectionPlaceholder": "Section letter (e.g. A)",
-    "repeatStart": "Repeat start",
-    "repeatEnd": "Repeat end",
-    "doubleOpen": "Double bar start",
-    "doubleClose": "Double bar end",
-    "finalBar": "Final bar",
-    "ending": "Ending",
-    "segno": "Segno",
-    "coda": "Coda",
-    "fermata": "Fermata",
-    "stop": "Stop",
-    "text": "Text",
-    "textPlaceholder": "Text content",
-    "confirm": "OK",
-    "title": "Title",
-    "composer": "Composer",
-    "key": "Key",
-    "timeSignature": "Time Signature",
-    "bpm": "BPM",
-    "style": "Style",
-    "repeats": "Repeats",
-    "textSync": "Text Sync / Export",
-    "plain": "Plain",
-    "obfuscated": "Obfuscated",
-    "url": "URL",
-    "copy": "Copy",
-    "copied": "Copied",
-    "imported": "Imported {count} songs",
-    "importFailed": "Import failed",
-    "songs": "Songs",
-    "playlists": "Playlists",
-    "trash": "Trash",
-    "recentViews": "Recently Viewed",
-    "recentImports": "Recently Imported",
-    "lastModified": "Last Modified",
-    "newPlaylist": "New Playlist",
-    "noStyle": "No Style",
-    "barLength": "Bar Length",
-    "barHalf": "Half",
-    "barNormal": "Normal",
-    "barDouble": "Double",
-    "mainVol": "Master",
-    "acousticBass": "Acoustic Bass",
-    "realDrums": "Real Drums",
-    "reverb": "Reverb",
-    "resetInstruments": "Reset Instruments",
-    "extendedHarmony": "Extended Harmony",
-    "practiceTempo": "Practice Tempo",
-    "practiceTranspose": "Practice Transpose",
-    "off": "Off",
-    "search": "Search songs",
-    "empty": "Empty",
-    "pin": "Pin sidebar",
-    "unpin": "Unpin sidebar",
-    "edit": "Edit",
-    "done": "Done",
-    "mixer": "Mixer",
-    "practice": "Practice",
-    "comingSoon": "Coming soon",
-    "playbackSoon": "Playback coming soon",
-    "importPreview": "Import Preview",
-    "songsCount": "{count} songs",
-    "play": "Play",
-    "progress": "Progress",
-    "tempo": "Tempo",
-    "chordDiagrams": "Chord Diagrams",
-    "exportPlain": "Export Plain",
-    "exportObfuscated": "Export Obfuscated",
-    "exportUrl": "Export URL",
-    "importSong": "Import Song",
-    "importPlaylist": "Import Playlist"
   },
   "home": {
     "moduleDescriptions": {
@@ -207,17 +101,51 @@
       "routing": "Route MIDI messages between devices",
       "debugger": "Monitor and debug MIDI messages",
       "WaterfallPiano": "Waterfall-style piano performance and visualization",
-      "Sampler": "Sampler instruments — load and play various sound libraries",
       "chordQuiz": "Test your chord recognition with randomly generated chords",
       "tuner": "Real-time pitch detection to tune your instrument precisely",
       "scoreScroll": "MusicXML score scrolling playback",
-      "score3d": "Score extruded into 3D glyph solids, camera following playback",
       "circleOfFifths": "A map of the twelve keys by fifths, with scale and diatonic chord playback plus progression transposition",
       "metronome": "Synthesized click metronome with time signature, accents and subdivision",
-      "vst": "Host local VST3 plugins as your tone source, switchable with the built-in sampler"
+      "vst": "Host local VST3 plugins as your tone source — the keyboard and modules sound through the plugin",
+      "scaleExplorer": "Explore 20+ scale types with piano keyboard highlighting and audio playback"
+    }
+  },
+  "scaleExplorer": {
+    "root": "Root",
+    "scaleType": "Scale Type",
+    "notes": "Notes",
+    "intervalFormula": "Interval Formula",
+    "semitoneFormula": "Semitone Formula",
+    "notation": "Staff Notation",
+    "octave": "Octave",
+    "empty": "Invalid scale — select another root or scale type",
+    "intervalName": {
+      "1P": "Root",
+      "2m": "Minor 2nd",
+      "2M": "Major 2nd",
+      "2A": "Augmented 2nd",
+      "3m": "Minor 3rd",
+      "3M": "Major 3rd",
+      "3d": "Diminished 3rd",
+      "4P": "Perfect 4th",
+      "4A": "Augmented 4th",
+      "5d": "Diminished 5th",
+      "5P": "Perfect 5th",
+      "5A": "Augmented 5th",
+      "6m": "Minor 6th",
+      "6M": "Major 6th",
+      "6d": "Diminished 6th",
+      "7m": "Minor 7th",
+      "7M": "Major 7th",
+      "7A": "Augmented 7th",
+      "8P": "Octave"
     },
-    "chordSheet": "Chord Sheet",
-    "chordSheetDesc": "iReal-style chord chart editor"
+    "action": {
+      "playUp": "Play Up",
+      "playDown": "Play Down",
+      "playBoth": "Play Up & Down",
+      "stop": "Stop"
+    }
   },
   "tuner": {
     "subtitle": "Real-time pitch detection and tuning reference",
@@ -287,7 +215,6 @@
     "display": {
       "title": "Playback Display",
       "scanlinePosition": "Scanline Position",
-      "snapPosition": "Staff Line Position",
       "showScanline": "Show Scanline",
       "flyInDistance": "Fly-in Distance",
       "flyInScatter": "Vertical Scatter",
@@ -302,6 +229,7 @@
       "glowIntensity": "Glow Intensity",
       "showFlyIn": "Note Fly-in",
       "showGlow": "Notehead Glow",
+      "glowFullBand": "Full-band Tint",
       "tintColor": "Tint Color"
     },
     "appearance": {
@@ -463,6 +391,8 @@
     "label": "Twelve semitone intervals"
   },
   "chordDictionary": {
+    "blockChord": "Block Chord",
+    "arpeggiatedChord": "Arpeggiated Chord",
     "categories": {
       "major": "Major",
       "minor": "Minor",
@@ -918,8 +848,7 @@
         "pitchClass": "Pitch Class",
         "note": "Note"
       }
-    },
-    "score3d": "3D Score"
+    }
   },
   "WaterfallPiano": {
     "title": "Waterfall Piano",
@@ -1140,26 +1069,8 @@
       "cacheStorage": "CacheStorage",
       "total": "Total",
       "clearAll": "Clear all caches",
-      "note": "Clearing caches means loaded instruments must be downloaded again. Your settings and theme are kept."
+      "note": "After clearing caches, cached data will need to be re-fetched. Your settings and theme are kept."
     }
-  },
-  "sampler": {
-    "searchInstruments": "Search instruments...",
-    "allCategories": "All",
-    "noInstrumentsFound": "No instruments found",
-    "cacheSize": "Cache size",
-    "clearCache": "Clear cache",
-    "blockChord": "Block Chord",
-    "arpeggiatedChord": "Arpeggiated Chord",
-    "preview": "Preview",
-    "cached": "Cached",
-    "clearInstrumentCache": "Clear Cache",
-    "categories": "Categories",
-    "refreshList": "Refresh instrument list",
-    "downloading": "Downloading {completed}/{total}",
-    "batchDownload": "Batch download",
-    "vstNotice": "The keyboard currently plays through a VST plugin",
-    "vstManage": "Manage"
   },
   "score3d": {
     "viewport": "3D score viewport",
@@ -1203,7 +1114,8 @@
     },
     "wheel": {
       "ariaLabel": "Circle of fifths key selector",
-      "sectorAria": "{major} major (relative minor {minor}, {signature})"
+      "sectorAria": "{major} major (relative minor {minor}, {signature})",
+      "hint": "Click any key on the wheel to update the details"
     },
     "legend": {
       "title": "Legend",
@@ -1214,7 +1126,7 @@
       "isCurrent": "Current Key",
       "isCurrentHint": "Global key setting matches this key",
       "useAsCurrent": "Use as current key",
-      "minorKeySignatureHint": "Major key sharing this signature: {major}",
+      "relativeHint": "Relative {mode}: {name} — same key signature",
       "scale": "Scale",
       "diatonicChords": "Diatonic Chords",
       "relations": "Nearby Keys"
@@ -1226,8 +1138,8 @@
       "openInDictionary": "Open in chord dictionary"
     },
     "audio": {
-      "needsInstrument": "Load an instrument first to preview audio.",
-      "openSampler": "Go to Sampler"
+      "needsInstrument": "Load a VST plugin tone source first to preview audio.",
+      "openVst": "Go to VST Plugins"
     },
     "transpose": {
       "title": "Transpose Progression",
@@ -1247,9 +1159,8 @@
   },
   "vst": {
     "toneSource": "Tone source",
-    "sourceNone": "No source",
-    "sourceSampler": "Built-in sampler",
-    "sourceVst": "VST plugin",
+    "sourceNone": "No tone source",
+    "sourceVst": "VST Plugin",
     "rescan": "Rescan",
     "scanning": "Scanning plugins…",
     "scanFailed": "Scan could not complete",
@@ -1272,7 +1183,6 @@
     "desktopOnly": "Desktop app required",
     "desktopOnlyHint": "VST3 plugin hosting is only available in the desktop app.",
     "toneSourceHintNone": "No tone source selected — the keyboard and playback stay silent.",
-    "toneSourceHintSampler": "The keyboard and playback sound through the built-in sampler.",
     "toneSourceHintVst": "The keyboard and playback sound through the selected VST3 plugin.",
     "stateRunning": "Running",
     "stateError": "Error",
@@ -1288,10 +1198,8 @@
     "pluginCount": "{count} usable",
     "badgeAudioOuts": "{count} out",
     "skippedSection": "Skipped plugins ({count})",
-    "usingSampler": "The built-in sampler is active. Pick GM instruments on the Sampler page.",
-    "goSampler": "Open Sampler",
     "noSourceTitle": "No tone source selected",
-    "noSourceHint": "The keyboard and playback are silent. Pick the built-in sampler or a VST plugin above.",
+    "noSourceHint": "The keyboard and playback are silent. Pick a VST plugin above as the tone source.",
     "searchPlugins": "Search plugins…",
     "noSearchResults": "No matching plugins",
     "noPluginPicked": "Pick a plugin from the list to see its details.",
@@ -1302,8 +1210,7 @@
     "detailMidiIn": "MIDI input",
     "detailMidiOut": "MIDI output",
     "detailPath": "Path",
-    "indicatorSampler": "Sampler",
-    "indicatorNone": "No source"
+    "indicatorNone": "No tone source"
   },
   "metronome": {
     "subtitle": "Synthesized click, sample-accurate tempo engine",

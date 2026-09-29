@@ -321,11 +321,9 @@ const latencyAriaLabel = computed(() =>
 const navItems: { path: string; label: string; icon: IconName }[] = [
   { path: "/home", label: "nav.home", icon: "home" },
   { path: "/chord-dictionary", label: "nav.chordDictionary", icon: "book" },
-  { path: "/chord-sheet", label: "nav.chordSheet", icon: "lead-sheet" },
   { path: "/chord-quiz", label: "nav.chordQuiz", icon: "quiz" },
   { path: "/tuner", label: "nav.tuner", icon: "tuner" },
   { path: "/score-scroll", label: "nav.scoreScroll", icon: "file-music" },
-  { path: "/score-3d", label: "nav.score3d", icon: "layers" },
   {
     path: "/circle-of-fifths",
     label: "nav.circleOfFifths",
@@ -333,6 +331,7 @@ const navItems: { path: string; label: string; icon: IconName }[] = [
   },
   { path: "/metronome", label: "nav.metronome", icon: "metronome" },
   { path: "/vst", label: "nav.vst", icon: "plugin" },
+  { path: "/scale-explorer", label: "nav.scaleExplorer", icon: "music" },
 ];
 const isActive = (path: string) => {
   if (path === "/home") {

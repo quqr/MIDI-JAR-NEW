@@ -22,12 +22,6 @@ const routes: RouteRecordRaw[] = [
         props: true,
       },
       {
-        path: "chord-sheet",
-        name: "chord-sheet",
-        component: () => import("@/views/ChordSheet/views/index.vue"),
-        meta: { title: "nav.chordSheet", icon: "lead-sheet" },
-      },
-      {
         path: "chord-dictionary",
         name: "chord-dictionary",
         component: () => import("@/views/ChordDictionary/ChordDictionary.vue"),
@@ -53,12 +47,6 @@ const routes: RouteRecordRaw[] = [
         name: "waterfall-piano",
         component: () => import("@/views/WaterfallPiano/WaterfallPiano.vue"),
         meta: { title: "nav.WaterfallPiano", icon: "piano" },
-      },
-      {
-        path: "sampler",
-        name: "sampler",
-        component: () => import("@/views/Sampler/Sampler.vue"),
-        meta: { title: "nav.Sampler", icon: "piano" },
       },
       {
         path: "chord-quiz",
@@ -101,6 +89,12 @@ const routes: RouteRecordRaw[] = [
         name: "vst",
         component: () => import("@/views/Vst/Vst.vue"),
         meta: { title: "nav.vst", icon: "plugin" },
+      },
+      {
+        path: "scale-explorer",
+        name: "scale-explorer",
+        component: () => import("@/views/ScaleExplorer/ScaleExplorer.vue"),
+        meta: { title: "nav.scaleExplorer", icon: "music" },
       },
       {
         path: "settings",
@@ -190,12 +184,6 @@ const routes: RouteRecordRaw[] = [
             component: () =>
               import("@/views/WaterfallPiano/WaterfallPianoSettings.vue"),
             meta: { title: "settings.WaterfallPiano" },
-          },
-          {
-            path: "score-3d",
-            name: "settings-score-3d",
-            component: () => import("@/views/Score3D/Score3DSettings.vue"),
-            meta: { title: "settings.score3d" },
           },
           {
             path: "piano",

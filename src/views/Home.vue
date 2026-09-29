@@ -30,27 +30,11 @@
           </div>
           <div>
             <ModuleCard
-              to="/chord-sheet"
-              :title="$t('home.chordSheet')"
-              :description="$t('home.chordSheetDesc')"
-              icon="mdi-file-music-outline"
-            />
-          </div>
-          <div>
-            <ModuleCard
               to="/waterfall-piano"
               settings-to="/settings/waterfall-piano"
               :title="$t('nav.WaterfallPiano')"
               :description="$t('home.moduleDescriptions.WaterfallPiano')"
               icon="mdi-piano"
-            />
-          </div>
-          <div>
-            <ModuleCard
-              to="/sampler"
-              :title="$t('nav.Sampler')"
-              :description="$t('home.moduleDescriptions.Sampler')"
-              icon="mdi-music-note"
             />
           </div>
           <div>
@@ -79,15 +63,6 @@
           </div>
           <div>
             <ModuleCard
-              to="/score-3d"
-              settings-to="/settings/score-3d"
-              :title="$t('nav.score3d')"
-              :description="$t('home.moduleDescriptions.score3d')"
-              icon="mdi-cube-outline"
-            />
-          </div>
-          <div>
-            <ModuleCard
               to="/circle-of-fifths"
               :title="$t('nav.circleOfFifths')"
               :description="$t('home.moduleDescriptions.circleOfFifths')"
@@ -108,6 +83,14 @@
               :title="$t('nav.vst')"
               :description="$t('home.moduleDescriptions.vst')"
               icon="mdi-puzzle"
+            />
+          </div>
+          <div>
+            <ModuleCard
+              to="/scale-explorer"
+              :title="$t('nav.scaleExplorer')"
+              :description="$t('home.moduleDescriptions.scaleExplorer')"
+              icon="mdi-music-note-half"
             />
           </div>
           <div>
