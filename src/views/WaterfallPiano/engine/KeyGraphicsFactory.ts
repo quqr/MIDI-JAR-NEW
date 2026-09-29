@@ -281,6 +281,8 @@ export class KeyGraphicsFactory {
       const w = layout.whiteKeyWidth;
       g.roundRect(x, 0, w, height, kb.keyCornerRadius);
       g.fill({ color: hexToRgba(pressedColor, overlayAlpha) });
+      // 深色描边：相邻 pressed 白键/黑键之间划清边界
+      g.stroke({ color: hexToRgba("#000000", 0.25), width: 1 });
       const glowH = Math.min(24, height * 0.15);
       const glowGrad = new FillGradient({
         start: { x, y: 0 },
@@ -336,6 +338,8 @@ export class KeyGraphicsFactory {
       const bh = layout.blackKeyHeight;
       g.roundRect(bx, 0, bw, bh, kb.keyCornerRadius);
       g.fill({ color: hexToRgba(pressedColor, overlayAlpha) });
+      // 浅色描边：pressed 黑键从 pressed 白键底色中分离出来
+      g.stroke({ color: hexToRgba("#FFFFFF", 0.4), width: 1.5 });
       const glowH = Math.min(16, bh * 0.2);
       const glowGrad = new FillGradient({
         start: { x: bx, y: 0 },
