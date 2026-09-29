@@ -51,7 +51,7 @@
             :aria-pressed="chordPlayMode === 'block'"
             @click="chordPlayMode = 'block'"
           >
-            {{ t("sampler.blockChord") }}
+            {{ t("chordDictionary.blockChord") }}
           </button>
           <button
             class="btn btn-xs join-item"
@@ -61,7 +61,7 @@
             :aria-pressed="chordPlayMode === 'arpeggiated'"
             @click="chordPlayMode = 'arpeggiated'"
           >
-            {{ t("sampler.arpeggiatedChord") }}
+            {{ t("chordDictionary.arpeggiatedChord") }}
           </button>
         </div>
 

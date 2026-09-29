@@ -47,10 +47,16 @@ function loadSettings(): ScoreScrollSettings {
   if (!isHexColor(appearance.customColor)) {
     appearance.customColor = defaultScoreScrollSettings.appearance.customColor;
   }
+  const display = mergeSection(defaultScoreScrollSettings.display, raw.display);
+  stripLegacyKeys(display);
   return {
-    display: mergeSection(defaultScoreScrollSettings.display, raw.display),
+    display,
     appearance,
   };
+}
+/** 死设定清理：丢弃历史版本存储中的已删除字段（如 snapPosition） */
+function stripLegacyKeys(display: ScoreScrollSettings["display"]): void {
+  delete (display as { snapPosition?: number }).snapPosition;
 }
 export const useScoreScrollStore = defineStore("scoreScroll", () => {
   const settings = ref<ScoreScrollSettings>(loadSettings());

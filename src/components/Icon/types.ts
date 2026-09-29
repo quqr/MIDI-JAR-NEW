@@ -93,7 +93,6 @@ export type IconName =
   | "plugin"
   | "tuner"
   | "metronome"
-  | "lead-sheet"
   | "list"
   | "copy"
   | "chevrons-left"

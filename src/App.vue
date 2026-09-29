@@ -6,8 +6,7 @@ import AppNavbar from "@/views/Layout/AppNavbar.vue";
 import CustomCursor from "@/components/CustomCursor.vue";
 import FpsOverlay from "@/components/common/FpsOverlay.vue";
 import { useBrowserSupport } from "@/composables/useBrowserSupport";
-import { useSamplerService } from "@/composables/useSamplerService";
-import { useSamplerStore } from "@/stores/sampler";
+import { useVstAudio } from "@/composables/useVstAudio";
 import { useVstStore } from "@/stores/vst";
 import { isTauri } from "@/utils/tauri";
 import { createLogger } from "@/utils/logger";
@@ -20,10 +19,9 @@ const midiWarningVisible = ref(true);
 function dismissMidiWarning() {
   midiWarningVisible.value = false;
 }
-const samplerService = useSamplerService();
-const samplerStore = useSamplerStore();
+const vstAudio = useVstAudio();
 const vstStore = useVstStore();
-samplerService.installToneSourceWatcher();
+vstAudio.installToneSourceWatcher();
 onMounted(() => {
   if (inTauri) void bootstrapVst();
   useMagicSpotlight();
@@ -36,7 +34,7 @@ async function bootstrapVst() {
     await vstStore.refreshStatus();
     void vstStore.scan();
     if (
-      samplerStore.toneSource === "vst" &&
+      vstStore.toneSource === "vst" &&
       vstStore.selectedPluginPath &&
       !vstStore.isRunning
     ) {

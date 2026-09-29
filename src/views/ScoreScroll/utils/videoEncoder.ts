@@ -62,7 +62,6 @@ export function renderScoreVideo(params: VideoExportParams): VideoExportHandle {
         cssWidth: width,
         cssHeight: height,
         scanlinePosition: params.frameInputs.scanlinePosition,
-        snapPosition: params.frameInputs.snapPosition,
         contentHeightPx: params.contentHeightPx,
         offsetYOverride: rect.top,
       });

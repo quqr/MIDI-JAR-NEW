@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { animate, stagger } from "animejs";
 import { Icon } from "@/components/Icon";
 import { useSettingsStore } from "@/stores";
 import {
   buildCircleData,
-  buildRelations,
-  findPosition,
   keyDisplayName,
   RELATION_ORDER,
   type AccidentalPreference,
-  type KeyMode,
-  type KeySelection,
   type RelationKind,
 } from "./circleOfFifths";
 import CircleWheel from "./components/CircleWheel.vue";
@@ -20,72 +16,32 @@ import KeyDetailPanel from "./components/KeyDetailPanel.vue";
 import ProgressionTransposer from "./components/ProgressionTransposer.vue";
 import { motionEnabled } from "./components/anim";
 import { useCircleAudio } from "./useCircleAudio";
+import { useCircleSelection } from "./composables/useCircleSelection";
 const { t } = useI18n();
 const settingsStore = useSettingsStore();
 const circle = buildCircleData();
 const accidentals = computed<AccidentalPreference>(
   () => settingsStore.settings.notation.accidentals,
 );
-const currentKey = computed<KeySelection>(() => ({
-  position: findPosition(circle, settingsStore.settings.notation.key, "major"),
-  mode: "major",
-}));
-const selected = ref<KeySelection>({
-  position: currentKey.value.position,
-  mode: "major",
-});
-const slot = computed(() => circle[selected.value.position] ?? circle[0]);
-const selectedTonic = computed(() =>
-  selected.value.mode === "major"
-    ? slot.value.majorTonic
-    : slot.value.minorTonic,
-);
-const relations = computed(() => buildRelations(circle, selected.value));
-let selfTriggered = false;
-watch(
-  () => settingsStore.settings.notation.key,
-  (tonic) => {
-    if (selfTriggered) {
-      selfTriggered = false;
-      return;
-    }
-    selected.value = {
-      position: findPosition(circle, tonic, "major"),
-      mode: "major",
-    };
-  },
-);
-function useAsCurrent(): void {
-  selfTriggered = true;
-  void settingsStore.updateSetting("notation.key", slot.value.majorTonic);
-}
-function selectPosition(position: number, mode: KeyMode): void {
-  selected.value = { position, mode };
-}
 const audio = useCircleAudio();
-const playingKey = computed(() => {
-  const playing = audio.playing.value;
-  if (!playing) return null;
-  if (playing.kind === "chord") {
-    return { tonic: selectedTonic.value, mode: selected.value.mode };
-  }
-  return { tonic: playing.tonic, mode: playing.mode };
-});
-function playScale(tonic: string, mode: KeyMode): void {
+const {
+  currentKey,
+  selected,
+  selectedTonic,
+  relations,
+  selectPosition,
+  useAsCurrent,
+  playingKey,
+  sourceTonic,
+  sourceMode,
+  pinSource,
+  clearSource,
+} = useCircleSelection(circle, audio);
+function playScale(tonic: string, mode: "major" | "minor"): void {
   audio.playScale(tonic, mode);
 }
 function playChord(symbol: string): void {
   audio.playChord(symbol);
-}
-const sourceTonic = ref<string | null>(null);
-const sourceMode = ref<KeyMode | null>(null);
-function pinSource(): void {
-  sourceTonic.value = selectedTonic.value;
-  sourceMode.value = selected.value.mode;
-}
-function clearSource(): void {
-  sourceTonic.value = null;
-  sourceMode.value = null;
 }
 const RELATION_DOT: Record<RelationKind, string> = {
   dominant: "bg-success",
@@ -152,18 +108,22 @@ onUnmounted(() => {
         </div>
       </header>
       <div
-        class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-4 sm:gap-5 items-start"
+        class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-4 sm:gap-5 items-start"
       >
-        <div ref="wheelRef" class="flex flex-col gap-4">
-          <CircleWheel
-            :circle="circle"
-            :selected="selected"
-            :current-key="currentKey"
-            :relations="relations"
-            :playing-key="playingKey"
-            :picking-target="sourceTonic !== null"
-            @select="selectPosition($event.position, $event.mode)"
-          />
+        <div ref="wheelRef" class="flex flex-col gap-4 min-w-0">
+          <div
+            class="bg-base-200/40 rounded-2xl border border-base-content/5 p-3 sm:p-5"
+          >
+            <CircleWheel
+              :circle="circle"
+              :selected="selected"
+              :current-key="currentKey"
+              :relations="relations"
+              :playing-key="playingKey"
+              :picking-target="sourceTonic !== null"
+              @select="selectPosition($event.position, $event.mode)"
+            />
+          </div>
           <div class="card bg-base-100 border border-base-300">
             <div class="card-body p-3 gap-2">
               <h3
@@ -200,7 +160,10 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div ref="sideRef" class="flex flex-col gap-4">
+        <div
+          ref="sideRef"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1"
+        >
           <KeyDetailPanel
             :circle="circle"
             :selected="selected"

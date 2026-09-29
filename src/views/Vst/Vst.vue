@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useSamplerStore } from "@/stores/sampler";
 import { useVstStore } from "@/stores/vst";
 import { Icon } from "@/components/Icon";
 import { getTauriAPI, isTauri } from "@/utils/tauri";
@@ -14,19 +13,17 @@ import {
 } from "./components";
 const logger = createLogger("Vst");
 const { t } = useI18n();
-const samplerStore = useSamplerStore();
 const vstStore = useVstStore();
 const inDesktop = isTauri();
 const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(
   () => [
     { value: "none", label: t("vst.sourceNone") },
-    { value: "sampler", label: t("vst.sourceSampler") },
     { value: "vst", label: t("vst.sourceVst") },
   ],
 );
 function onChangeToneSource(value: ToneSource) {
-  if (value === samplerStore.toneSource) return;
-  samplerStore.toneSource = value;
+  if (value === vstStore.toneSource) return;
+  vstStore.toneSource = value;
   if (
     value === "vst" &&
     vstStore.selectedPluginPath &&
@@ -105,7 +102,7 @@ const formattedScannedAt = computed(() => {
       </div>
       <template v-else>
         <VstStatusPanel
-          :tone-source="samplerStore.toneSource"
+          :tone-source="vstStore.toneSource"
           :tone-source-options="toneSourceOptions"
           :status="vstStore.status"
           :plugin-info="vstStore.pluginInfo"
@@ -117,7 +114,7 @@ const formattedScannedAt = computed(() => {
           @unload="vstStore.unload()"
         />
 
-        <template v-if="samplerStore.toneSource === 'vst'">
+        <template v-if="vstStore.toneSource === 'vst'">
           <VstPluginLibrary
             :plugins="vstStore.plugins"
             :selected-plugin-path="vstStore.selectedPluginPath"
@@ -139,10 +136,7 @@ const formattedScannedAt = computed(() => {
           />
         </template>
 
-        <section
-          v-if="samplerStore.toneSource === 'none'"
-          class="card bg-base-100 border border-base-300"
-        >
+        <section v-if="vstStore.toneSource === 'none'" class="card bg-base-100 border border-base-300">
           <div class="card-body p-5 flex-row items-center gap-3">
             <Icon
               name="midi-error"
@@ -158,26 +152,6 @@ const formattedScannedAt = computed(() => {
                 t("vst.noSourceHint")
               }}</span>
             </div>
-          </div>
-        </section>
-
-        <section
-          v-else-if="samplerStore.toneSource === 'sampler'"
-          class="card bg-base-100 border border-base-300"
-        >
-          <div class="card-body p-5 flex-row items-center gap-3">
-            <Icon
-              name="speaker"
-              :size="20"
-              class="text-primary shrink-0"
-              aria-hidden="true"
-            />
-            <p class="text-sm text-base-content/70 min-w-0 flex-1">
-              {{ t("vst.usingSampler") }}
-            </p>
-            <RouterLink to="/sampler" class="btn btn-outline btn-sm shrink-0">
-              {{ t("vst.goSampler") }}
-            </RouterLink>
           </div>
         </section>
       </template>

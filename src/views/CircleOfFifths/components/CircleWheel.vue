@@ -5,9 +5,11 @@ import { animate, stagger } from "animejs";
 import {
   POSITION_COUNT,
   SECTOR_ANGLE,
+  buildNumeralMap,
   keyDisplayName,
   positionToAngle,
   signatureText,
+  tonicOf,
   type CircleKey,
   type KeyMode,
   type KeyRelation,
@@ -176,6 +178,8 @@ type RelationLine = {
   x2: number;
   y2: number;
   color: string;
+  /** 邻居调徽标文本：属调 V / 下属调 IV，其余线不带标签 */
+  label?: string;
 };
 function anchorOf(position: number, mode: KeyMode): { x: number; y: number } {
   return polar(
@@ -183,6 +187,10 @@ function anchorOf(position: number, mode: KeyMode): { x: number; y: number } {
     mode === "major" ? MAJOR_BAND_R : MINOR_BAND_R,
   );
 }
+const NEIGHBOR_LABEL: Partial<Record<RelationKind, string>> = {
+  dominant: "V",
+  subdominant: "IV",
+};
 const relationLines = computed<RelationLine[]>(() => {
   const from = anchorOf(props.selected.position, props.selected.mode);
   return props.relations.map((relation) => {
@@ -195,8 +203,15 @@ const relationLines = computed<RelationLine[]>(() => {
       x2: to.x,
       y2: to.y,
       color: `var(${RELATION_TOKEN[relation.kind]})`,
+      label: NEIGHBOR_LABEL[relation.kind],
     };
   });
+});
+// 罗马数字内环：选中调各级自然三和弦的级数，按其根音所在轮盘位置摆放
+const numerals = computed<Record<number, string>>(() => {
+  const slot = props.circle[props.selected.position] ?? props.circle[0];
+  const tonic = tonicOf(slot, props.selected.mode);
+  return buildNumeralMap(props.circle, tonic, props.selected.mode);
 });
 const selectedKey = computed(
   () => props.circle[props.selected.position] ?? props.circle[0],
@@ -427,6 +442,32 @@ watch(
           stroke-linecap="round"
           stroke-dasharray="6 5"
         />
+        <g
+          v-for="line in relationLines.filter((l) => l.label)"
+          :key="`${line.key}-badge`"
+        >
+          <rect
+            :x="(line.x1 + line.x2) / 2 - 9"
+            :y="(line.y1 + line.y2) / 2 - 8"
+            width="18"
+            height="16"
+            rx="4"
+            fill="var(--color-base-100)"
+            :stroke="line.color"
+            stroke-width="1"
+          />
+          <text
+            :x="(line.x1 + line.x2) / 2"
+            :y="(line.y1 + line.y2) / 2"
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-size="10"
+            font-weight="700"
+            :fill="line.color"
+          >
+            {{ line.label }}
+          </text>
+        </g>
       </g>
 
       <g
@@ -493,15 +534,17 @@ watch(
           stroke-width="1.5"
         />
         <text
+          v-if="numerals[sector.position]"
           :x="sector.signatureText.x"
           :y="sector.signatureText.y"
           text-anchor="middle"
           dominant-baseline="central"
           font-size="12"
+          font-weight="600"
           :fill="sectorTextFill(sector.position)"
-          opacity="0.78"
+          opacity="0.8"
         >
-          {{ signatureText(sector.key) }}
+          {{ numerals[sector.position] }}
         </text>
 
         <path
@@ -583,6 +626,10 @@ watch(
         </div>
       </div>
     </Transition>
+
+    <p class="text-center text-xs text-base-content/40 mt-1">
+      {{ t("circleOfFifths.wheel.hint") }}
+    </p>
 
     <div
       v-if="pickingTarget"

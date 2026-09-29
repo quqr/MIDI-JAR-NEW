@@ -13,8 +13,8 @@ import { useI18n } from "vue-i18n";
 import { Chord, Note } from "tonal";
 import type { Chord as TChord } from "@tonaljs/chord";
 import { useSettingsStore } from "@/stores/settings";
-import { useSamplerStore } from "@/stores/sampler";
-import { useSamplerService } from "@/composables/useSamplerService";
+import { useVstStore } from "@/stores/vst";
+import { useVstAudio } from "@/composables/useVstAudio";
 import { useChordDictionaryStore } from "@/stores/chordDictionary";
 import { useChordDictionaryModule } from "../../ChordDictionaryModuleProvider";
 import {
@@ -144,30 +144,29 @@ export function useChordDetail() {
     createKeyboardSettingsFromPiano(settingsStore.settings.piano),
   );
   const notationLabels = computed(() => NOTATION_LABELS);
-  const samplerStore = useSamplerStore();
-  const samplerService = useSamplerService();
+  const vstStore = useVstStore();
+  const vstAudio = useVstAudio();
   const chordPlayMode = ref<ChordPlayMode>("block");
   const isPlayingChord = ref(false);
   const soundEnabled = computed({
-    get: () => samplerStore.soundEnabled,
+    get: () => vstStore.soundEnabled,
     set: (v: boolean) => {
-      samplerStore.soundEnabled = v;
+      vstStore.soundEnabled = v;
     },
   });
   let playTimeouts: ReturnType<typeof setTimeout>[] = [];
   function playChord(): void {
-    if (!chord.value || !samplerStore.isReady || !samplerStore.soundEnabled)
-      return;
+    if (!chord.value || !vstStore.canSound || !vstStore.soundEnabled) return;
     stopChord(); // 先停止之前的播放
     isPlayingChord.value = true;
     const midiNotes = getChordInversion(chord.value, 0);
     if (chordPlayMode.value === "block") {
       for (const midi of midiNotes) {
-        samplerService.noteOn(midi, 100);
+        vstAudio.noteOn(midi, 100);
       }
       const t = setTimeout(() => {
         for (const midi of midiNotes) {
-          samplerService.noteOff(midi);
+          vstAudio.noteOff(midi);
         }
         isPlayingChord.value = false;
       }, 500);
@@ -177,12 +176,12 @@ export function useChordDetail() {
       const SUSTAIN_TIME = 500;
       midiNotes.forEach((midi, index) => {
         const t1 = setTimeout(() => {
-          samplerService.noteOn(midi, 100);
+          vstAudio.noteOn(midi, 100);
         }, index * ARP_INTERVAL);
         playTimeouts.push(t1);
         const t2 = setTimeout(
           () => {
-            samplerService.noteOff(midi);
+            vstAudio.noteOff(midi);
           },
           midiNotes.length * ARP_INTERVAL + SUSTAIN_TIME + index * ARP_INTERVAL,
         );
@@ -205,7 +204,7 @@ export function useChordDetail() {
     }
     playTimeouts = [];
     if (isPlayingChord.value) {
-      samplerService.stopAllNotes();
+      vstAudio.stopAllNotes();
       isPlayingChord.value = false;
     }
   }

@@ -39,7 +39,7 @@
 | 乐理     | `tonal` / `@tonaljs/chord`、`@tonaljs/scale`                                              |
 | 记谱     | VexFlow 5、OpenSheetMusicDisplay（MusicXML）                                              |
 | 渲染     | PixiJS 8（瀑布流/特效）、Three.js（三维乐谱）                                             |
-| 发声     | Tone.js、smplr（采样器引擎），VST3（`vst3-host`，桌面端）                                 |
+| 发声     | Tone.js、VST3（`vst3-host`，桌面端，全局音源）                                            |
 | MIDI     | Web MIDI API（浏览器）/ Tauri 命令通道（桌面端）、`@tonejs/midi`（文件读写）              |
 | 测试     | Vitest + @vue/test-utils + jsdom                                                          |
 | 质量     | oxlint（lint）、oxfmt（format）、vue-tsc（类型检查）                                      |

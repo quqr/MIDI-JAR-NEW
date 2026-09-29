@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { useInstrumentCache } from "@/composables/useInstrumentCache";
 import { Icon } from "@/components/Icon";
 import { SettingsCollapse } from "@/components/Settings";
 defineProps<{
@@ -12,8 +11,7 @@ const emit = defineEmits<{
   (e: "update:open", value: boolean): void;
 }>();
 const { t } = useI18n();
-const { getLocalStorageSize, getCacheStorageSize, clearAllCaches, isClearing } =
-  useInstrumentCache();
+const isClearing = ref(false);
 const localStorageSize = ref(0);
 const cacheStorageSize = ref(0);
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
@@ -24,13 +22,75 @@ function formatBytes(bytes: number): string {
   const value = bytes / Math.pow(1024, i);
   return `${value.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
+function getLocalStorageSize(): number {
+  let total = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key) {
+      const value = localStorage.getItem(key);
+      if (value) {
+        total += key.length + value.length;
+      }
+    }
+  }
+  return total * 2;
+}
+async function getCacheStorageSize(): Promise<number> {
+  try {
+    let totalSize = 0;
+    const cacheNames = await caches.keys();
+    for (const name of cacheNames) {
+      const cache = await caches.open(name);
+      const requests = await cache.keys();
+      for (const req of requests) {
+        const response = await cache.match(req);
+        if (response) {
+          const blob = await response.blob();
+          totalSize += blob.size;
+        }
+      }
+    }
+    return totalSize;
+  } catch {
+    return 0;
+  }
+}
+async function clearAllCaches(): Promise<void> {
+  try {
+    const keysToPreserve = ["midi-jar-settings", "midi-jar-theme"];
+    const preserved: Record<string, string> = {};
+    for (const key of keysToPreserve) {
+      const value = localStorage.getItem(key);
+      if (value) {
+        preserved[key] = value;
+      }
+    }
+    localStorage.clear();
+    for (const [key, value] of Object.entries(preserved)) {
+      localStorage.setItem(key, value);
+    }
+  } catch {}
+  try {
+    const cacheNames = await caches.keys();
+    for (const name of cacheNames) {
+      if (name.includes("midi-jar")) {
+        await caches.delete(name);
+      }
+    }
+  } catch {}
+}
 async function refreshSizes() {
   localStorageSize.value = getLocalStorageSize();
   cacheStorageSize.value = await getCacheStorageSize();
 }
 async function handleClearAllCaches() {
-  await clearAllCaches();
-  await refreshSizes();
+  isClearing.value = true;
+  try {
+    await clearAllCaches();
+    await refreshSizes();
+  } finally {
+    isClearing.value = false;
+  }
 }
 onMounted(() => {
   refreshSizes();

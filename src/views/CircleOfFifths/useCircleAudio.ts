@@ -1,22 +1,22 @@
 import { computed, ref } from "vue";
-import { useSamplerService, useScalePlayer } from "@/composables";
-import { useSamplerStore } from "@/stores";
+import { useVstAudio, useScalePlayer } from "@/composables";
+import { useVstStore } from "@/stores";
 import { chordToMidi, type KeyMode } from "./circleOfFifths";
 export type PlayingTarget =
   | { kind: "scale"; tonic: string; mode: KeyMode }
   | { kind: "chord"; symbol: string };
 export function useCircleAudio() {
   const scalePlayer = useScalePlayer();
-  const sampler = useSamplerService();
-  const samplerStore = useSamplerStore();
+  const vstAudio = useVstAudio();
+  const vstStore = useVstStore();
   const playing = ref<PlayingTarget | null>(null);
   const scaleNoteIndex = ref(-1);
   const needsInstrument = ref(false);
   let token = 0;
-  const instrumentReady = computed(() => samplerStore.isReady);
+  const instrumentReady = computed(() => vstStore.canSound);
   function playScale(tonic: string, mode: KeyMode): void {
     const current = ++token;
-    sampler.stopAllNotes();
+    vstAudio.stopAllNotes();
     playing.value = { kind: "scale", tonic, mode };
     scaleNoteIndex.value = -1;
     void scalePlayer
@@ -41,7 +41,7 @@ export function useCircleAudio() {
     if (!midiNotes.length) return;
     const current = ++token;
     scalePlayer.stopScale();
-    const stops = midiNotes.map((midi) => sampler.playNote(midi, 88, 1.4));
+    const stops = midiNotes.map((midi) => vstAudio.playNote(midi, 88, 1.4));
     if (stops.every((stop) => stop === null)) {
       needsInstrument.value = true;
       playing.value = null;
@@ -57,7 +57,7 @@ export function useCircleAudio() {
   function stop(): void {
     token += 1;
     scalePlayer.stopScale();
-    sampler.stopAllNotes();
+    vstAudio.stopAllNotes();
     playing.value = null;
     scaleNoteIndex.value = -1;
   }

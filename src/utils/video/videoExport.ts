@@ -36,7 +36,7 @@ export function isWebCodecsSupported(): boolean {
 }
 async function probeEncoderConfig(
   encoderCodec: string,
-  hw: "prefer-hardware" | undefined,
+  hw: "prefer-hardware" | "prefer-software" | undefined,
   width: number,
   height: number,
   bitrate: number,
@@ -56,13 +56,15 @@ async function probeEncoderConfig(
     return false;
   }
 }
+/** 硬件加速候选顺序：GPU 优先，其次系统默认，最后强制软件编码兜底 */
+const HW_LADDER = ["prefer-hardware", undefined, "prefer-software"] as const;
 export async function isCodecSupported(
   codec: VideoCodecValue,
 ): Promise<boolean> {
   const spec = VIDEO_CODECS.find((c) => c.value === codec);
   if (!spec || !isWebCodecsSupported()) return false;
   for (const encoderCodec of spec.encoderCandidates) {
-    for (const hw of ["prefer-hardware", undefined] as const) {
+    for (const hw of HW_LADDER) {
       if (
         await probeEncoderConfig(encoderCodec, hw, 1920, 1080, 8_000_000, 30)
       ) {
@@ -72,37 +74,38 @@ export async function isCodecSupported(
   }
   return false;
 }
-export async function selectEncoderCodec(
+/**
+ * 返回按优先级排列的全部可行编码配置：GPU → 默认 → 软件兜底。
+ * isConfigSupported 探测通过不代表实际编码可用，调用方需按序重试。
+ */
+export async function selectEncoderSpecs(
   codec: VideoCodecValue,
   width: number,
   height: number,
   bitrate: number,
   framerate: number,
-): Promise<VideoCodecSpec> {
+): Promise<VideoCodecSpec[]> {
   const spec = VIDEO_CODECS.find((c) => c.value === codec);
   if (!spec) throw new Error(`未知编码：${codec}`);
-  for (const hw of ["prefer-hardware", undefined] as const) {
+  const specs: VideoCodecSpec[] = [];
+  for (const hw of HW_LADDER) {
     for (const encoderCodec of spec.encoderCandidates) {
       if (
-        await probeEncoderConfig(
-          encoderCodec,
-          hw,
-          width,
-          height,
-          bitrate,
-          framerate,
-        )
+        await probeEncoderConfig(encoderCodec, hw, width, height, bitrate, framerate)
       ) {
-        return {
+        specs.push({
           encoderCodec,
           packetCodec: spec.packetCodec,
           mime: spec.mime,
           hardwareAcceleration: hw,
-        };
+        });
       }
     }
   }
-  throw new Error(`当前环境不支持编码 ${codec}（无可用 codec）`);
+  if (specs.length === 0) {
+    throw new Error(`当前环境不支持编码 ${codec}（无可用 codec）`);
+  }
+  return specs;
 }
 export const VIDEO_RESOLUTIONS = [720, 1080, 1440, 2160] as const;
 export const VIDEO_FPS = [30, 60] as const;

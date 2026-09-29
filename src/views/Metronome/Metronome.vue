@@ -7,7 +7,6 @@ import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import SettingRow from "@/components/common/SettingRow.vue";
 import StateDot from "@/components/common/StateDot.vue";
-import BeatVisualizer from "./components/BeatVisualizer.vue";
 import BeatAccentEditor from "./components/BeatAccentEditor.vue";
 import SubdivisionControls from "./components/SubdivisionControls.vue";
 import TempoControls from "./components/TempoControls.vue";
@@ -62,10 +61,9 @@ function onKeydown(event: KeyboardEvent): void {
   toggle();
 }
 const headerRef = ref<HTMLElement>();
-const stageRef = ref<HTMLElement>();
-const panelsRef = ref<HTMLElement>();
-const accentRef = ref<HTMLElement>();
-const outputRef = ref<HTMLElement>();
+const heroRef = ref<HTMLElement>();
+const controlsRef = ref<HTMLElement>();
+const footerRef = ref<HTMLElement>();
 let introAnims: { revert: () => void }[] = [];
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
@@ -74,10 +72,9 @@ onMounted(() => {
   ).matches;
   const sections = [
     headerRef.value,
-    stageRef.value,
-    panelsRef.value,
-    accentRef.value,
-    outputRef.value,
+    heroRef.value,
+    controlsRef.value,
+    footerRef.value,
   ].filter((el): el is HTMLElement => !!el);
   if (prefersReducedMotion) {
     introAnims = sections.map((el) =>
@@ -131,30 +128,27 @@ onUnmounted(() => {
       </header>
 
       <section
-        ref="stageRef"
-        class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
+        ref="heroRef"
+        class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-6 flex flex-col items-center gap-4"
       >
         <TempoControls
           :bpm="params.bpm"
           :is-playing="isPlaying"
           :starting="status === 'starting'"
-          @update:bpm="params.bpm = $event"
-          @toggle="toggle"
-        />
-        <BeatVisualizer
           :get-state="getState"
           :numerator="params.timeSignature.numerator"
           :denominator="params.timeSignature.denominator"
           :slots-per-beat="slotsPerBeat"
           :accents="params.accents"
-          :running="isPlaying"
           :count-in-text="countInText"
+          @update:bpm="params.bpm = $event"
+          @toggle="toggle"
         />
       </section>
 
       <div
-        ref="panelsRef"
-        class="grid gap-3 sm:gap-4 lg:grid-cols-2 lg:items-start"
+        ref="controlsRef"
+        class="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:items-start"
       >
         <section
           class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
@@ -182,57 +176,62 @@ onUnmounted(() => {
             @update:subdivision-volume="params.subdivisionVolume = $event"
           />
         </section>
+        <section
+          class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4 sm:col-span-2 xl:col-span-1"
+        >
+          <h2 class="text-sm font-semibold text-base-content/80">
+            {{ $t("metronome.accent.title") }}
+          </h2>
+          <BeatAccentEditor
+            :accents="params.accents"
+            :current-beat="currentBeat"
+            @update:accents="params.accents = $event"
+          />
+        </section>
+        <section
+          class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4 sm:col-span-2 xl:col-span-1"
+        >
+          <h2 class="text-sm font-semibold text-base-content/80">
+            {{ $t("metronome.volume.title") }}
+          </h2>
+          <div class="flex flex-col gap-4">
+            <SettingRow :title="$t('metronome.volume.title')">
+              <div class="w-full max-w-48">
+                <RangeSlider
+                  :model-value="volumePercent"
+                  :min="0"
+                  :max="100"
+                  :step="1"
+                  no-fill
+                  :aria-label="$t('metronome.volume.aria')"
+                  @update:model-value="onVolume"
+                />
+              </div>
+            </SettingRow>
+            <SettingRow :title="$t('metronome.countIn.title')">
+              <div class="w-full max-w-48">
+                <RangeSlider
+                  :model-value="params.countInBars"
+                  :min="0"
+                  :max="2"
+                  :step="1"
+                  no-fill
+                  :tick-labels="countInLabels.map((key) => $t(key))"
+                  :aria-label="$t('metronome.countIn.modeAria')"
+                  @update:model-value="onCountIn"
+                />
+              </div>
+            </SettingRow>
+          </div>
+        </section>
       </div>
 
-      <section
-        ref="accentRef"
-        class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5 flex flex-col gap-4"
+      <footer
+        ref="footerRef"
+        class="text-xs text-base-content/40 text-center pb-1"
       >
-        <h2 class="text-sm font-semibold text-base-content/80">
-          {{ $t("metronome.accent.title") }}
-        </h2>
-        <BeatAccentEditor
-          :accents="params.accents"
-          :current-beat="currentBeat"
-          @update:accents="params.accents = $event"
-        />
-      </section>
-
-      <section
-        ref="outputRef"
-        class="grid gap-x-8 gap-y-3 sm:grid-cols-2 rounded-2xl border border-base-content/5 bg-base-200/40 p-4 sm:p-5"
-      >
-        <SettingRow :title="$t('metronome.countIn.title')">
-          <div class="w-40 sm:w-48">
-            <RangeSlider
-              :model-value="params.countInBars"
-              :min="0"
-              :max="2"
-              :step="1"
-              no-fill
-              :tick-labels="countInLabels.map((key) => $t(key))"
-              :aria-label="$t('metronome.countIn.modeAria')"
-              @update:model-value="onCountIn"
-            />
-          </div>
-        </SettingRow>
-        <SettingRow :title="$t('metronome.volume.title')">
-          <div class="w-40 sm:w-48">
-            <RangeSlider
-              :model-value="volumePercent"
-              :min="0"
-              :max="100"
-              :step="1"
-              no-fill
-              :aria-label="$t('metronome.volume.aria')"
-              @update:model-value="onVolume"
-            />
-          </div>
-        </SettingRow>
-      </section>
-      <p class="text-xs text-base-content/40 text-center pb-1">
         {{ transportHint }}
-      </p>
+      </footer>
     </div>
   </div>
 </template>

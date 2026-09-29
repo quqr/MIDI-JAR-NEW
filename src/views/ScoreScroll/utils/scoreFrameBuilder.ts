@@ -21,7 +21,6 @@ export interface ResolvedColors {
 }
 export interface ScoreFrameInputs extends ResolvedColors {
   scanlinePosition: number;
-  snapPosition: number;
   showScanline: boolean;
   showFlyIn: boolean;
   flyInDistance: number;
@@ -36,6 +35,7 @@ export interface ScoreFrameInputs extends ResolvedColors {
   showGlow: boolean;
   glowRange: number;
   glowIntensity: number;
+  glowFullBand: boolean;
   tintColor: string;
   background: ScoreBackgroundStyle;
   customColor: string;
@@ -93,6 +93,7 @@ function mapGlow(
     playheadX,
     range: inputs.glowRange,
     intensity: inputs.glowIntensity,
+    fullBand: inputs.glowFullBand,
     tint: inputs.tintColor,
   };
 }
@@ -127,7 +128,6 @@ export interface ExportTimelineInputs {
   cssWidth: number;
   cssHeight: number;
   scanlinePosition: number;
-  snapPosition: number;
   contentHeightPx: number;
   offsetYOverride?: number;
 }
@@ -147,7 +147,7 @@ export function deriveViewAtTime(t: ExportTimelineInputs): {
     t.offsetYOverride !== undefined
       ? Math.max(0, t.offsetYOverride)
       : clamp(
-          (visibleUnscaledH * t.snapPosition) / 100 - t.contentHeightPx / 2,
+          (visibleUnscaledH - t.contentHeightPx) / 2,
           0,
           Math.max(0, visibleUnscaledH - t.contentHeightPx),
         );

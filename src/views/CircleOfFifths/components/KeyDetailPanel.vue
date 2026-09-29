@@ -56,7 +56,17 @@ const chords = computed(() =>
 const isCurrent = computed(
   () => props.selected.position === props.currentPosition,
 );
-const currentKeyName = computed(() => slotKey.value.majorTonic);
+// 相对调提示：大调→关系小调，小调→关系大调（共享调号）
+const relativeKeyName = computed(() =>
+  props.selected.mode === "minor"
+    ? slotKey.value.majorTonic
+    : keyDisplayName(slotKey.value.minorTonic, "minor"),
+);
+const relativeModeLabel = computed(() =>
+  t(
+    `circleOfFifths.mode.${props.selected.mode === "minor" ? "major" : "minor"}`,
+  ),
+);
 const signatureLabel = computed(() => {
   const key = slotKey.value;
   if (key.signatureCount === 0) return t("circleOfFifths.signature.none");
@@ -159,13 +169,11 @@ function relationLabel(relation: KeyRelation): string {
             }}
           </button>
         </div>
-        <p
-          v-if="selected.mode === 'minor' && !isCurrent"
-          class="text-xs text-base-content/50 mt-2"
-        >
+        <p class="text-xs text-base-content/50 mt-2">
           {{
-            t("circleOfFifths.panel.minorKeySignatureHint", {
-              major: currentKeyName,
+            t("circleOfFifths.panel.relativeHint", {
+              mode: relativeModeLabel,
+              name: relativeKeyName,
             })
           }}
         </p>
@@ -303,8 +311,8 @@ function relationLabel(relation: KeyRelation): string {
         <span class="text-xs">{{
           t("circleOfFifths.audio.needsInstrument")
         }}</span>
-        <RouterLink to="/sampler" class="btn btn-xs btn-warning">
-          {{ t("circleOfFifths.audio.openSampler") }}
+        <RouterLink to="/vst" class="btn btn-xs btn-warning">
+          {{ t("circleOfFifths.audio.openVst") }}
         </RouterLink>
       </div>
     </div>

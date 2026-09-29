@@ -166,7 +166,6 @@ async function startVideoExport(): Promise<void> {
     durationSec: sync.duration.value,
     frameInputs: {
       scanlinePosition: store.settings.display.scanlinePosition,
-      snapPosition: store.settings.display.snapPosition,
       showScanline: store.settings.display.showScanline,
       showFlyIn: store.settings.display.showFlyIn,
       flyInDistance: store.settings.display.flyInDistance,
@@ -181,6 +180,7 @@ async function startVideoExport(): Promise<void> {
       showGlow: store.settings.display.showGlow,
       glowRange: store.settings.display.glowRange,
       glowIntensity: store.settings.display.glowIntensity,
+      glowFullBand: store.settings.display.glowFullBand,
       tintColor: store.settings.display.tintColor,
       background: store.settings.appearance.background,
       customColor: store.settings.appearance.customColor,
@@ -208,7 +208,6 @@ watch(
           ref="viewportRef"
           :zoom="zoom"
           :scanline-position="store.settings.display.scanlinePosition"
-          :snap-position="store.settings.display.snapPosition"
           :show-scanline="store.settings.display.showScanline"
           :show-fly-in="store.settings.display.showFlyIn"
           :fly-in-distance="store.settings.display.flyInDistance"
@@ -223,6 +222,7 @@ watch(
           :show-glow="store.settings.display.showGlow"
           :glow-range="store.settings.display.glowRange"
           :glow-intensity="store.settings.display.glowIntensity"
+          :glow-full-band="store.settings.display.glowFullBand"
           :tint-color="store.settings.display.tintColor"
           :background="store.settings.appearance.background"
           :custom-color="store.settings.appearance.customColor"
@@ -234,6 +234,7 @@ watch(
           :primitives-version="osmd.primitivesVersion.value"
           :loading="osmd.loading.value"
           :playhead-x="sync.playheadX.value"
+          :playhead-y="sync.playheadY.value"
           :playback-state="sync.playbackState.value"
           :suspended="exportSuspended"
           @update:zoom="onZoomChange"

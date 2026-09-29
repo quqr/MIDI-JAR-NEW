@@ -26,7 +26,7 @@ import {
   WaterfallEngine,
   type WaterfallLayers,
 } from "../engine/WaterfallEngine";
-import { SamplerSoundEngine } from "../audio/SamplerSoundEngine";
+import { VstSoundEngine } from "../audio/VstSoundEngine";
 import { keyboardMap } from "../constants";
 import { createWaterfallApp } from "../engine/PixiAppFactory";
 import type { WaterfallPianoSettings } from "../types";
@@ -45,7 +45,7 @@ const fluidZIndex = computed(() =>
   props.settings.background.fluidLayerPosition === "top" ? 2 : 0,
 );
 let engine: WaterfallEngine | null = null;
-let soundEngine: SamplerSoundEngine | null = null;
+let soundEngine: VstSoundEngine | null = null;
 let pixiApp: Application | null = null;
 let resizeObserver: ResizeObserver | null = null;
 const heldKeys = new Set<string>();
@@ -100,7 +100,7 @@ function clearAllHeld(): void {
 }
 onMounted(async () => {
   if (!containerRef.value) return;
-  soundEngine = new SamplerSoundEngine();
+  soundEngine = new VstSoundEngine();
   await soundEngine.init();
   audioInitialized = true;
   showFluidCanvas.value = props.settings.background.fluidEnabled;

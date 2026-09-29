@@ -2,7 +2,7 @@ import { computed, onUnmounted, ref, shallowRef, type Ref } from "vue";
 import { createLogger } from "@/utils/logger";
 import { PerfClock } from "@/views/WaterfallPiano/audio/PerfClock";
 import { EventScheduler } from "@/views/WaterfallPiano/audio/EventScheduler";
-import { SamplerSoundEngine } from "@/views/WaterfallPiano/audio/SamplerSoundEngine";
+import { VstSoundEngine } from "@/views/WaterfallPiano/audio/VstSoundEngine";
 import {
   beatToSeconds,
   buildBeatXMap,
@@ -31,6 +31,7 @@ interface PlayEvent {
 }
 export interface ScoreSyncViewport {
   scrollToContentX: (x: number, anchorOffsetPx: number) => void;
+  scrollToContentY: (y: number) => void;
   getViewportWidth: () => number;
   scrollToStart: () => void;
   syncContentSize: (explicitWidth?: number, explicitHeight?: number) => void;
@@ -55,12 +56,14 @@ export function useScoreSync(options: UseScoreSyncOptions) {
   const duration = ref(0);
   const currentMeasureIndex = ref(-1);
   const playheadX = ref(0);
+  const playheadY = ref(0);
   const contentHeightPx = ref(0);
   const notes = shallowRef<ScoreNoteInfo[]>([]);
+  const notesByX = shallowRef<ScoreNoteInfo[]>([]);
   const systems = shallowRef<ScoreSystemInfo[]>([]);
   const measures = shallowRef<ScoreMeasureInfo[]>([]);
   const clock = new PerfClock();
-  const soundEngine = new SamplerSoundEngine();
+  const soundEngine = new VstSoundEngine();
   let soundInited = false;
   const tempoMap = shallowRef<TempoSegment[]>([]);
   const beatXMap = shallowRef<BeatXPoint[]>([]);
@@ -148,6 +151,21 @@ export function useScoreSync(options: UseScoreSyncOptions) {
     return bpm;
   }
   let lastTimeEmit = -1;
+  /** 取与播放位置 x 最近音符的 y（用于垂直居中跟随） */
+  function yAtX(x: number): number {
+    const arr = notesByX.value;
+    if (arr.length === 0) return 0;
+    let lo = 0;
+    let hi = arr.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (arr[mid]!.x < x) lo = mid + 1;
+      else hi = mid;
+    }
+    const a = arr[lo]!;
+    const b = arr[Math.max(0, lo - 1)]!;
+    return Math.abs(a.x - x) <= Math.abs(b.x - x) ? a.y : b.y;
+  }
   function tickFrame(): void {
     const t = clock.getPosition();
     if (t - lastTimeEmit >= 0.1) {
@@ -163,10 +181,12 @@ export function useScoreSync(options: UseScoreSyncOptions) {
     currentMeasureIndex.value = findCurrentMeasureIndex(measures.value, beat);
     const x = xAtBeat(beatXMap.value, beat);
     playheadX.value = x;
+    playheadY.value = yAtX(x);
     const vp = viewport.value;
     if (vp) {
       const anchor = (vp.getViewportWidth() * scanlinePosition.value) / 100;
       vp.scrollToContentX(x, anchor);
+      vp.scrollToContentY(playheadY.value);
     }
     if (playbackState.value === "playing") {
       rafId = requestAnimationFrame(tickFrame);
@@ -227,10 +247,12 @@ export function useScoreSync(options: UseScoreSyncOptions) {
     currentMeasureIndex.value = findCurrentMeasureIndex(measures.value, beat);
     const x = xAtBeat(beatXMap.value, beat);
     playheadX.value = x;
+    playheadY.value = yAtX(x);
     const vp = viewport.value;
     if (vp) {
       const anchor = (vp.getViewportWidth() * scanlinePosition.value) / 100;
       vp.scrollToContentX(x, anchor);
+      vp.scrollToContentY(playheadY.value);
     }
     soundEngine.cancelScheduledNotes?.();
     reanchorAudio();
@@ -239,6 +261,7 @@ export function useScoreSync(options: UseScoreSyncOptions) {
     stop();
     clock.stop();
     notes.value = payload.notes;
+    notesByX.value = [...payload.notes].sort((a, b) => a.x - b.x);
     systems.value = payload.systems;
     measures.value = payload.measures;
     rebuildTimeline(payload.tempoMarks, payload.defaultBpm);
@@ -255,6 +278,7 @@ export function useScoreSync(options: UseScoreSyncOptions) {
   function clearScore(): void {
     stop();
     notes.value = [];
+    notesByX.value = [];
     systems.value = [];
     measures.value = [];
     duration.value = 0;
@@ -280,6 +304,7 @@ export function useScoreSync(options: UseScoreSyncOptions) {
     progress,
     currentMeasureIndex,
     playheadX,
+    playheadY,
     contentHeightPx,
     tempoMap,
     beatXMap,

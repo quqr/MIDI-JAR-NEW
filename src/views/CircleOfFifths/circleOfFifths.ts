@@ -140,6 +140,26 @@ export function getScaleNotes(tonic: string, mode: KeyMode): string[] {
     ? [...Key.majorKey(tonic).scale]
     : [...Key.minorKey(tonic).natural.scale];
 }
+/**
+ * 罗马数字内环映射：以选中调各级自然三和弦的根音 chroma 定位到轮盘位置。
+ * 非自然音级的位置无键，轮盘留白。
+ */
+export function buildNumeralMap(
+  circle: readonly CircleKey[],
+  tonic: string,
+  mode: KeyMode,
+): Record<number, string> {
+  const map: Record<number, string> = {};
+  for (const chord of getDiatonicChords(tonic, mode)) {
+    const rootChroma = Note.chroma(Chord.get(chord.symbol).tonic ?? "");
+    if (rootChroma == null) continue;
+    const slot = circle.find(
+      (key) => Note.chroma(tonicOf(key, mode)) === rootChroma,
+    );
+    if (slot) map[slot.position] = chord.roman;
+  }
+  return map;
+}
 export type RelationKind = "dominant" | "subdominant" | "relative" | "parallel";
 export type KeyRelation = {
   kind: RelationKind;

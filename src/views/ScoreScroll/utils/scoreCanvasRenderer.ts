@@ -59,6 +59,7 @@ export interface GlowEffect {
   playheadX: number;
   range: number;
   intensity: number;
+  fullBand: boolean;
   tint: string;
 }
 export interface ScoreFrameOptions {
@@ -82,6 +83,13 @@ function isStaffLinePrimitive(p: ScorePrimitive): boolean {
 }
 function isGlowEligible(p: ScorePrimitive): boolean {
   return p.kind === "path" && p.notehead === true;
+}
+function isGlowTinted(
+  p: ScorePrimitive,
+  fullBand: boolean,
+): boolean {
+  // fullBand：整带染色（谱线除外）；默认仅符头
+  return fullBand ? !isStaffLinePrimitive(p) : isGlowEligible(p);
 }
 const DOT_GRID_SPACING_PX = 20;
 const DOT_MIN_SCREEN_SPACING_PX = 16;
@@ -292,7 +300,7 @@ export function drawScoreFrame(
     const translated = ox !== 0 || oy !== 0;
     let fill = p.fill;
     let stroke = p.kind === "path" ? p.stroke : null;
-    if (glow && glow.range > 0 && isGlowEligible(p)) {
+    if (glow && glow.range > 0 && isGlowTinted(p, glow.fullBand)) {
       const t = tintStrength(p, glow, playheadX);
       if (t > 0) {
         if (fill) {

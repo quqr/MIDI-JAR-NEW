@@ -121,7 +121,7 @@
             type="checkbox"
             class="toggle toggle-sm"
             :checked="soundEnabled"
-            @change="toggleSound"
+            @change="toggleSoundEnabled"
             :aria-label="
               soundEnabled
                 ? t('chordDisplay.soundOn')
@@ -166,8 +166,8 @@ import { SettingsButton } from "@/components/SettingsButton/";
 import { SettingsDrawer } from "@/components/SettingsDrawer/";
 import { useNotes } from "@/composables/";
 import { useSettingsStore } from "@/stores";
-import { useSamplerStore } from "@/stores/sampler";
-import { useSamplerService } from "@/composables/useSamplerService";
+import { useVstStore } from "@/stores/vst";
+import { useVstAudio } from "@/composables/useVstAudio";
 import {
   mergeDisplayConfig,
   mergeLayoutConfig,
@@ -179,8 +179,8 @@ import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
 import type { StaffClef } from "@/components/Notation/types";
 const { t } = useI18n();
 const settingsOpen = ref(false);
-const samplerStore = useSamplerStore();
-const samplerService = useSamplerService();
+const vstStore = useVstStore();
+const vstAudio = useVstAudio();
 const props = defineProps<{
   moduleId: string;
 }>();
@@ -229,11 +229,11 @@ const {
 function onNoteClick(midi: number) {
   const wasOn = clickedMidiNotes.value.includes(midi);
   toggleNote(midi);
-  if (samplerStore.soundEnabled && samplerStore.isReady) {
+  if (vstStore.soundEnabled && vstStore.canSound) {
     if (!wasOn) {
-      samplerService.noteOn(midi, 100);
+      vstAudio.noteOn(midi, 100);
     } else {
-      samplerService.noteOff(midi);
+      vstAudio.noteOff(midi);
     }
   }
 }
@@ -270,9 +270,9 @@ const keyboard = computed(
     moduleSettings.value?.keyboard ??
     createKeyboardSettingsFromPiano(settingsStore.settings.piano),
 );
-const soundEnabled = computed(() => samplerStore.soundEnabled);
-function toggleSound() {
-  samplerStore.soundEnabled = !samplerStore.soundEnabled;
+const soundEnabled = computed(() => vstStore.soundEnabled);
+function toggleSoundEnabled() {
+  vstStore.soundEnabled = !vstStore.soundEnabled;
 }
 const translatedChordName = computed(() => {
   const name = chords.value[0]?.name;

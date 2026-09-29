@@ -1,19 +1,16 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { storeToRefs } from "pinia";
 import { ensureAudioReady } from "@/composables/useAudioContext";
 import { MetronomeEngine } from "../audio/MetronomeEngine";
+import { useMetronomeStore } from "../stores/Metronome";
 import {
-  DEFAULT_PARAMS,
   normalizeAccents,
-  type MetronomeParams,
   type MetronomeStatus,
   type MetronomeVisualState,
 } from "../types";
 export function useMetronome() {
-  const params = ref<MetronomeParams>({
-    ...DEFAULT_PARAMS,
-    timeSignature: { ...DEFAULT_PARAMS.timeSignature },
-    accents: [...DEFAULT_PARAMS.accents],
-  });
+  const store = useMetronomeStore();
+  const { params } = storeToRefs(store);
   const status = ref<MetronomeStatus>("idle");
   const visual = shallowRef<MetronomeVisualState | null>(null);
   const engine = new MetronomeEngine(params.value);

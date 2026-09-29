@@ -1,7 +1,6 @@
 export type ScoreBackgroundStyle = "theme" | "paper" | "custom";
 export interface ScoreDisplaySettings {
   scanlinePosition: number;
-  snapPosition: number;
   showScanline: boolean;
   flyInDistance: number;
   flyInScatter: number;
@@ -16,6 +15,7 @@ export interface ScoreDisplaySettings {
   glowIntensity: number;
   showFlyIn: boolean;
   showGlow: boolean;
+  glowFullBand: boolean;
   tintColor: string;
 }
 export interface ScoreAppearanceSettings {

@@ -66,6 +66,12 @@
       :label="t('scoreScroll.display.showGlow')"
       @update:model-value="(v) => store.updateDisplay('showGlow', v)"
     />
+    <SettingsToggle
+      :model-value="display.glowFullBand"
+      :label="t('scoreScroll.display.glowFullBand')"
+      :disabled="!display.showGlow"
+      @update:model-value="(v) => store.updateDisplay('glowFullBand', v)"
+    />
     <SettingsColorPicker
       :model-value="display.tintColor"
       :label="t('scoreScroll.display.tintColor')"
@@ -96,7 +102,6 @@ const params: {
   range: { min: number; max: number; step: number };
 }[] = [
   { key: "scanlinePosition", range: DISPLAY_PARAM_RANGE },
-  { key: "snapPosition", range: DISPLAY_PARAM_RANGE },
   { key: "flyInDuration", range: EFFECT_PARAM_RANGE },
   { key: "flyInDistance", range: EFFECT_PARAM_RANGE },
   { key: "flyInScatter", range: EFFECT_PARAM_RANGE },

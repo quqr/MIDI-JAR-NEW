@@ -53,7 +53,6 @@ const MDI_TO_ICON: Record<string, string> = {
   "mdi-dictionary": "dictionary",
   "mdi-settings": "settings",
   "mdi-circle-of-fifths": "circle-of-fifths",
-  "mdi-lead-sheet": "lead-sheet",
   "mdi-metronome": "metronome",
   "mdi-plugin": "plugin",
 };

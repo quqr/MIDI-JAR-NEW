@@ -1,23 +1,67 @@
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { getTauriAPI, isTauri } from "@/utils/tauri";
 import { loadFromStorage, saveToStorage } from "@/helpers/storage";
 import { createLogger } from "@/utils/logger";
 import type {
   ScannedPlugin,
   SkippedPlugin,
+  ToneSource,
   VstPersistedState,
   VstPluginInfo,
   VstStatusPayload,
 } from "@/types/vst";
 const VST_STORAGE_KEY = "midi-jar-vst-state";
+const TONE_SOURCE_STORAGE_KEY = "midi-jar-tone-source";
+const LEGACY_SAMPLER_STATE_KEY = "midi-jar-sampler-state";
 const logger = createLogger("vst");
+function loadToneSource(): ToneSource {
+  const stored = loadFromStorage<ToneSource>({
+    key: TONE_SOURCE_STORAGE_KEY,
+    defaultValue: "none",
+  });
+  if (stored === "vst" || stored === "none") return stored;
+  // 从旧 sampler store 迁移（"sampler" 音源已随采样器移除，归为 none）
+  const legacy = loadFromStorage<{ toneSource?: string }>({
+    key: LEGACY_SAMPLER_STATE_KEY,
+    defaultValue: {},
+  });
+  try {
+    localStorage.removeItem(LEGACY_SAMPLER_STATE_KEY);
+    localStorage.removeItem("midi-jar-sampler-cached-instruments");
+  } catch {}
+  return legacy.toneSource === "vst" ? "vst" : "none";
+}
+function loadSoundEnabled(): boolean {
+  const stored = loadFromStorage<{ soundEnabled?: boolean }>({
+    key: TONE_SOURCE_STORAGE_KEY,
+    defaultValue: {},
+  });
+  if (typeof stored.soundEnabled === "boolean") return stored.soundEnabled;
+  const legacy = loadFromStorage<{ soundEnabled?: boolean }>({
+    key: LEGACY_SAMPLER_STATE_KEY,
+    defaultValue: {},
+  });
+  return typeof legacy.soundEnabled === "boolean" ? legacy.soundEnabled : true;
+}
 const DEFAULT_VST_STATE: VstPersistedState = {
   selectedPluginPath: null,
   customScanPaths: [],
   scannedAt: null,
 };
 export const useVstStore = defineStore("vst", () => {
+  const toneSource = ref<ToneSource>(loadToneSource());
+  const soundEnabled = ref<boolean>(loadSoundEnabled());
+  watch(
+    [toneSource, soundEnabled],
+    ([source, enabled]) => {
+      saveToStorage(TONE_SOURCE_STORAGE_KEY, {
+        toneSource: source,
+        soundEnabled: enabled,
+      });
+    },
+    { deep: true },
+  );
   const plugins = ref<ScannedPlugin[]>([]);
   const skipped = ref<SkippedPlugin[]>([]);
   const scanError = ref<string | null>(null);
@@ -54,6 +98,7 @@ export const useVstStore = defineStore("vst", () => {
     });
   }
   const isRunning = computed(() => status.value.state === "running");
+  const canSound = computed(() => toneSource.value === "vst" && isRunning.value);
   const hasError = computed(() => status.value.state === "error");
   const errorMessage = computed(() => status.value.message);
   const hasScannedAndEmpty = computed(
@@ -266,6 +311,9 @@ export const useVstStore = defineStore("vst", () => {
     unlistenScan = null;
   }
   return {
+    toneSource,
+    soundEnabled,
+    canSound,
     plugins,
     skipped,
     scanError,

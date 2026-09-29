@@ -97,7 +97,6 @@ import type { ScoreBackgroundStyle, ScorePlaybackState } from "../types";
 const props = defineProps<{
   zoom: number;
   scanlinePosition: number;
-  snapPosition: number;
   showScanline: boolean;
   showFlyIn: boolean;
   flyInDistance: number;
@@ -110,7 +109,9 @@ const props = defineProps<{
   flyOutDelay: number;
   flyOutDuration: number;
   showGlow: boolean;
+  glowFullBand: boolean;
   playheadX: number;
+  playheadY: number;
   glowRange: number;
   glowIntensity: number;
   tintColor: string;
@@ -136,7 +137,6 @@ const osmdEl = ref<HTMLElement>();
 const ZOOM_MIN = 0.01;
 const ZOOM_MAX = 50;
 const ZOOM_STEP_FACTOR = 1;
-const WHEEL_STEP_MAX = 0.1;
 function clampZoom(v: number): number {
   return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
 }
@@ -215,9 +215,9 @@ function syncContentSize(
   const visibleUnscaledH = viewportH / props.zoom;
   const scanPct = clamp(props.scanlinePosition, 0, 100);
   contentOffsetX = (visibleUnscaledW * scanPct) / 100;
-  const snapPct = clamp(props.snapPosition, 0, 100);
+  // 垂直方向默认将谱面整体居中（播放时的逐行跟随由 scrollToContentY 驱动）
   contentOffsetY = clamp(
-    (visibleUnscaledH * snapPct) / 100 - explicitContentHeight / 2,
+    (visibleUnscaledH - explicitContentHeight) / 2,
     0,
     Math.max(0, visibleUnscaledH - explicitContentHeight),
   );
@@ -258,7 +258,6 @@ function drawNow(): void {
   if (!canvas || !ctx) return;
   const inputs: ScoreFrameInputs = {
     scanlinePosition: props.scanlinePosition,
-    snapPosition: props.snapPosition,
     showScanline: props.showScanline,
     showFlyIn: props.showFlyIn,
     flyInDistance: props.flyInDistance,
@@ -273,6 +272,7 @@ function drawNow(): void {
     showGlow: props.showGlow,
     glowRange: props.glowRange,
     glowIntensity: props.glowIntensity,
+    glowFullBand: props.glowFullBand,
     tintColor: props.tintColor,
     background: props.background,
     customColor: props.customColor,
@@ -330,13 +330,74 @@ function drawNow(): void {
 const panX = ref(0);
 const panY = ref(0);
 function scrollToContentX(x: number, anchorOffsetPx: number): void {
-  panX.value = anchorOffsetPx - (contentOffsetX + x) * props.zoom;
+  followTargetX = x;
+  followAnchorX = anchorOffsetPx;
+  ensureFollowLoop();
+}
+// —— 播放跟随：水平锚定扫描线、垂直居中当前播放位置，缓动逼近目标 ——
+// 用户拖拽/缩放后接管 2s，期间跟随暂停，之后随播放自动恢复
+const FOLLOW_RESUME_MS = 2000;
+const FOLLOW_EASE = 0.18;
+const FOLLOW_EPS_PX = 0.5;
+let followTargetX: number | null = null;
+let followAnchorX = 0;
+let followTargetY: number | null = null;
+let followSuspendedUntil = 0;
+let followRaf = 0;
+function suspendFollow(): void {
+  followSuspendedUntil = performance.now() + FOLLOW_RESUME_MS;
+}
+function easeFollowStep(): void {
+  followRaf = 0;
+  if (
+    (followTargetX === null && followTargetY === null) ||
+    performance.now() < followSuspendedUntil ||
+    props.suspended
+  ) {
+    return; // 被接管/挂起：停止缓动，等待下一次 scrollToContentX/Y 重启
+  }
+  let settled = true;
+  if (followTargetX !== null) {
+    const target =
+      followAnchorX - (contentOffsetX + followTargetX) * props.zoom;
+    const delta = target - panX.value;
+    if (Math.abs(delta) < FOLLOW_EPS_PX) {
+      panX.value = target;
+    } else {
+      panX.value += delta * FOLLOW_EASE;
+      settled = false;
+    }
+  }
+  if (followTargetY !== null) {
+    const target = viewportH / 2 - (contentOffsetY + followTargetY) * props.zoom;
+    const delta = target - panY.value;
+    if (Math.abs(delta) < FOLLOW_EPS_PX) {
+      panY.value = target;
+    } else {
+      panY.value += delta * FOLLOW_EASE;
+      settled = false;
+    }
+  }
   requestRender();
+  if (!settled) {
+    followRaf = requestAnimationFrame(easeFollowStep);
+  }
+}
+function ensureFollowLoop(): void {
+  if (!followRaf) {
+    followRaf = requestAnimationFrame(easeFollowStep);
+  }
+}
+function scrollToContentY(y: number): void {
+  followTargetY = y;
+  ensureFollowLoop();
 }
 function getViewportWidth(): number {
   return viewportW;
 }
 function scrollToStart(): void {
+  followTargetX = null;
+  followTargetY = null;
   const anchor = (viewportW * props.scanlinePosition) / 100;
   panX.value = anchor - contentOffsetX * props.zoom;
   panY.value = 0;
@@ -347,17 +408,12 @@ function onWheel(e: WheelEvent): void {
   cancelAnimationFrame(momentumRaf);
   cancelAnimationFrame(moveRaf);
   moveRaf = 0;
+  suspendFollow();
   const scroller = scrollEl.value;
   if (!scroller) return;
   const oldZoom = props.zoom;
-  const linear = e.deltaY > 0 ? -0.1 : 0.1;
-  const multiplicative = oldZoom * (e.deltaY > 0 ? 1 / 1.1 : 1.1) - oldZoom;
-  const step = clamp(
-    oldZoom > 3 ? multiplicative : linear,
-    -WHEEL_STEP_MAX,
-    WHEEL_STEP_MAX,
-  );
-  const next = clampZoom(oldZoom + step);
+  // 乘性缩放（d3-zoom 模式）：exp(-ΔY·k)，deltaMode 归一化后限幅，任意倍率下手感一致
+  const next = clampZoom(oldZoom * Math.exp(-normalizeWheelDelta(e) * 0.0022));
   if (next === oldZoom) return;
   const rect = scroller.getBoundingClientRect();
   const anchorPx = e.clientX - rect.left;
@@ -368,6 +424,13 @@ function onWheel(e: WheelEvent): void {
   panX.value = anchorPx - (contentOffsetX + contentX) * next;
   panY.value = anchorPy - (contentOffsetY + contentY) * next;
   requestRender();
+}
+const WHEEL_DELTA_CLAMP = 240;
+function normalizeWheelDelta(e: WheelEvent): number {
+  let d = e.deltaY;
+  if (e.deltaMode === 1) d *= 16; // 行模式（Firefox 滚轮）
+  else if (e.deltaMode === 2) d *= scrollEl.value?.clientHeight || 800; // 页模式
+  return clamp(d, -WHEEL_DELTA_CLAMP, WHEEL_DELTA_CLAMP); // 抑制触控板惯性飞跳
 }
 let colorPrimary = "#3b82f6";
 let baseContentColor = "#52525b";
@@ -435,6 +498,10 @@ function screenToContentPoint(
 function hitTestCamera(mx: number, my: number): CameraZone | null {
   const r = cameraScreenRect();
   if (!r) return null;
+  // 取景矩形已覆盖整个视口时不再命中（否则满屏矩形会吞掉谱面拖拽）
+  if (r.x0 <= 0 && r.y0 <= 0 && r.x1 >= viewportW && r.y1 >= viewportH) {
+    return null;
+  }
   const { x0, x1, y0, y1 } = r;
   const nearL = Math.abs(mx - x0) <= CAMERA_HIT_PX;
   const nearR = Math.abs(mx - x1) <= CAMERA_HIT_PX;
@@ -569,7 +636,11 @@ function suppressClick(e: MouseEvent): void {
 function onPointerDown(e: PointerEvent): void {
   if (e.pointerType !== "mouse") return;
   if (e.button !== 0 && e.button !== 2) return;
-  if (props.playbackState === "playing") return; // 播放中由代码驱动平移
+  if (props.playbackState === "playing") {
+    suspendFollow(); // 手动接管：暂停垂直跟随
+  } else {
+    followTargetY = null;
+  }
   const scroller = scrollEl.value;
   if (!scroller) return;
   if (e.button === 0 && props.showCameraOverlay && props.cameraRect) {
@@ -695,7 +766,7 @@ function attachObserver(): void {
   resizeObserver.observe(scroller);
 }
 watch(
-  [scrollEl, () => props.scanlinePosition, () => props.snapPosition],
+  [scrollEl, () => props.scanlinePosition],
   () => {
     syncContentSize();
     refreshOverlayColors();
@@ -734,8 +805,10 @@ watch(
     () => props.flyOutDuration,
     () => props.showGlow,
     () => props.playheadX,
+    () => props.playheadY,
     () => props.glowRange,
     () => props.glowIntensity,
+    () => props.glowFullBand,
     () => props.tintColor,
     () => props.cameraRect,
   ],
@@ -764,12 +837,14 @@ onUnmounted(() => {
   cancelAnimationFrame(momentumRaf);
   cancelAnimationFrame(moveRaf);
   cancelAnimationFrame(renderRaf);
+  cancelAnimationFrame(followRaf);
   window.removeEventListener("click", suppressClick, true);
 });
 defineExpose({
   scrollEl,
   osmdEl,
   scrollToContentX,
+  scrollToContentY,
   getViewportWidth,
   scrollToStart,
   syncContentSize,

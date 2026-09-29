@@ -10,188 +10,81 @@ const props = defineProps<{
   running: boolean;
   countInText: string;
 }>();
+const SIZE = 320;
+const CENTER = SIZE / 2;
+const RADIUS = 140;
+const STROKE = 14;
+const GAP_DEG = 4;
 const PULSE_SEC = 0.22;
-const COLOR_REFRESH_FRAMES = 60;
-const MAX_FRAME_DT_SEC = 0.25;
-const wrapperRef = ref<HTMLDivElement>();
-const canvasRef = ref<HTMLCanvasElement>();
-const signatureText = computed(() => `${props.numerator}/${props.denominator}`);
-let ctx: CanvasRenderingContext2D | null = null;
+const OUTER_RADIUS = RADIUS + 10;
+const OUTER_CIRCUMFERENCE = 2 * Math.PI * OUTER_RADIUS;
 let rafId: number | null = null;
-let resizeObserver: ResizeObserver | null = null;
-let frameCount = 0;
-let cssWidth = 0;
-let cssHeight = 0;
+const progress = ref(0); // 0..1 当前拍内进度
+const currentBeat = ref(-1);
+const barProgress = ref(0); // 0..1 当前小节进度
+const silent = ref(false);
+const pulse = ref(1);
 let lastFrameAt = 0;
 let prefersReducedMotion = false;
-let suppressPulse = false;
-interface ThemeColors {
-  primary: string;
-  content: string;
-  dim: string;
-  base: string;
-}
-let colors: ThemeColors | null = null;
-function readColors(): ThemeColors {
-  const style = getComputedStyle(document.documentElement);
-  const v = (name: string): string =>
-    style.getPropertyValue(name).trim() || "currentColor";
+function polar(deg: number, radius: number): { x: number; y: number } {
+  const rad = ((deg - 90) * Math.PI) / 180;
   return {
-    primary: v("--color-primary"),
-    content: v("--color-base-content"),
-    dim: v("--color-base-300"),
-    base: v("--color-base-100"),
+    x: CENTER + radius * Math.cos(rad),
+    y: CENTER + radius * Math.sin(rad),
   };
 }
-function resizeCanvas(): void {
-  const canvas = canvasRef.value;
-  const wrapper = wrapperRef.value;
-  if (!canvas || !wrapper) return;
-  const dpr = window.devicePixelRatio || 1;
-  cssWidth = wrapper.clientWidth;
-  cssHeight = wrapper.clientHeight;
-  canvas.width = Math.max(1, Math.round(cssWidth * dpr));
-  canvas.height = Math.max(1, Math.round(cssHeight * dpr));
-  ctx = canvas.getContext("2d");
-  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
+function sectorPath(index: number, radius: number, width: number): string {
+  const start = (360 / props.numerator) * index + GAP_DEG / 2;
+  const end = (360 / props.numerator) * (index + 1) - GAP_DEG / 2;
+  const outerStart = polar(start, radius);
+  const outerEnd = polar(end, radius);
+  const innerEnd = polar(end, radius - width);
+  const innerStart = polar(start, radius - width);
+  const largeArc = end - start > 180 ? 1 : 0;
+  return [
+    `M ${outerStart.x.toFixed(2)} ${outerStart.y.toFixed(2)}`,
+    `A ${radius} ${radius} 0 ${largeArc} 1 ${outerEnd.x.toFixed(2)} ${outerEnd.y.toFixed(2)}`,
+    `L ${innerEnd.x.toFixed(2)} ${innerEnd.y.toFixed(2)}`,
+    `A ${radius - width} ${radius - width} 0 ${largeArc} 0 ${innerStart.x.toFixed(2)} ${innerStart.y.toFixed(2)}`,
+    "Z",
+  ].join(" ");
 }
-function pulseFactor(state: MetronomeVisualState | null): number {
-  if (!state || prefersReducedMotion || suppressPulse) return 1;
-  const elapsed = state.now - state.slotStart;
-  return 1 + 0.45 * Math.max(0, 1 - elapsed / PULSE_SEC);
-}
-function draw(): void {
-  const c = ctx;
-  if (!c) return;
-  c.clearRect(0, 0, cssWidth, cssHeight);
-  if (!colors || frameCount % COLOR_REFRESH_FRAMES === 0) colors = readColors();
-  frameCount += 1;
+const segments = computed(() =>
+  Array.from({ length: Math.max(1, props.numerator) }, (_, i) => ({
+    index: i,
+    path: sectorPath(i, RADIUS, STROKE),
+    progressPath: sectorPath(i, RADIUS, STROKE * 0.5),
+    accent: props.accents[i] ?? "medium",
+  })),
+);
+const segmentAngle = computed(() => 360 / Math.max(1, props.numerator));
+function sampleState(): void {
   const state = props.running ? props.getState() : null;
-  const numerator = Math.max(1, props.numerator);
-  const spb = Math.max(1, props.slotsPerBeat);
-  const padX = Math.min(36, cssWidth * 0.05);
-  const usable = Math.max(1, cssWidth - padX * 2);
-  const rowY = cssHeight * 0.48;
-  const trackH = 4;
-  const segment = usable / numerator;
-  const beatX = (i: number): number =>
-    numerator === 1 ? cssWidth / 2 : padX + segment * (i + 0.5);
-  const baseRadius = Math.max(
-    5,
-    Math.min(15, segment * 0.26, cssHeight * 0.16),
-  );
-  const pulse = pulseFactor(state);
-  const dim = state?.silent ? 0.5 : 1;
-  c.fillStyle = colors.dim;
-  c.globalAlpha = 0.4;
-  c.beginPath();
-  c.roundRect(padX, rowY - trackH / 2, usable, trackH, trackH / 2);
-  c.fill();
-  c.globalAlpha = 1;
-  if (state) {
-    const played = Math.min(1, Math.max(0, state.barProgress)) * usable;
-    if (played > 0.5) {
-      c.fillStyle = colors.primary;
-      c.globalAlpha = 0.5 * dim;
-      c.beginPath();
-      c.roundRect(padX, rowY - trackH / 2, played, trackH, trackH / 2);
-      c.fill();
-      c.globalAlpha = 1;
-    }
+  if (!state) {
+    currentBeat.value = -1;
+    progress.value = 0;
+    barProgress.value = 0;
+    silent.value = false;
+    pulse.value = 1;
+    return;
   }
-  if (spb > 1) {
-    const slotStep = segment / spb;
-    const subRadius = Math.max(2, baseRadius * 0.34);
-    const currentSlot = state ? state.beatIndex * spb + state.subIndex : -1;
-    for (let beat = 0; beat < numerator; beat++) {
-      for (let s = 1; s < spb; s++) {
-        const index = beat * spb + s;
-        const x = padX + segment * beat + slotStep * s;
-        const isCurrent = index === currentSlot;
-        c.beginPath();
-        c.arc(
-          x,
-          rowY,
-          isCurrent ? subRadius * pulse : subRadius,
-          0,
-          Math.PI * 2,
-        );
-        c.fillStyle = isCurrent ? colors.primary : colors.content;
-        c.globalAlpha = (isCurrent ? 0.85 : 0.22) * dim;
-        c.fill();
-        c.globalAlpha = 1;
-      }
-    }
-  }
-  for (let i = 0; i < numerator; i++) {
-    const accent = props.accents[i] ?? "medium";
-    const isCurrent = !!state && state.beatIndex === i;
-    const accentScale = accent === "strong" ? 1.3 : accent === "weak" ? 0.8 : 1;
-    const radius =
-      baseRadius * accentScale * (isCurrent ? Math.max(1, pulse) : 1);
-    const x = beatX(i);
-    if (isCurrent && !prefersReducedMotion && pulse > 1.02) {
-      const glow = c.createRadialGradient(x, rowY, 0, x, rowY, radius * 2.6);
-      glow.addColorStop(0, colors.primary);
-      glow.addColorStop(1, "transparent");
-      c.fillStyle = glow;
-      c.globalAlpha = (0.35 * (pulse - 1)) / 0.45;
-      c.beginPath();
-      c.arc(x, rowY, radius * 2.6, 0, Math.PI * 2);
-      c.fill();
-      c.globalAlpha = 1;
-    }
-    if (accent === "silent") {
-      c.beginPath();
-      c.arc(x, rowY, radius * 0.9, 0, Math.PI * 2);
-      c.strokeStyle = colors.content;
-      c.globalAlpha = (isCurrent ? 0.8 : 0.3) * dim;
-      c.lineWidth = 1.5;
-      c.stroke();
-      c.globalAlpha = 1;
-      continue;
-    }
-    const isPrimary = accent === "strong" || accent === "medium";
-    c.beginPath();
-    c.arc(x, rowY, radius * 0.9, 0, Math.PI * 2);
-    c.fillStyle = isPrimary ? colors.primary : colors.content;
-    c.globalAlpha =
-      (accent === "strong"
-        ? isCurrent
-          ? 1
-          : 0.85
-        : accent === "medium"
-          ? isCurrent
-            ? 0.9
-            : 0.5
-          : isCurrent
-            ? 0.7
-            : 0.3) * dim;
-    c.fill();
-    c.globalAlpha = 1;
-    if (isCurrent && prefersReducedMotion) {
-      c.beginPath();
-      c.arc(x, rowY, radius + 5, 0, Math.PI * 2);
-      c.strokeStyle = colors.primary;
-      c.globalAlpha = 0.85 * dim;
-      c.lineWidth = 2;
-      c.stroke();
-      c.globalAlpha = 1;
-    }
-  }
-  if (state?.silent) {
-    c.fillStyle = colors.base;
-    c.globalAlpha = 0.5;
-    c.fillRect(0, 0, cssWidth, cssHeight);
-    c.globalAlpha = 1;
+  currentBeat.value = state.beatIndex;
+  progress.value = Math.min(1, Math.max(0, state.beatProgress));
+  barProgress.value = Math.min(1, Math.max(0, state.barProgress));
+  silent.value = state.silent;
+  if (prefersReducedMotion) {
+    pulse.value = 1;
+  } else {
+    const elapsed = state.now - state.slotStart;
+    pulse.value = 1 + 0.45 * Math.max(0, 1 - elapsed / PULSE_SEC);
   }
 }
 function loop(timestamp: number): void {
-  const dt = lastFrameAt ? (timestamp - lastFrameAt) / 1000 : 0;
+  const dt = lastFrameAt ? timestamp - lastFrameAt : 0;
   lastFrameAt = timestamp;
-  suppressPulse = dt > MAX_FRAME_DT_SEC;
-  draw();
+  // 帧间隔异常（标签页切回）时抑制脉冲，避免视觉跳变
+  if (dt > 250) pulse.value = 1;
+  sampleState();
   rafId = requestAnimationFrame(loop);
 }
 function startLoop(): void {
@@ -204,66 +97,134 @@ function stopLoop(): void {
     cancelAnimationFrame(rafId);
     rafId = null;
   }
+  sampleState();
 }
 onMounted(() => {
   prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
-  resizeCanvas();
-  if (typeof ResizeObserver !== "undefined" && wrapperRef.value) {
-    resizeObserver = new ResizeObserver(() => resizeCanvas());
-    resizeObserver.observe(wrapperRef.value);
-  }
+  sampleState();
   if (props.running) startLoop();
 });
 watch(
   () => props.running,
   (running) => {
     if (running) startLoop();
-    else {
-      stopLoop();
-      draw();
-    }
+    else stopLoop();
   },
 );
 onBeforeUnmount(() => {
   stopLoop();
-  resizeObserver?.disconnect();
-  resizeObserver = null;
 });
 </script>
 <template>
-  <div class="flex flex-col gap-3">
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex items-baseline gap-2">
-        <span class="text-xl font-semibold tabular-nums leading-none">
-          {{ signatureText }}
-        </span>
-        <span class="text-[11px] tracking-wider text-base-content/40">
-          {{ $t("metronome.visual.signatureLabel") }}
-        </span>
-      </div>
-      <Transition
-        enter-active-class="transition duration-200"
-        enter-from-class="opacity-0 translate-y-1"
-        leave-active-class="transition duration-150"
-        leave-to-class="opacity-0"
-      >
-        <span
-          v-if="countInText"
-          class="badge badge-warning badge-sm font-medium tabular-nums"
+  <div ref="wrapperRef" class="relative w-full flex justify-center">
+    <div
+      class="relative aspect-square w-60 sm:w-72 lg:w-80 max-w-full"
+      role="img"
+      :aria-label="$t('metronome.visual.ariaLabel')"
+    >
+      <svg viewBox="0 0 320 320" class="absolute inset-0 h-full w-full">
+        <g
+          :style="{
+            transform: `scale(${currentBeat >= 0 && running ? pulse : 1})`,
+            transformOrigin: '160px 160px',
+            opacity: running ? 1 : 0.6,
+          }"
         >
-          {{ countInText }}
-        </span>
-      </Transition>
+          <circle
+            :cx="CENTER"
+            :cy="CENTER"
+            :r="RADIUS - STROKE / 2"
+            fill="none"
+            class="stroke-base-content/10"
+            :stroke-width="STROKE"
+          />
+          <g v-for="seg in segments" :key="seg.index">
+            <path
+              :d="seg.path"
+              :class="
+                seg.accent === 'strong' || seg.accent === 'medium'
+                  ? 'fill-primary'
+                  : 'fill-base-content'
+              "
+              :style="{
+                opacity:
+                  seg.accent === 'silent'
+                    ? 0
+                    : currentBeat === seg.index && running
+                      ? seg.accent === 'strong'
+                        ? 0.95
+                        : 0.7
+                      : seg.accent === 'strong'
+                        ? 0.3
+                        : seg.accent === 'medium'
+                          ? 0.25
+                          : 0.15,
+                transformOrigin: '160px 160px',
+              }"
+            />
+            <circle
+              v-if="seg.accent === 'silent'"
+              :cx="polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).x"
+              :cy="polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).y"
+              r="4"
+              fill="none"
+              class="stroke-base-content/40"
+              stroke-width="2"
+            />
+            <!-- 当前拍内进度弧 -->
+            <path
+              v-if="currentBeat === seg.index && running && progress > 0.01"
+              :d="seg.progressPath"
+              class="fill-primary"
+              :style="{ opacity: 0.35 * progress }"
+            />
+          </g>
+        </g>
+        <!-- 小节进度：外圈细环 -->
+        <circle
+          :cx="CENTER"
+          :cy="CENTER"
+          :r="OUTER_RADIUS"
+          fill="none"
+          class="stroke-base-content/10"
+          stroke-width="2"
+        />
+        <circle
+          v-if="running && barProgress > 0.005"
+          :cx="CENTER"
+          :cy="CENTER"
+          :r="OUTER_RADIUS"
+          fill="none"
+          class="stroke-primary/60"
+          stroke-width="2"
+          stroke-linecap="round"
+          :stroke-dasharray="OUTER_CIRCUMFERENCE"
+          :stroke-dashoffset="OUTER_CIRCUMFERENCE * (1 - barProgress)"
+          :transform="`rotate(-90 ${CENTER} ${CENTER})`"
+        />
+      </svg>
+      <!-- 中央插槽：BPM 大数字 + 播放按钮 -->
+      <div
+        class="absolute inset-0 flex flex-col items-center justify-center"
+        :class="{ 'opacity-60': silent }"
+      >
+        <slot></slot>
+      </div>
     </div>
-    <div ref="wrapperRef" class="h-32 sm:h-40 w-full">
-      <canvas
-        ref="canvasRef"
-        class="h-full w-full"
-        role="img"
-        :aria-label="$t('metronome.visual.ariaLabel')"
-      />
-    </div>
+    <Transition
+      enter-active-class="transition duration-200"
+      enter-from-class="opacity-0 translate-y-1"
+      leave-active-class="transition duration-150"
+      leave-to-class="opacity-0"
+    >
+      <span
+        v-if="countInText"
+        class="absolute top-2 badge badge-warning badge-sm font-medium tabular-nums"
+      >
+        {{ countInText }}
+      </span>
+    </Transition>
   </div>
 </template>

@@ -6,11 +6,23 @@ import { Icon } from "@/components/Icon";
 import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import { useTapTempo } from "../composables/useTapTempo";
-import { BPM_MAX, BPM_MIN } from "../types";
+import BeatVisualizer from "./BeatVisualizer.vue";
+import {
+  BPM_MAX,
+  BPM_MIN,
+  type AccentLevel,
+  type MetronomeVisualState,
+} from "../types";
 const props = defineProps<{
   bpm: number;
   isPlaying: boolean;
   starting: boolean;
+  getState: () => MetronomeVisualState | null;
+  numerator: number;
+  denominator: 2 | 4 | 8 | 16;
+  slotsPerBeat: number;
+  accents: AccentLevel[];
+  countInText: string;
 }>();
 const emit = defineEmits<{
   "update:bpm": [value: number];
@@ -78,61 +90,19 @@ function step(delta: number): void {
 }
 </script>
 <template>
-  <div class="flex flex-col gap-3">
-    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-      <div class="justify-self-start flex items-center gap-1.5">
-        <button
-          type="button"
-          class="btn btn-sm btn-circle btn-ghost"
-          :aria-label="$t('metronome.tempo.decrease')"
-          @click="step(-1)"
-        >
-          <Icon name="minus" :size="16" />
-        </button>
-        <button
-          v-if="!editing"
-          type="button"
-          class="group flex flex-col items-center rounded-lg px-2 transition hover:bg-base-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          :aria-label="$t('metronome.tempo.bpmAria')"
-          @click="beginEdit"
-        >
-          <span
-            ref="readoutRef"
-            class="inline-block text-4xl sm:text-5xl font-bold tabular-nums leading-none tracking-tight"
-          >
-            {{ bpm }}
-          </span>
-          <span
-            class="mt-0.5 text-[10px] font-medium uppercase tracking-widest text-base-content/40 transition group-hover:text-base-content/60"
-          >
-            BPM
-          </span>
-        </button>
-        <input
-          v-else
-          ref="inputRef"
-          v-model="draft"
-          type="text"
-          inputmode="numeric"
-          class="input input-bordered w-24 h-auto py-1 text-4xl font-bold tabular-nums"
-          :aria-label="$t('metronome.tempo.bpmAria')"
-          @blur="commitEdit"
-          @keydown.enter.prevent="commitEdit"
-          @keydown.esc.prevent="cancelEdit"
-        />
-        <button
-          type="button"
-          class="btn btn-sm btn-circle btn-ghost"
-          :aria-label="$t('metronome.tempo.increase')"
-          @click="step(1)"
-        >
-          <Icon name="plus" :size="16" />
-        </button>
-      </div>
-
+  <div class="flex flex-col items-center gap-4">
+    <BeatVisualizer
+      :get-state="getState"
+      :numerator="numerator"
+      :denominator="denominator"
+      :slots-per-beat="slotsPerBeat"
+      :accents="accents"
+      :running="isPlaying"
+      :count-in-text="countInText"
+    >
       <button
         type="button"
-        class="btn btn-lg btn-circle btn-primary shadow-lg transition-transform hover:scale-105 active:scale-95"
+        class="btn btn-lg btn-circle btn-primary shadow-lg transition-transform hover:scale-105 active:scale-95 mb-2"
         :class="{ 'btn-outline': isPlaying }"
         :disabled="starting"
         :aria-label="isPlaying ? $t('metronome.stop') : $t('metronome.start')"
@@ -144,10 +114,60 @@ function step(delta: number): void {
           :class="{ 'ml-0.5': !isPlaying }"
         />
       </button>
-      <div class="justify-self-end flex flex-col items-end gap-1">
+      <button
+        v-if="!editing"
+        type="button"
+        class="group flex flex-col items-center rounded-lg px-2 transition hover:bg-base-content/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        :aria-label="$t('metronome.tempo.bpmAria')"
+        @click="beginEdit"
+      >
+        <span
+          ref="readoutRef"
+          class="inline-block text-6xl sm:text-7xl font-bold tabular-nums leading-none tracking-tight"
+        >
+          {{ bpm }}
+        </span>
+        <span
+          class="mt-1 text-[10px] font-medium uppercase tracking-widest text-base-content/40 transition group-hover:text-base-content/60"
+        >
+          BPM
+        </span>
+      </button>
+      <input
+        v-else
+        ref="inputRef"
+        v-model="draft"
+        type="text"
+        inputmode="numeric"
+        class="input input-bordered w-28 h-auto py-1 text-5xl font-bold tabular-nums"
+        :aria-label="$t('metronome.tempo.bpmAria')"
+        @blur="commitEdit"
+        @keydown.enter.prevent="commitEdit"
+        @keydown.esc.prevent="cancelEdit"
+      />
+    </BeatVisualizer>
+
+    <div class="w-full max-w-md flex flex-col gap-2">
+      <RangeSlider
+        :model-value="bpm"
+        :min="BPM_MIN"
+        :max="BPM_MAX"
+        :step="1"
+        :aria-label="$t('metronome.tempo.bpmAria')"
+        @update:model-value="onSlide"
+      />
+      <div class="flex items-center justify-center gap-2">
         <button
           type="button"
-          class="btn btn-sm gap-1.5 select-none"
+          class="btn btn-sm btn-circle btn-ghost min-h-11 h-11 w-11"
+          :aria-label="$t('metronome.tempo.decrease')"
+          @click="step(-1)"
+        >
+          <Icon name="minus" :size="16" />
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm gap-1.5 select-none min-h-11"
           :class="pulseActive ? 'btn-primary' : 'btn-outline'"
           :aria-label="$t('metronome.tempo.tap')"
           @pointerdown.prevent="beginHold"
@@ -158,18 +178,18 @@ function step(delta: number): void {
           <Icon name="clock" :size="14" />
           {{ $t("metronome.tempo.tap") }}
         </button>
-        <span class="h-4 text-[11px] text-base-content/40">
-          {{ tapHint }}
-        </span>
+        <button
+          type="button"
+          class="btn btn-sm btn-circle btn-ghost min-h-11 h-11 w-11"
+          :aria-label="$t('metronome.tempo.increase')"
+          @click="step(1)"
+        >
+          <Icon name="plus" :size="16" />
+        </button>
       </div>
+      <span class="h-4 text-center text-[11px] text-base-content/40">
+        {{ tapHint }}
+      </span>
     </div>
-    <RangeSlider
-      :model-value="bpm"
-      :min="BPM_MIN"
-      :max="BPM_MAX"
-      :step="1"
-      :aria-label="$t('metronome.tempo.bpmAria')"
-      @update:model-value="onSlide"
-    />
   </div>
 </template>

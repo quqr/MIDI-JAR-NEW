@@ -69,7 +69,6 @@ const MDI_TO_ICON: Record<string, string> = {
   "mdi-tune-vertical": "tuner",
   "mdi-music-note-eighth": "music-note",
   "mdi-cube-outline": "layers",
-  "mdi-lead-sheet": "lead-sheet",
   "mdi-metronome": "metronome",
   "mdi-puzzle": "plugin",
 };

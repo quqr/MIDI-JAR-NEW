@@ -1,6 +1,6 @@
 import { computed, ref, watch } from "vue";
-import { useSamplerService } from "./useSamplerService";
-import { useSamplerStore } from "@/stores/sampler";
+import { useVstAudio } from "./useVstAudio";
+import { useVstStore } from "@/stores/vst";
 import { generateQuestion } from "@/utils/chordQuiz/generator";
 import type { QuizMode, QuizQuestion, QuizSettings, QuizStats } from "@/types";
 import { DEFAULT_QUIZ_SETTINGS } from "@/types";
@@ -67,8 +67,8 @@ export function useChordQuiz() {
   const stats = ref<QuizStats>(emptyStats());
   const sessionDone = ref(false);
   let questionStart = 0;
-  const samplerService = useSamplerService();
-  const samplerStore = useSamplerStore();
+  const vstAudio = useVstAudio();
+  const vstStore = useVstStore();
   watch(
     settings,
     (value) => {
@@ -167,12 +167,12 @@ export function useChordQuiz() {
     }
   }
   function playQuestion(): boolean {
-    if (!samplerStore.soundEnabled || !samplerStore.isReady) return false;
+    if (!vstStore.soundEnabled || !vstStore.canSound) return false;
     const current = questions.value[questionIndex.value];
     if (!current) return false;
-    samplerService.stopAllNotes();
+    vstAudio.stopAllNotes();
     for (const midi of current.playMidi) {
-      samplerService.playNote(midi, 100, 1100);
+      vstAudio.playNote(midi, 100, 1100);
     }
     return true;
   }

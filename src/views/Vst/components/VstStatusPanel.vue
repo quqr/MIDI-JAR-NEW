@@ -26,9 +26,7 @@ const toneSourceHint = computed(() => {
   const source = props.toneSource;
   return source === "vst"
     ? t("vst.toneSourceHintVst")
-    : source === "sampler"
-      ? t("vst.toneSourceHintSampler")
-      : t("vst.toneSourceHintNone");
+    : t("vst.toneSourceHintNone");
 });
 const stateDot = computed<"success" | "error" | "neutral">(() =>
   isRunning.value ? "success" : isError.value ? "error" : "neutral",

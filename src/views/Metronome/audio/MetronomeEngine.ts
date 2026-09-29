@@ -1,4 +1,4 @@
-import { initializeAudioContext } from "@/services/sampler/AudioContextService";
+import * as Tone from "tone";
 import {
   slotsPerBeatOf,
   type ClickKind,
@@ -43,7 +43,8 @@ export class MetronomeEngine {
   async start(): Promise<void> {
     if (this.statusValue !== "idle") return;
     this.statusValue = "starting";
-    const base = await initializeAudioContext();
+    await Tone.start();
+    const base = Tone.getContext().rawContext;
     const ctx = base as unknown as AudioContext;
     if (ctx.state !== "running") {
       try {
