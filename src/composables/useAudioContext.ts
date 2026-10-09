@@ -31,9 +31,3 @@ export function ensureAudioReady(): void {
     document.addEventListener("touchstart", startAudio, { once: true });
   }
 }
-export function useAudioContext() {
-  return {
-    audioReady,
-    ensureAudioReady,
-  };
-}
