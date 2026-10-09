@@ -12,7 +12,7 @@
         >
           {{ t("WaterfallPiano.bgImageClear") }}
         </button>
-        <button class="btn btn-xs btn-neutral" @click="fileInput?.click()">
+        <button class="btn btn-xs btn-neutral" @click="pickImage">
           {{ t("WaterfallPiano.bgImageChoose") }}
         </button>
       </div>
@@ -26,33 +26,26 @@
     <p class="text-xs text-base-content/60">
       {{ t("WaterfallPiano.backgroundImageHint") }}
     </p>
-    <input
-      ref="fileInput"
-      type="file"
-      accept="image/*"
-      class="hidden"
-      @change="onFileChange"
-    />
   </div>
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useFilePicker } from "@/composables/useFilePicker";
 import { useWaterfallPianoStore } from "../stores/WaterfallPiano";
 const { t } = useI18n();
 const store = useWaterfallPianoStore();
-const fileInput = ref<HTMLInputElement | null>(null);
+const { openFile } = useFilePicker();
 const imageUrl = computed(
   () => store.settings.background.backgroundImage ?? "",
 );
 function clearImage(): void {
   store.updateSetting("background", "backgroundImage", undefined);
 }
-function onFileChange(e: Event): void {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = ""; // 允许重复选择同一文件
-  if (!file) return;
+// 统一走 useFilePicker：Tauri 下弹原生对话框，浏览器走标准 file input
+async function pickImage(): Promise<void> {
+  const picked = await openFile("image/*");
+  if (!picked) return;
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -72,6 +65,6 @@ function onFileChange(e: Event): void {
     };
     img.src = reader.result as string;
   };
-  reader.readAsDataURL(file);
+  reader.readAsDataURL(new Blob([picked.data]));
 }
 </script>

@@ -35,7 +35,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
-import { cssColorToHex, getLuminance } from "@/helpers/color";
+import { cssColorToHex, getLuminance, readCssVar } from "@/helpers/color";
 interface ThemeColorOption {
   value: string;
   label: string;
@@ -134,10 +134,7 @@ const lightColors = new Set([
 ]);
 function resolveTokenHex(value: string): string | null {
   try {
-    if (typeof document === "undefined") return null;
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue(`--color-${value}`)
-      .trim();
+    const raw = readCssVar(`--color-${value}`, "");
     if (!raw) return null;
     const hex = cssColorToHex(raw);
     return hex.toLowerCase().startsWith("#") ? hex : null;

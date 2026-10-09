@@ -7,6 +7,7 @@ import type { KeyboardSettings } from "@/types/settings";
 import { Icon } from "@/components/Icon";
 import { extractNotes, exportMidiBytes, toArrayBuffer } from "./abcjsAdapter";
 import { countTunes, isLikelyTune, normalizeSource } from "./abcSource";
+import { midiToNoteName } from "@/helpers/note";
 import { MAX_ABC_LENGTH, ACCEPT_ABC, DEFAULT_ABC } from "./constants";
 import { useAbcPlayer } from "./composables/useAbcPlayer";
 import AbcEditor from "./components/AbcEditor.vue";
@@ -47,26 +48,11 @@ const keyboardRange = computed(() => {
   // 对齐到八度边界，键盘才不会半截截断
   const fromMidi = Math.floor(floorLo / 12) * 12;
   const toMidi = Math.min(127, Math.ceil((ceilHi + 1) / 12) * 12 - 1);
-  return { from: midiName(fromMidi), to: midiName(toMidi) };
+  return { from: midiName(fromMidi) ?? "C3", to: midiName(toMidi) ?? "B4" };
 });
 
-function midiName(midi: number): string {
-  const names = [
-    "C",
-    "C#",
-    "D",
-    "D#",
-    "E",
-    "F",
-    "F#",
-    "G",
-    "G#",
-    "A",
-    "A#",
-    "B",
-  ];
-  const pc = ((midi % 12) + 12) % 12;
-  return `${names[pc]}${Math.floor(midi / 12) - 1}`;
+function midiName(midi: number): string | null {
+  return midiToNoteName(midi);
 }
 
 const keyboardSettings = computed<KeyboardSettings>(() => ({

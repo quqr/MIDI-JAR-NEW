@@ -1,28 +1,12 @@
 import { A4_MIN, A4_MAX, A4_DEFAULT } from "../types";
-const NOTE_NAMES = [
-  "C",
-  "C#",
-  "D",
-  "D#",
-  "E",
-  "F",
-  "F#",
-  "G",
-  "G#",
-  "A",
-  "A#",
-  "B",
-] as const;
+
+// 音名转换统一走 helpers/note.ts 的唯一实现，此处 re-export 保持既有导入路径
+import { midiToNoteName } from "@/helpers/note";
+export { midiToNoteName };
+
 export function frequencyToMidi(freq: number, a4: number): number {
   if (freq <= 0 || a4 <= 0) return NaN;
   return 69 + 12 * Math.log2(freq / a4);
-}
-export function midiToNoteName(midi: number): string | null {
-  const rounded = Math.round(midi);
-  if (rounded < 0) return null;
-  const octave = Math.floor(rounded / 12) - 1;
-  const pitchClass = ((rounded % 12) + 12) % 12;
-  return `${NOTE_NAMES[pitchClass]}${octave}`;
 }
 export function midiToFrequency(midi: number, a4: number): number {
   return a4 * Math.pow(2, (midi - 69) / 12);

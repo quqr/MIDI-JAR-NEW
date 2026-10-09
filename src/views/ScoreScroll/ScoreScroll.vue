@@ -10,6 +10,7 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useFilePicker } from "@/composables/useFilePicker";
+import { readCssVar } from "@/helpers/color";
 import VideoExportOverlay from "@/components/common/VideoExportOverlay.vue";
 import { useThemeStore } from "@/stores/theme";
 import { useOsmd } from "./composables/useOsmd";
@@ -148,13 +149,10 @@ function onExportVideo(): void {
   void startVideoExport();
 }
 function resolveExportColors() {
-  const cs = getComputedStyle(document.documentElement);
-  const color = (name: string, fallback: string): string =>
-    cs.getPropertyValue(name).trim() || fallback;
   return {
-    scanlineColor: color("--color-primary", "#3b82f6"),
-    baseColor: color("--color-base-300", "#d4d4d8"),
-    dotColor: color("--color-base-content", "#52525b"),
+    scanlineColor: readCssVar("--color-primary", "#3b82f6"),
+    baseColor: readCssVar("--color-base-300", "#d4d4d8"),
+    dotColor: readCssVar("--color-base-content", "#52525b"),
   };
 }
 async function startVideoExport(): Promise<void> {

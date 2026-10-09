@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import Icon from "@/components/Icon/Icon.vue";
-import type { IconName } from "@/components/Icon/types";
+import { mapMdiToIcon } from "@/components/Icon/mdi-map";
 defineProps<{
   to: string;
   settingsTo?: string;
@@ -58,22 +58,4 @@ defineProps<{
   description?: string;
   icon: string;
 }>();
-const MDI_TO_ICON: Record<string, string> = {
-  "mdi-piano": "piano",
-  "mdi-help-circle-outline": "help-circle",
-  "mdi-circle-outline": "circle",
-  "mdi-circle-of-fifths": "circle-of-fifths",
-  "mdi-book-open-page-variant": "book",
-  "mdi-swap-horizontal": "swap",
-  "mdi-bug": "bug",
-  "mdi-tune-vertical": "tuner",
-  "mdi-music-note-eighth": "music-note",
-  "mdi-cube-outline": "layers",
-  "mdi-metronome": "metronome",
-  "mdi-puzzle": "plugin",
-  "mdi-file-music-outline": "file-music",
-};
-function mapMdiToIcon(mdiName: string): IconName {
-  return (MDI_TO_ICON[mdiName] || "home") as IconName;
-}
 </script>

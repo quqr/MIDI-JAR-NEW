@@ -13,7 +13,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { Renderer } from "vexflow";
-import { formatSharpsFlats } from "@/helpers";
+import { formatSharpsFlats, readCssVar } from "@/helpers";
 import { debounce } from "@/helpers/debounce";
 import type { NotationProps } from "./types";
 import {
@@ -161,9 +161,7 @@ function oklchToRgb(oklchString: string): string {
   return `rgb(${r},${g},${b})`;
 }
 function updateNoteAndStaveColor() {
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--color-base-content")
-    .trim();
+  const raw = readCssVar("--color-base-content", "");
   const color = oklchToRgb(raw);
   style.value.staffLineColor = color;
   style.value.noteColor = color;

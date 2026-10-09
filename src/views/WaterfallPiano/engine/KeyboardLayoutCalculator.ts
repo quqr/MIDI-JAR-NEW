@@ -1,8 +1,8 @@
 import type { KeyboardConfig } from "../types";
+import { noteNameToMidi } from "@/helpers/note";
 import {
   midiToNoteName,
   midiToPitchClass,
-  noteNameToMidi,
   NARROW_BREAKPOINT,
   KEYBOARD_RANGES,
   NARROW_RANGE,
@@ -124,8 +124,8 @@ export class KeyboardLayoutCalculator {
   static rangeFromConfig(config: KeyboardConfig): { from: number; to: number } {
     if (config.range === "custom") {
       return {
-        from: noteNameToMidi(config.customFrom || "A0"),
-        to: noteNameToMidi(config.customTo || "C8"),
+        from: noteNameToMidi(config.customFrom || "A0") ?? 60,
+        to: noteNameToMidi(config.customTo || "C8") ?? 60,
       };
     }
     const r = KEYBOARD_RANGES[config.range];

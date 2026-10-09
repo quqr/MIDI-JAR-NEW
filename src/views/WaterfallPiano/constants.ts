@@ -136,31 +136,5 @@ export const PLAYBACK_SPEED = {
   decimals: 1,
 } as const;
 export const NARROW_RANGE = { from: 36, to: 84 };
-const NOTE_NAMES = [
-  "C",
-  "C#",
-  "D",
-  "D#",
-  "E",
-  "F",
-  "F#",
-  "G",
-  "G#",
-  "A",
-  "A#",
-  "B",
-];
-export function midiToNoteName(midi: number): string {
-  const octave = Math.floor(midi / 12) - 1;
-  return NOTE_NAMES[midi % 12] + octave;
-}
-export function noteNameToMidi(name: string): number {
-  const match = name.match(/^([A-G]#?)(-?\d+)$/);
-  if (!match) return 60;
-  const idx = NOTE_NAMES.indexOf(match[1]);
-  if (idx < 0) return 60;
-  return (parseInt(match[2], 10) + 1) * 12 + idx;
-}
-export function midiToPitchClass(midi: number): string {
-  return NOTE_NAMES[midi % 12];
-}
+// 音名转换统一走 helpers/note.ts 的唯一实现，此处 re-export 保持既有导入路径
+export { midiToNoteName, midiToPitchClass } from "@/helpers/note";

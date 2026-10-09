@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RENDER_DEBOUNCE_MS } from "../constants";
+import { readCssVar } from "@/helpers/color";
 import { renderAbcTune } from "../abcjsAdapter";
 
 const { t } = useI18n();
@@ -17,11 +18,9 @@ const failed = ref(false);
 const isEmpty = computed(() => props.source.trim().length === 0);
 
 // abcjs 不会跟随 daisyUI 主题，须读实际生效的 CSS 变量
-const foreground = computed(() => {
-  if (typeof document === "undefined") return "#000000";
-  const cs = getComputedStyle(document.documentElement);
-  return cs.getPropertyValue("--color-base-content").trim() || "#000000";
-});
+const foreground = computed(() =>
+  readCssVar("--color-base-content", "#000000"),
+);
 
 function render(): void {
   if (!target.value) return;

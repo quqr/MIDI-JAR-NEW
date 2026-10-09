@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from "vue";
+import { readCssVar } from "@/helpers/color";
 const clipHold = ref(0);
 const props = defineProps<{
   analyser: AnalyserNode | null;
@@ -32,9 +33,7 @@ let barBinRanges: { start: number; end: number }[] = [];
 let frameCount = 0;
 let colors: ThemeColors | null = null;
 function readColors(): ThemeColors {
-  const style = getComputedStyle(document.documentElement);
-  const v = (name: string): string =>
-    style.getPropertyValue(name).trim() || "currentColor";
+  const v = (name: string): string => readCssVar(name, "currentColor");
   return {
     bar: v("--color-primary"),
     barPeak: v("--color-primary-content"),

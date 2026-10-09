@@ -1,23 +1,9 @@
 import type { KeyboardConfig, KeyLabel } from "@/views/WaterfallPiano/types";
 import type { KeyboardSettings } from "@/types/settings";
 import { getThemeColors } from "@/views/WaterfallPiano/config/pianoThemes";
-const PITCH_CLASS_NAMES = [
-  "C",
-  "C#",
-  "D",
-  "D#",
-  "E",
-  "F",
-  "F#",
-  "G",
-  "G#",
-  "A",
-  "A#",
-  "B",
-];
-export function midiToPitchClass(midi: number): string {
-  return PITCH_CLASS_NAMES[((midi % 12) + 12) % 12];
-}
+// 音名转换统一走 helpers/note.ts 的唯一实现
+export { midiToPitchClass } from "@/helpers/note";
+
 const BASE_PITCH_CLASS: Record<string, number> = {
   C: 0,
   D: 2,

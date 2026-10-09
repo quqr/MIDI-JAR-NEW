@@ -37,7 +37,7 @@ import { computed } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
-import type { IconName } from "@/components/Icon/types";
+import { mapMdiToIcon } from "@/components/Icon/mdi-map";
 interface Crumb {
   title: string;
   icon?: string;
@@ -46,20 +46,6 @@ interface Crumb {
 }
 const route = useRoute();
 const { t } = useI18n();
-const MDI_TO_ICON: Record<string, string> = {
-  "mdi-home": "home",
-  "mdi-music-note": "music",
-  "mdi-piano": "piano",
-  "mdi-dictionary": "dictionary",
-  "mdi-settings": "settings",
-  "mdi-circle-of-fifths": "circle-of-fifths",
-  "mdi-metronome": "metronome",
-  "mdi-plugin": "plugin",
-  "mdi-file-music-outline": "file-music",
-};
-function mapMdiToIcon(mdiName: string): IconName {
-  return (MDI_TO_ICON[mdiName] || "home") as IconName;
-}
 const allCrumbs = computed<Crumb[]>(() => {
   const result: Crumb[] = [];
   result.push({

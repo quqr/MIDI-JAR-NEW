@@ -33,26 +33,20 @@
       >
         {{ t("WaterfallPiano.library.files") }}
       </h3>
-      <label class="btn btn-sm btn-outline w-full justify-start">
+      <button
+        class="btn btn-sm btn-outline w-full justify-start"
+        @click="pickMidi"
+      >
         <Icon name="midi" :size="14" />
         {{ t("WaterfallPiano.midiDrawer.loadFile") }}
-        <input
-          type="file"
-          accept=".mid,.midi"
-          class="hidden"
-          @change="(e) => onFileSelect(e, 'midi')"
-        />
-      </label>
-      <label class="btn btn-sm btn-outline w-full justify-start">
+      </button>
+      <button
+        class="btn btn-sm btn-outline w-full justify-start"
+        @click="pickMusicXml"
+      >
         <Icon name="book" :size="14" />
         {{ t("WaterfallPiano.library.loadMusicXml") }}
-        <input
-          type="file"
-          accept=".musicxml,.xml,.mxl"
-          class="hidden"
-          @change="(e) => onFileSelect(e, 'musicxml')"
-        />
-      </label>
+      </button>
       <p v-if="fileName" class="text-xs text-base-content/60 truncate">
         {{ fileName }}
       </p>
@@ -131,6 +125,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
+import { useFilePicker } from "@/composables/useFilePicker";
 import type { MidiTrackInfo } from "../types";
 import type { NoteBlockMode } from "../engine/NoteBlockSystem";
 const props = defineProps<{
@@ -150,17 +145,16 @@ const emit = defineEmits<{
   (e: "toggle-loop"): void;
 }>();
 const { t } = useI18n();
-function onFileSelect(e: Event, kind: "midi" | "musicxml") {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (file) {
-    if (kind === "midi") {
-      emit("load-midi", file);
-    } else {
-      emit("load-music-xml", file);
-    }
-  }
-  input.value = "";
+const { openFile } = useFilePicker();
+
+// 统一走 useFilePicker：Tauri 下弹原生对话框，浏览器走标准 file input
+async function pickMidi(): Promise<void> {
+  const picked = await openFile(".mid,.midi");
+  if (picked) emit("load-midi", new File([picked.data], picked.name));
+}
+async function pickMusicXml(): Promise<void> {
+  const picked = await openFile(".musicxml,.xml,.mxl");
+  if (picked) emit("load-music-xml", new File([picked.data], picked.name));
 }
 function onTrackToggle(index: number) {
   const current = [...props.selectedTracks];

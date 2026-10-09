@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { ACCENT_CYCLE, type AccentLevel } from "../types";
+import { readCssVar } from "@/helpers/color";
 const props = defineProps<{
   accents: AccentLevel[];
   currentBeat: number;
@@ -32,9 +33,7 @@ interface ThemeColors {
 }
 let colors: ThemeColors | null = null;
 function readColors(): ThemeColors {
-  const style = getComputedStyle(document.documentElement);
-  const v = (name: string): string =>
-    style.getPropertyValue(name).trim() || "currentColor";
+  const v = (name: string): string => readCssVar(name, "currentColor");
   return {
     primary: v("--color-primary"),
     content: v("--color-base-content"),

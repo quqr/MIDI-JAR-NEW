@@ -257,6 +257,18 @@ export function darkenColor(hex: string, amount: number): string {
     b: Math.max(0, b * (1 - amount)),
   });
 }
+export function readCssVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  try {
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim();
+    return raw || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function readDaisyUiColor(varName: string): string | null {
   if (typeof document === "undefined") return null;
   const el = document.createElement("div");
@@ -272,9 +284,7 @@ export function readDaisyUiColor(varName: string): string | null {
     const b = parseInt(rgbMatch[3]);
     return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
   }
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue(varName)
-    .trim();
+  const raw = readCssVar(varName, "");
   const oklchMatch = raw.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
   if (oklchMatch) {
     return oklchToHex(
@@ -315,9 +325,7 @@ export function getDaisyUIColor(colorName: DaisyUIColorName): string {
     if (typeof document === "undefined") {
       return getDaisyUiDefaultColor(colorName);
     }
-    const computedStyle = getComputedStyle(document.documentElement);
-    const cssVar = `--color-${colorName}`;
-    const color = computedStyle.getPropertyValue(cssVar).trim();
+    const color = readCssVar(`--color-${colorName}`, "");
     if (!color) return getDaisyUiDefaultColor(colorName);
     return cssColorToHex(color);
   } catch {
