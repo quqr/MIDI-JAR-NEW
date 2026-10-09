@@ -13,5 +13,6 @@ src-tauri/dev-server-port
 /midi-jar-ui-refactor
 /.tmp
 /plans
-/test
 src-tauri/Cargo.lock
+/midi-jar-tools-redesign
+CONTEXT.md
