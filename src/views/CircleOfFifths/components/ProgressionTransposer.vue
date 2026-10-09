@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
 import { Icon } from "@/components/Icon";
+import { createTimerGroup } from "@/shared/timers";
 import {
   keyDisplayName,
   parseProgression,
@@ -53,7 +54,7 @@ const isIdentity = computed(
     props.sourceMode === props.targetMode,
 );
 const copied = ref(false);
-let copiedTimer: number | undefined;
+const copiedTimers = createTimerGroup();
 async function copyResult(): Promise<void> {
   const text = result.value
     ?.filter((token) => token.valid)
@@ -63,8 +64,8 @@ async function copyResult(): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
     copied.value = true;
-    window.clearTimeout(copiedTimer);
-    copiedTimer = window.setTimeout(() => {
+    copiedTimers.clearAll();
+    copiedTimers.set(() => {
       copied.value = false;
     }, 1400);
   } catch {}

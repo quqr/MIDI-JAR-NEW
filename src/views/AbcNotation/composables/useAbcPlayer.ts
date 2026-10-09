@@ -1,5 +1,6 @@
 import { onUnmounted, ref } from "vue";
 import { useVstAudio } from "@/composables/useVstAudio";
+import { createTimerGroup } from "@/shared/timers";
 import type { AbcNote } from "../types";
 
 /**
@@ -13,16 +14,10 @@ export function useAbcPlayer() {
   const isPlaying = ref(false);
   /** 当前高亮的 MIDI 音高；播放结束或停止后回null */
   const currentMidi = ref<number | null>(null);
-  const highlightTimers = new Set<ReturnType<typeof setTimeout>>();
-  let endTimer: ReturnType<typeof setTimeout> | null = null;
+  const timers = createTimerGroup();
 
   function clearTimers(): void {
-    for (const timer of highlightTimers) clearTimeout(timer);
-    highlightTimers.clear();
-    if (endTimer != null) {
-      clearTimeout(endTimer);
-      endTimer = null;
-    }
+    timers.clearAll();
   }
 
   function stop(): void {
@@ -54,21 +49,15 @@ export function useAbcPlayer() {
     }
 
     // 高亮推进：同一起始秒的多个音（和弦）只取音高最低者，避免闪烁顺序随机
-    let lastMidi: number | null = null;
     for (const n of notes) {
-      const timer = setTimeout(() => {
-        highlightTimers.delete(timer);
+      timers.set(() => {
         currentMidi.value = n.midi;
-        lastMidi = n.midi;
       }, n.startSec * 1000);
-      highlightTimers.add(timer);
     }
 
     const last = notes[notes.length - 1];
     const totalMs = (last.startSec + last.durationSec) * 1000;
-    endTimer = setTimeout(() => {
-      highlightTimers.clear();
-      currentMidi.value = lastMidi;
+    timers.set(() => {
       isPlaying.value = false;
     }, totalMs);
   }

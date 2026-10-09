@@ -1,23 +1,16 @@
 import { ref, onUnmounted } from "vue";
+import { createTimerGroup } from "@/shared/timers";
 export function useMidiActivity(_deviceName: string) {
   const isActive = ref(false);
-  let timeout: ReturnType<typeof setTimeout> | null = null;
+  const timers = createTimerGroup();
   const triggerActivity = () => {
     isActive.value = true;
-    if (timeout) {
-      clearTimeout(timeout);
-    }
-    timeout = setTimeout(() => {
+    timers.clearAll();
+    timers.set(() => {
       isActive.value = false;
-      timeout = null;
     }, 300);
   };
-  onUnmounted(() => {
-    if (timeout) {
-      clearTimeout(timeout);
-      timeout = null;
-    }
-  });
+  onUnmounted(timers.clearAll);
   return { isActive, triggerActivity };
 }
 export default useMidiActivity;

@@ -15,6 +15,7 @@ import type { Chord as TChord } from "@tonaljs/chord";
 import { useSettingsStore } from "@/stores/settings";
 import { useVstStore } from "@/stores/vst";
 import { useVstAudio } from "@/composables/useVstAudio";
+import { createTimerGroup } from "@/shared/timers";
 import { useChordDictionaryStore } from "@/stores/chordDictionary";
 import { useChordDictionaryModule } from "../../ChordDictionaryModuleProvider";
 import {
@@ -154,7 +155,7 @@ export function useChordDetail() {
       vstStore.soundEnabled = v;
     },
   });
-  let playTimeouts: ReturnType<typeof setTimeout>[] = [];
+  const playTimers = createTimerGroup();
   function playChord(): void {
     if (!chord.value || !vstStore.canSound || !vstStore.soundEnabled) return;
     stopChord(); // 先停止之前的播放
@@ -164,30 +165,27 @@ export function useChordDetail() {
       for (const midi of midiNotes) {
         vstAudio.noteOn(midi, 100);
       }
-      const t = setTimeout(() => {
+      playTimers.set(() => {
         for (const midi of midiNotes) {
           vstAudio.noteOff(midi);
         }
         isPlayingChord.value = false;
       }, 500);
-      playTimeouts.push(t);
     } else {
       const ARP_INTERVAL = 80;
       const SUSTAIN_TIME = 500;
       midiNotes.forEach((midi, index) => {
-        const t1 = setTimeout(() => {
+        playTimers.set(() => {
           vstAudio.noteOn(midi, 100);
         }, index * ARP_INTERVAL);
-        playTimeouts.push(t1);
-        const t2 = setTimeout(
+        playTimers.set(
           () => {
             vstAudio.noteOff(midi);
           },
           midiNotes.length * ARP_INTERVAL + SUSTAIN_TIME + index * ARP_INTERVAL,
         );
-        playTimeouts.push(t2);
       });
-      const t3 = setTimeout(
+      playTimers.set(
         () => {
           isPlayingChord.value = false;
         },
@@ -195,14 +193,10 @@ export function useChordDetail() {
           SUSTAIN_TIME +
           midiNotes.length * ARP_INTERVAL,
       );
-      playTimeouts.push(t3);
     }
   }
   function stopChord(): void {
-    for (const t of playTimeouts) {
-      clearTimeout(t);
-    }
-    playTimeouts = [];
+    playTimers.clearAll();
     if (isPlayingChord.value) {
       vstAudio.stopAllNotes();
       isPlayingChord.value = false;
