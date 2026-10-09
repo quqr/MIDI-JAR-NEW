@@ -332,6 +332,7 @@ const navItems: { path: string; label: string; icon: IconName }[] = [
   { path: "/metronome", label: "nav.metronome", icon: "metronome" },
   { path: "/vst", label: "nav.vst", icon: "plugin" },
   { path: "/scale-explorer", label: "nav.scaleExplorer", icon: "music" },
+  { path: "/abc-notation", label: "nav.abcNotation", icon: "file-music" },
 ];
 const isActive = (path: string) => {
   if (path === "/home") {

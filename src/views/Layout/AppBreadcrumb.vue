@@ -55,6 +55,7 @@ const MDI_TO_ICON: Record<string, string> = {
   "mdi-circle-of-fifths": "circle-of-fifths",
   "mdi-metronome": "metronome",
   "mdi-plugin": "plugin",
+  "mdi-file-music-outline": "file-music",
 };
 function mapMdiToIcon(mdiName: string): IconName {
   return (MDI_TO_ICON[mdiName] || "home") as IconName;

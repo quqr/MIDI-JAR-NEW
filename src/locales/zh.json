@@ -86,7 +86,8 @@
     "circleOfFifths": "五度循环圈",
     "metronome": "节拍器",
     "vst": "VST 插件",
-    "scaleExplorer": "音阶探索器"
+    "scaleExplorer": "音阶探索器",
+    "abcNotation": "ABC 记谱法"
   },
   "menubar": {
     "appName": "MIDI-JAR",
@@ -107,7 +108,40 @@
       "circleOfFifths": "十二个调性的五度关系图谱，可试听音阶与顺阶和弦、移调和弦进行",
       "metronome": "合成点击声节拍器，拍号、重音与细分实时可视化",
       "vst": "加载本机 VST3 插件作为音源，键盘与各模块经插件发声",
-      "scaleExplorer": "探索 20+ 种音阶类型，支持钢琴键盘高亮与音频试听"
+      "scaleExplorer": "探索 20+ 种音阶类型，支持钢琴键盘高亮与音频试听",
+      "abcNotation": "编辑 ABC 记谱法文本，实时预览五线谱并导出 MIDI"
+    }
+  },
+  "abcNotation": {
+    "title": "ABC 记谱法",
+    "subtitle": "编辑 ABC 文本，实时预览五线谱并导出 MIDI",
+    "editor": {
+      "label": "ABC 源码",
+      "placeholder": "在此输入 ABC 记谱法文本…",
+      "open": "导入 .abc",
+      "save": "导出 .abc",
+      "reset": "载入示例",
+      "multiTune": "此文件含 {count} 首曲，仅渲染第一首"
+    },
+    "preview": {
+      "title": "实时预览",
+      "empty": "输入 ABC 文本以生成五线谱",
+      "renderFailed": "渲染失败，请检查 ABC 语法",
+      "noteCount": "{count} 个音符"
+    },
+    "warnings": {
+      "title": "解析警告（{count} 条）"
+    },
+    "errors": {
+      "noNotes": "未从 ABC 文本中解析出任何音符",
+      "notATune": "未检测到 ABC 曲头（X: 字段）",
+      "tooLong": "ABC 文本过长（上限 {max} 字符）"
+    },
+    "transport": {
+      "play": "播放",
+      "stop": "停止",
+      "exportMidi": "导出 MIDI",
+      "exporting": "导出中…"
     }
   },
   "scaleExplorer": {

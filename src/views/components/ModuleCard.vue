@@ -71,6 +71,7 @@ const MDI_TO_ICON: Record<string, string> = {
   "mdi-cube-outline": "layers",
   "mdi-metronome": "metronome",
   "mdi-puzzle": "plugin",
+  "mdi-file-music-outline": "file-music",
 };
 function mapMdiToIcon(mdiName: string): IconName {
   return (MDI_TO_ICON[mdiName] || "home") as IconName;

@@ -97,6 +97,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: "nav.scaleExplorer", icon: "music" },
       },
       {
+        path: "abc-notation",
+        name: "abc-notation",
+        component: () => import("@/views/AbcNotation/AbcNotation.vue"),
+        meta: { title: "nav.abcNotation", icon: "file-music" },
+      },
+      {
         path: "settings",
         component: SettingsLayout,
         meta: { title: "settings.title", icon: "settings" },

@@ -86,7 +86,8 @@
     "circleOfFifths": "Circle of Fifths",
     "metronome": "Metronome",
     "vst": "VST Plugins",
-    "scaleExplorer": "Scale Explorer"
+    "scaleExplorer": "Scale Explorer",
+    "abcNotation": "ABC Notation"
   },
   "menubar": {
     "appName": "MIDI-JAR",
@@ -107,7 +108,40 @@
       "circleOfFifths": "A map of the twelve keys by fifths, with scale and diatonic chord playback plus progression transposition",
       "metronome": "Synthesized click metronome with time signature, accents and subdivision",
       "vst": "Host local VST3 plugins as your tone source — the keyboard and modules sound through the plugin",
-      "scaleExplorer": "Explore 20+ scale types with piano keyboard highlighting and audio playback"
+      "scaleExplorer": "Explore 20+ scale types with piano keyboard highlighting and audio playback",
+      "abcNotation": "Edit ABC notation text with live staff preview and MIDI export"
+    }
+  },
+  "abcNotation": {
+    "title": "ABC Notation",
+    "subtitle": "Edit ABC text, preview the staff live, and export MIDI",
+    "editor": {
+      "label": "ABC Source",
+      "placeholder": "Type ABC notation text here…",
+      "open": "Import .abc",
+      "save": "Export .abc",
+      "reset": "Load Example",
+      "multiTune": "This file has {count} tunes — only the first is rendered"
+    },
+    "preview": {
+      "title": "Live Preview",
+      "empty": "Enter ABC text to render the staff",
+      "renderFailed": "Render failed — check the ABC syntax",
+      "noteCount": "{count} notes"
+    },
+    "warnings": {
+      "title": "Parse warnings ({count})"
+    },
+    "errors": {
+      "noNotes": "No notes parsed from the ABC text",
+      "notATune": "No ABC tune header (X: field) found",
+      "tooLong": "ABC text is too long (max {max} characters)"
+    },
+    "transport": {
+      "play": "Play",
+      "stop": "Stop",
+      "exportMidi": "Export MIDI",
+      "exporting": "Exporting…"
     }
   },
   "scaleExplorer": {
