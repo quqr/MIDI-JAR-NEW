@@ -131,7 +131,11 @@
       </div>
 
       <div class="cp-sliders">
-        <label v-for="ch in sliderChannels" :key="ch.key" class="cp-slider-row">
+        <label
+          v-for="ch in sliderChannelList"
+          :key="ch.key"
+          class="cp-slider-row"
+        >
           <span class="cp-slider-label">{{ ch.key }}</span>
           <input
             type="range"
@@ -257,6 +261,14 @@ import {
   type HsvState,
   type WheelPoint,
 } from "./colorPicker";
+import {
+  formatColorString,
+  hslOf,
+  hslToRgb,
+  rgb255OfHex,
+  sliderChannels,
+  type SliderChannel,
+} from "./colorPickerSliders";
 interface Props {
   modelValue: string | null;
   alpha?: boolean;
@@ -407,120 +419,9 @@ function onWheelDown(e: PointerEvent): void {
   el.addEventListener("pointercancel", up);
   move(e);
 }
-function colordRgb(): { r: number; g: number; b: number } {
-  const parsed = parseColor(hsvToHex(hsv, false));
-  return {
-    r: Math.round((parsed?.r ?? 0) * 255),
-    g: Math.round((parsed?.g ?? 0) * 255),
-    b: Math.round((parsed?.b ?? 0) * 255),
-  };
-}
-function hslOf(hex: string): { h: number; s: number; l: number } {
-  const parsed = parseColor(hex);
-  if (!parsed) return { h: 0, s: 0, l: 0 };
-  const r = parsed.r;
-  const g = parsed.g;
-  const b = parsed.b;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  let h = 0;
-  let s = 0;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-    else if (max === g) h = ((b - r) / d + 2) * 60;
-    else h = ((r - g) / d + 4) * 60;
-  }
-  return { h, s: s * 100, l: l * 100 };
-}
-interface SliderChannel {
-  key: string;
-  value: number;
-  max: number;
-  track: string;
-}
-const HUE_TRACK =
-  "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)";
-const sliderChannels = computed<SliderChannel[]>(() => {
-  const list: SliderChannel[] = [];
-  const h = Math.round(hsv.h);
-  const { r, g, b } = colordRgb();
-  const hexNoAlpha = hsvToHex(hsv, false);
-  if (mode.value === "rgb") {
-    list.push(
-      {
-        key: "R",
-        value: r,
-        max: 255,
-        track: `linear-gradient(to right, rgb(0, ${g}, ${b}), rgb(255, ${g}, ${b}))`,
-      },
-      {
-        key: "G",
-        value: g,
-        max: 255,
-        track: `linear-gradient(to right, rgb(${r}, 0, ${b}), rgb(${r}, 255, ${b}))`,
-      },
-      {
-        key: "B",
-        value: b,
-        max: 255,
-        track: `linear-gradient(to right, rgb(${r}, ${g}, 0), rgb(${r}, ${g}, 255))`,
-      },
-    );
-  } else if (mode.value === "hsv") {
-    const s = Math.round(hsv.s * 100);
-    const v = Math.round(hsv.v * 100);
-    const sLow = hsvToHex({ h: hsv.h, s: 0, v: hsv.v, a: 1 }, false);
-    const sHigh = hsvToHex({ h: hsv.h, s: 1, v: hsv.v, a: 1 }, false);
-    const vLow = hsvToHex({ h: hsv.h, s: hsv.s, v: 0, a: 1 }, false);
-    const vHigh = hsvToHex({ h: hsv.h, s: hsv.s, v: 1, a: 1 }, false);
-    list.push(
-      { key: "H", value: h, max: 360, track: HUE_TRACK },
-      {
-        key: "S",
-        value: s,
-        max: 100,
-        track: `linear-gradient(to right, ${sLow}, ${sHigh})`,
-      },
-      {
-        key: "V",
-        value: v,
-        max: 100,
-        track: `linear-gradient(to right, ${vLow}, ${vHigh})`,
-      },
-    );
-  } else {
-    const { h: hh, s: hs, l: hl } = hslOf(hexNoAlpha);
-    const sInt = Math.round(hs);
-    const lInt = Math.round(hl);
-    list.push(
-      { key: "H", value: Math.round(hh), max: 360, track: HUE_TRACK },
-      {
-        key: "S",
-        value: sInt,
-        max: 100,
-        track: `linear-gradient(to right, hsl(${Math.round(hh)}, 0%, ${lInt}%), hsl(${Math.round(hh)}, 100%, ${lInt}%))`,
-      },
-      {
-        key: "L",
-        value: lInt,
-        max: 100,
-        track: `linear-gradient(to right, hsl(${Math.round(hh)}, ${sInt}%, 0%), hsl(${Math.round(hh)}, ${sInt}%, 100%))`,
-      },
-    );
-  }
-  if (props.alpha) {
-    list.push({
-      key: "A",
-      value: Math.round(hsv.a * 255),
-      max: 255,
-      track: "",
-    });
-  }
-  return list;
-});
+const sliderChannelList = computed<SliderChannel[]>(() =>
+  sliderChannels(hsv, mode.value, props.alpha),
+);
 function channelRangeStyle(ch: SliderChannel): Record<string, string> {
   if (ch.key === "A") {
     return { ...alphaTrackStyle.value, "--range-fill": "0" };
@@ -536,7 +437,7 @@ function onSliderInput(ch: SliderChannel, e: Event): void {
     return;
   }
   if (mode.value === "rgb") {
-    const { r, g, b } = colordRgb();
+    const { r, g, b } = rgb255OfHex(hsvToHex(hsv, false));
     applyRgb(
       ch.key === "R"
         ? { r: v, g, b }
@@ -560,30 +461,6 @@ function onSliderInput(ch: SliderChannel, e: Event): void {
   }
   commit();
 }
-function hslToRgb(next: { h: number; s: number; l: number }): {
-  r: number;
-  g: number;
-  b: number;
-} {
-  const h = next.h / 360;
-  const s = next.s / 100;
-  const l = next.l / 100;
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const hue2rgb = (pp: number, qq: number, tt: number): number => {
-    if (tt < 0) tt += 1;
-    if (tt > 1) tt -= 1;
-    if (tt < 1 / 6) return pp + (qq - pp) * 6 * tt;
-    if (tt < 1 / 2) return qq;
-    if (tt < 2 / 3) return pp + (qq - pp) * (2 / 3 - tt) * 6;
-    return pp;
-  };
-  return {
-    r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
-    g: Math.round(hue2rgb(p, q, h) * 255),
-    b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
-  };
-}
 function applyRgb(next: { r: number; g: number; b: number }): void {
   const hex = rgbToHex(next.r, next.g, next.b);
   const nextHsv = hexToHsv(hex);
@@ -592,7 +469,7 @@ function applyRgb(next: { r: number; g: number; b: number }): void {
   hsv.v = nextHsv.v;
 }
 const alphaTrackStyle = computed(() => {
-  const { r, g, b } = colordRgb();
+  const { r, g, b } = rgb255OfHex(hsvToHex(hsv, false));
   return {
     background: `linear-gradient(to right, rgba(${r}, ${g}, ${b}, 0), rgb(${r}, ${g}, ${b})), repeating-conic-gradient(#b0b0b0 0% 25%, #d0d0d0 0% 50%)`,
     "background-size": "auto, 10px 10px",
@@ -620,32 +497,11 @@ function onHexInput(e: Event): void {
     commit();
   }
 }
-function formatString(): string {
-  const hex = hsvToHex(hsv, props.alpha);
-  const parsed = parseColor(hex);
-  if (!parsed) return hex;
-  const { r, g, b } = colordRgb();
-  const a = parsed.a;
-  if (mode.value === "rgb") {
-    return props.alpha && a < 1
-      ? `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(2))})`
-      : `rgb(${r}, ${g}, ${b})`;
-  }
-  if (mode.value === "hsv") {
-    const s = Math.round(hsv.s * 100);
-    const v = Math.round(hsv.v * 100);
-    return props.alpha && a < 1
-      ? `hsv(${Math.round(hsv.h)}, ${s}%, ${v}%, ${Number(a.toFixed(2))})`
-      : `hsv(${Math.round(hsv.h)}, ${s}%, ${v}%)`;
-  }
-  const { h, s, l } = hslOf(hex);
-  return props.alpha && a < 1
-    ? `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%, ${Number(a.toFixed(2))})`
-    : `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`;
-}
 async function copyFormat(): Promise<void> {
   try {
-    await navigator.clipboard.writeText(formatString());
+    await navigator.clipboard.writeText(
+      formatColorString(hsv, mode.value, props.alpha),
+    );
     copied.value = true;
     setTimeout(() => (copied.value = false), 1200);
   } catch {}
@@ -749,259 +605,4 @@ function onWindowBlur(): void {
   closePanel();
 }
 </script>
-<style scoped>
-.cp-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  height: 2rem;
-  padding: 0 0.5rem 0 0.375rem;
-  border-radius: var(--radius-selector, 0.5rem);
-  border: 1px solid var(--color-base-300, oklch(0.92 0 0));
-  background: var(--color-base-100, white);
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.cp-trigger:hover:not(:disabled) {
-  border-color: var(--color-primary, oklch(0.55 0.25 285));
-}
-.cp-trigger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.cp-trigger-hex {
-  font-size: 0.75rem;
-  font-family: ui-monospace, monospace;
-  color: var(--color-base-content, black);
-  min-width: 4.5rem;
-  text-align: left;
-}
-.cp-swatch {
-  width: 1.5rem;
-  height: 1.25rem;
-  border-radius: 0.25rem;
-  border: 1px solid var(--color-base-300, oklch(0.92 0 0));
-  flex-shrink: 0;
-}
-.cp-checker {
-  background-image: repeating-conic-gradient(#b0b0b0 0% 25%, #d0d0d0 0% 50%);
-  background-size: 10px 10px;
-}
-.cp-panel {
-  position: fixed;
-  width: 18rem;
-  max-height: min(76vh, 660px);
-  overflow-y: auto;
-  border-radius: var(--radius-box, 1rem);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.cp-header {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.cp-preview {
-  width: 2.25rem;
-  height: 1.75rem;
-  border-radius: 0.375rem;
-  border: 1px solid var(--color-base-300, oklch(0.92 0 0));
-  flex-shrink: 0;
-}
-.cp-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.375rem;
-  color: var(--color-base-content, black);
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.cp-icon-btn:hover {
-  background: var(--color-base-200, oklch(0.96 0 0));
-}
-.cp-icon-btn svg {
-  width: 1rem;
-  height: 1rem;
-}
-.cp-wheel {
-  position: relative;
-  width: 216px;
-  height: 216px;
-  border-radius: 50%;
-  align-self: center;
-  flex-shrink: 0;
-  touch-action: none;
-  cursor: crosshair;
-  background: conic-gradient(
-    from 0deg,
-    #f00 0deg,
-    #ff0 60deg,
-    #0f0 120deg,
-    #0ff 180deg,
-    #00f 240deg,
-    #f0f 300deg,
-    #f00 360deg
-  );
-}
-.cp-wheel::after {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  background: var(--color-base-100, white);
-}
-.cp-tri {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
-.cp-hue-pointer {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 2;
-}
-.cp-cursor {
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 3;
-}
-.cp-comp-marker {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border: 2px dashed #fff;
-  outline: 1px solid rgba(0, 0, 0, 0.45);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  cursor: pointer;
-}
-.cp-sliders {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  flex-shrink: 0;
-}
-.cp-slider-row {
-  display: grid;
-  grid-template-columns: 1rem 1fr 3rem;
-  align-items: center;
-  gap: 0.5rem;
-}
-.cp-slider-label {
-  font-size: 0.6875rem;
-  opacity: 0.6;
-  text-align: center;
-}
-.cp-slider-num {
-  width: 100%;
-  height: 1.5rem;
-  min-height: 0;
-  font-size: 0.6875rem;
-  font-family: ui-monospace, monospace;
-  text-align: center;
-  padding: 0 0.25rem;
-}
-.cp-hex-input {
-  flex: 1;
-  min-width: 0;
-  height: 1.75rem;
-  min-height: 0;
-  font-size: 0.75rem;
-  font-family: ui-monospace, monospace;
-}
-.cp-hex-input:focus {
-  outline: none;
-}
-.cp-slider-num::-webkit-outer-spin-button,
-.cp-slider-num::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.cp-slider-num[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-.cp-section-label {
-  font-size: 0.6875rem;
-  opacity: 0.6;
-  margin-top: 0.125rem;
-  flex-shrink: 0;
-}
-.cp-swatches {
-  display: grid;
-  gap: 0.25rem;
-  flex-shrink: 0;
-}
-.cp-swatches--6 {
-  grid-template-columns: repeat(6, 1fr);
-}
-.cp-swatch-btn {
-  aspect-ratio: 1;
-  border-radius: 0.25rem;
-  border: 1px solid var(--color-base-300, oklch(0.92 0 0));
-  cursor: pointer;
-  transition: transform 0.1s;
-}
-.cp-swatch-btn:hover {
-  transform: scale(1.12);
-}
-.cp-swatch-btn--sm {
-  width: 1.5rem;
-  aspect-ratio: 1;
-}
-.cp-harmonies {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex-shrink: 0;
-}
-.cp-harmony-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.cp-harmony-name {
-  font-size: 0.625rem;
-  opacity: 0.6;
-  width: 4rem;
-  flex-shrink: 0;
-}
-.cp-harmony-swatches {
-  display: flex;
-  gap: 0.25rem;
-}
-.cp-scale {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 1px;
-  flex-shrink: 0;
-}
-.cp-scale-btn {
-  height: 1.25rem;
-  border: 1px solid var(--color-base-300, oklch(0.92 0 0));
-  cursor: pointer;
-}
-.cp-scale-btn:hover {
-  border-color: var(--color-primary, oklch(0.55 0.25 285));
-}
-</style>
+<style scoped src="./color-picker.css"></style>
