@@ -50,6 +50,26 @@ export class NoteBlockRenderer {
   private particleField = new NoteBlockParticleField();
   private particleEnabledLast = false;
   private rectBuffer: BlockRectInfo[] = [];
+
+  private tintOf(hex: string): number {
+    let n = this.tintCache.get(hex);
+    if (n === undefined) {
+      n = hexToNumber(hex);
+      this.tintCache.set(hex, n);
+    }
+    return n;
+  }
+  /** 帧内 tint 缓存：同一帧里色值高度重复（12 音级 × 触发态），避免重复解析 hex */
+  private tintCache = new Map<string, number>();
+  /** 帧内 brighten 结果缓存，同理避免重复字符串运算 */
+  private brightenCache = new Map<string, string>();
+  private auraBlocks: Array<{
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    color: string;
+  }> = [];
   private pointer: PointerState = { x: 0, y: 0, active: false };
   renderTimeMs: number | null = null;
   constructor(
@@ -102,13 +122,10 @@ export class NoteBlockRenderer {
     const customColors: CustomColors = p.customColors;
     const triggeredSet = this.getTriggeredSet();
     const time = this.renderTimeMs ?? performance.now();
-    const auraBlocks: Array<{
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      color: string;
-    }> = [];
+    const auraBlocks = this.auraBlocks;
+    auraBlocks.length = 0;
+    this.tintCache.clear();
+    this.brightenCache.clear();
     const needAura = auraCfg?.enabled ?? false;
     const particleModeAny = p.blockParticle?.enabled ?? false;
     for (const b of active) {
@@ -125,7 +142,15 @@ export class NoteBlockRenderer {
       );
       const isTriggered =
         b.trackIndex >= 0 ? b.triggered && !b.ended : triggeredSet.has(b.midi);
-      const color = isTriggered ? brightenColor(baseColor, 0.4) : baseColor;
+      let color = baseColor;
+      if (isTriggered) {
+        let bright = this.brightenCache.get(baseColor);
+        if (bright === undefined) {
+          bright = brightenColor(baseColor, 0.4);
+          this.brightenCache.set(baseColor, bright);
+        }
+        color = bright;
+      }
       if (particleModeAny) {
         this.rectBuffer.push({
           block: b,
@@ -133,7 +158,7 @@ export class NoteBlockRenderer {
           y,
           w: blockWidth,
           h,
-          tint: hexToNumber(color),
+          tint: this.tintOf(color),
           triggered: isTriggered,
         });
       } else {
@@ -240,7 +265,7 @@ export class NoteBlockRenderer {
       innerAlpha = innerA;
     }
     const auraColorHex = cfg.primaryColor ?? "#ffffff";
-    const auraColorNum = hexToNumber(auraColorHex);
+    const auraColorNum = this.tintOf(auraColorHex);
     this.glowFilter.distance = outerDistance;
     this.glowFilter.alpha = outerAlpha;
     this.glowFilter.color = auraColorNum;

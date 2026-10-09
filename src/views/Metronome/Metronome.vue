@@ -13,6 +13,10 @@ import TempoControls from "./components/TempoControls.vue";
 import TimeSignatureControls from "./components/TimeSignatureControls.vue";
 import { useMetronome } from "./composables/useMetronome";
 import { slotsPerBeatOf } from "./types";
+import {
+  isActivatableTarget,
+  isTextEntryTarget,
+} from "@/shared/keyboard";
 const { params, status, isPlaying, visual, getState, toggle } = useMetronome();
 const { t } = useI18n();
 const slotsPerBeat = computed(() => slotsPerBeatOf(params.value.subdivision));
@@ -53,10 +57,10 @@ function onCountIn(value: RangeSliderValue): void {
 }
 function onKeydown(event: KeyboardEvent): void {
   if (event.code !== "Space" || event.repeat) return;
-  const target = event.target as HTMLElement | null;
-  const tag = target?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || target?.isContentEditable)
-    return;
+  const target = event.target;
+  // 文本入口不劫持；按钮等可激活控件上按空格会同时触发浏览器默认
+  // click（keyup），不排除会造成双重 toggle
+  if (isTextEntryTarget(target) || isActivatableTarget(target)) return;
   event.preventDefault();
   toggle();
 }

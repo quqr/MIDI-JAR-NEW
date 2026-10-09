@@ -38,6 +38,7 @@ export class WaterfallEngine implements IRenderPipeline {
   private height = 0;
   private keyboardHeight = 0;
   private dpr = 1;
+  private prevKeyboardJson = "";
   private prevKeyboardHeightRatio: number | null = null;
   frameCallback: (() => void) | null = null;
   private cleanupTasks: Map<string, () => void | Promise<void>> = new Map();
@@ -135,7 +136,13 @@ export class WaterfallEngine implements IRenderPipeline {
     const oldHeightRatio =
       this.prevKeyboardHeightRatio ?? settings.keyboard.heightRatio;
     this.settings = settings;
-    this.keyboardRenderer.setKeyboardConfig(settings.keyboard);
+    // 设置为就地变更（引用不变），须按内容 diff：仅键盘配置真正变化时
+    // 才失效静态键盘层缓存，否则改任一无关参数都会整块重绘键盘
+    const kbJson = JSON.stringify(settings.keyboard);
+    if (kbJson !== this.prevKeyboardJson) {
+      this.keyboardRenderer.setKeyboardConfig(settings.keyboard);
+      this.prevKeyboardJson = kbJson;
+    }
     this.prevKeyboardHeightRatio = settings.keyboard.heightRatio;
     if (
       settings.keyboard.heightRatio !== oldHeightRatio &&

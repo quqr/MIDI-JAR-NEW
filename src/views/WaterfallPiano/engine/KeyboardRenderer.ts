@@ -139,9 +139,6 @@ export class KeyboardRenderer {
     if (this.activeNotes.has(midi)) return;
     this.activeNotes.add(midi);
     this._highlightDirty = true;
-    logger.debug(
-      `[DEBUG-kbbug] highlightNote midi=${midi} → _highlightDirty=true _staticCacheDirty=${this._staticCacheDirty} _cachedColors=${!!this._cachedColors}`,
-    );
   }
   clearHighlight(midi: number): void {
     if (!this.activeNotes.delete(midi)) return;
@@ -161,23 +158,19 @@ export class KeyboardRenderer {
   render(): void {
     if (!this.container || !this.renderer || !this.config) {
       logger.warn(
-        `[DEBUG-kbbug] render SKIP missing: container=${!!this.container} renderer=${!!this.renderer} config=${!!this.config}`,
+        `[KeyboardRenderer] render skipped: container=%s renderer=%s config=%s`,
       );
       return;
     }
     const kb = this.config;
     const layout = this.getLayout();
     this._frameCount++;
-    logger.debug(
-      `[DEBUG-kbbug] render ENTER #${this._frameCount} sD=${this._staticCacheDirty} hD=${this._highlightDirty} cc=${!!this._cachedColors} vis=${kb.visible} w=${this.width} h=${this.height}`,
-    );
     if (!kb.visible) {
       this.layerManager.setVisible(false);
       if (this._highlightDirty) {
         this.layerManager.clearAllHighlights();
         this._highlightDirty = false;
       }
-      logger.debug(`[DEBUG-kbbug] render SKIP kb.visible=false`);
       return;
     }
     if (this._staticCacheDirty) {
@@ -193,9 +186,6 @@ export class KeyboardRenderer {
         midiToX: (m) => this.midiToX(m),
         effectiveLabel: this._getEffectiveLabel(kb),
       };
-      logger.debug(
-        `[DEBUG-kbbug] render REBUILD static w=${this.width} h=${this.height} from=${this.from} to=${this.to} whiteKeys=${layout.whiteKeys.length}`,
-      );
       this.layerManager.rebuildStaticLayer("white", (c) =>
         KeyGraphicsFactory.drawWhiteKeyLayer(c, ctx),
       );
@@ -203,24 +193,11 @@ export class KeyboardRenderer {
         KeyGraphicsFactory.drawBlackKeyLayer(c, ctx),
       );
       this._staticCacheDirty = false;
-      logger.debug(
-        `[DEBUG-kbbug] render after REBUILD spriteState=${this.layerManager.getDebugSpriteState()}`,
-      );
     }
     this.layerManager.setVisible(true);
     if (this._highlightDirty && this._cachedColors) {
-      logger.debug(
-        `[DEBUG-kbbug] render HIGHLIGHT dirty activeNotes=${this.activeNotes.size}`,
-      );
       this.renderHighlightLayer(layout, kb, this._cachedColors);
       this._highlightDirty = false;
-      logger.debug(
-        `[DEBUG-kbbug] render after HIGHLIGHT spriteState=${this.layerManager.getDebugSpriteState()}`,
-      );
-    } else if (this._highlightDirty && !this._cachedColors) {
-      logger.warn(
-        `[DEBUG-kbbug] render HIGHLIGHT SKIP: _highlightDirty=true but _cachedColors=null`,
-      );
     }
   }
   private renderHighlightLayer(
