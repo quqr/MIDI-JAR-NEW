@@ -49,9 +49,7 @@ onMounted(render);
 </script>
 
 <template>
-  <div
-    class="card card-border bg-base-100 h-full min-h-0 flex flex-col"
-  >
+  <div class="card card-border bg-base-100 h-full min-h-0 flex flex-col">
     <div class="card-body p-3 sm:p-4 flex-1 min-h-0 flex flex-col">
       <div class="mb-2 text-xs font-semibold opacity-60">
         {{ t("abcNotation.preview.title") }}

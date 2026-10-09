@@ -13,10 +13,7 @@ import TempoControls from "./components/TempoControls.vue";
 import TimeSignatureControls from "./components/TimeSignatureControls.vue";
 import { useMetronome } from "./composables/useMetronome";
 import { slotsPerBeatOf } from "./types";
-import {
-  isActivatableTarget,
-  isTextEntryTarget,
-} from "@/shared/keyboard";
+import { isActivatableTarget, isTextEntryTarget } from "@/shared/keyboard";
 const { params, status, isPlaying, visual, getState, toggle } = useMetronome();
 const { t } = useI18n();
 const slotsPerBeat = computed(() => slotsPerBeatOf(params.value.subdivision));
