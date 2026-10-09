@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeline, clamp, wholeToSeconds } from "@/views/AbcNotation/abcTiming";
+import {
+  buildTimeline,
+  clamp,
+  wholeToSeconds,
+} from "@/views/AbcNotation/abcTiming";
 import type { AbcNote } from "@/views/AbcNotation/types";
 
 function note(over: Partial<AbcNote> = {}): AbcNote {
@@ -76,7 +80,9 @@ describe("buildTimeline", () => {
   });
 
   it("夹取音高到 0-127、力度到 0-1、负时值归零", () => {
-    const tl = buildTimeline([note({ midi: 999, velocity: 5, durationSec: -3 })]);
+    const tl = buildTimeline([
+      note({ midi: 999, velocity: 5, durationSec: -3 }),
+    ]);
     expect(tl.notes[0].midi).toBe(127);
     expect(tl.notes[0].velocity).toBe(1);
     expect(tl.notes[0].durationSec).toBe(0);

@@ -8,12 +8,15 @@ import {
 } from "@/views/AbcNotation/abcjsAdapter";
 import { DEFAULT_ABC } from "@/views/AbcNotation/constants";
 
-const C_MAJOR_ABC = "X:1\nT:T\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nC D E F | A G B c |\n";
+const C_MAJOR_ABC =
+  "X:1\nT:T\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nC D E F | A G B c |\n";
 
 describe("extractNotes", () => {
   it("8/4 拍 120bpm 的四个四分音符各 0.5 秒", () => {
     const r = extractNotes(C_MAJOR_ABC);
-    expect(r.notes.map((n) => n.midi)).toEqual([60, 62, 64, 65, 69, 67, 71, 72]);
+    expect(r.notes.map((n) => n.midi)).toEqual([
+      60, 62, 64, 65, 69, 67, 71, 72,
+    ]);
     expect(r.notes[0].startSec).toBeCloseTo(0, 6);
     expect(r.notes[1].startSec).toBeCloseTo(0.5, 6);
     expect(r.notes[0].durationSec).toBeCloseTo(0.5, 6);
