@@ -49,8 +49,10 @@ onMounted(render);
 </script>
 
 <template>
-  <div class="card card-border bg-base-100">
-    <div class="card-body p-3 sm:p-4">
+  <div
+    class="card card-border bg-base-100 h-full min-h-0 flex flex-col"
+  >
+    <div class="card-body p-3 sm:p-4 flex-1 min-h-0 flex flex-col">
       <div class="mb-2 text-xs font-semibold opacity-60">
         {{ t("abcNotation.preview.title") }}
       </div>
@@ -60,7 +62,11 @@ onMounted(render);
       <div v-else-if="failed" class="alert alert-warning">
         {{ t("abcNotation.preview.renderFailed") }}
       </div>
-      <div v-show="!failed" ref="target" class="min-h-32 overflow-x-auto" />
+      <div
+        v-show="!failed"
+        ref="target"
+        class="min-h-32 flex-1 overflow-auto"
+      />
     </div>
   </div>
 </template>

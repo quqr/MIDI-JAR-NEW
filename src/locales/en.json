@@ -497,6 +497,7 @@
     "WaterfallPiano": "Waterfall Piano",
     "piano": "Piano",
     "resetCurrent": "Reset Current Section",
+    "resetNotAvailable": "Reset not available on this page",
     "resetAll": "Reset All",
     "resetConfirmTitle": "Confirm Reset",
     "resetConfirm": "Reset",

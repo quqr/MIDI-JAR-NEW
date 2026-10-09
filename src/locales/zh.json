@@ -497,6 +497,7 @@
     "WaterfallPiano": "瀑布流钢琴",
     "piano": "钢琴",
     "resetCurrent": "重置当前",
+    "resetNotAvailable": "当前页面不支持重置",
     "resetAll": "全部重置",
     "resetConfirmTitle": "确认重置",
     "resetConfirm": "重置",

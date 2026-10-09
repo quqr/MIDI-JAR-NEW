@@ -3,7 +3,10 @@
     id="chordDisplay"
     class="relative h-full w-full grid grid-rows-[2fr_1fr]"
   >
-    <div class="bg-base-100 grid grid-cols-2">
+    <div
+      class="bg-base-100 grid grid-cols-1 lg:grid-cols-2"
+      :class="displayNotation ? '' : 'lg:grid-cols-1'"
+    >
       <div
         v-if="displayNotation"
         class="flex flex-col items-center justify-center"

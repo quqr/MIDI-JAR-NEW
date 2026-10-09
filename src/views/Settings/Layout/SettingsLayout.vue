@@ -54,6 +54,8 @@
         <button
           class="btn btn-sm btn-ghost gap-1 text-base-content/70 hover:text-error"
           :aria-label="t('settings.resetCurrent')"
+          :disabled="!currentSettingKey"
+          :title="!currentSettingKey ? t('settings.resetNotAvailable') : undefined"
           @click="handleResetCurrent"
         >
           <Icon name="reset" :size="16" aria-hidden="true" />

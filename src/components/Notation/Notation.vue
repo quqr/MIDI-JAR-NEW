@@ -15,6 +15,9 @@ import { useI18n } from "vue-i18n";
 import { Renderer } from "vexflow";
 import { formatSharpsFlats, readCssVar } from "@/helpers";
 import { debounce } from "@/helpers/debounce";
+import { createLogger } from "@/utils/logger";
+
+const logger = createLogger("Notation");
 import type { NotationProps } from "./types";
 import {
   getTransposedNotes,
@@ -145,7 +148,9 @@ onBeforeUnmount(() => {
   if (renderer) {
     try {
       renderer.getContext().clear();
-    } catch (e) {}
+    } catch (e) {
+      logger.warn("[Notation] renderer clear failed: " + String(e));
+    }
     renderer = null;
   }
 });

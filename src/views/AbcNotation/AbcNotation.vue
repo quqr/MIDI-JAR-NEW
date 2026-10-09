@@ -130,7 +130,9 @@ async function onExportMidi(): Promise<void> {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 p-3 sm:p-4">
+    <div
+      class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 p-3 sm:p-4 overflow-y-auto md:overflow-hidden"
+    >
       <AbcEditor
         class="md:w-1/2"
         :model-value="source"

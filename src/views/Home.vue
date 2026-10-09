@@ -92,6 +92,8 @@
               :description="$t('home.moduleDescriptions.scaleExplorer')"
               icon="mdi-music-note-half"
             />
+          </div>
+          <div>
             <ModuleCard
               to="/abc-notation"
               :title="$t('nav.abcNotation')"
