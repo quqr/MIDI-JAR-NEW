@@ -2,7 +2,7 @@ use crate::midi::MidiManager;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::PathBuf,
     sync::RwLock,
 };
 use tauri::{AppHandle, Manager};
@@ -91,19 +91,6 @@ pub(crate) fn save_json<T: Serialize>(
     let path = state_dir(app)?.join(file_name);
     let content = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
     fs::write(path, content).map_err(|e| e.to_string())
-}
-pub(crate) fn resolve_within(app_data: &Path, target: &str) -> Result<PathBuf, String> {
-    let rel = Path::new(target);
-    if rel.is_absolute() {
-        return Err("absolute paths are not allowed".into());
-    }
-    if rel
-        .components()
-        .any(|c| matches!(c, std::path::Component::ParentDir))
-    {
-        return Err("path traversal is not allowed".into());
-    }
-    Ok(app_data.join(rel))
 }
 pub(crate) fn with_midi_read<R>(
     app: &AppHandle,

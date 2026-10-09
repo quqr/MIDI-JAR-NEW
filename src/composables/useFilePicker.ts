@@ -42,20 +42,18 @@ async function openFileTauri(filters?: DialogFilter[]): Promise<{
   try {
     const api = window.tauriAPI;
     if (!api) return null;
-    const filePath = await api.fileSystem.openFileDialog(filters);
+    // Rust open_file_dialog 返回多选路径数组，本封装只取第一个
+    const paths = await api.fileSystem.openFileDialog(filters);
+    const filePath = paths?.[0];
     if (!filePath) return null;
-    const result = await api.fileSystem.readFile(filePath as string);
-    if (!result.success || !result.content) return null;
-    const binary = atob(result.content);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
+    // Rust read_file 直接返回文件文本内容（Result<String,String> 序列化后就是字符串本身）
+    const content = await api.fileSystem.readFile(filePath as string);
+    const bytes = new TextEncoder().encode(content);
     const fileName =
       typeof filePath === "string"
         ? (filePath.split(/[/\\]/).pop() ?? "unknown")
         : "unknown";
-    return { name: fileName, data: bytes.buffer };
+    return { name: fileName, data: bytes.buffer as ArrayBuffer };
   } catch {
     return null;
   }

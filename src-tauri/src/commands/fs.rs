@@ -1,17 +1,12 @@
-use crate::state::resolve_within;
 use std::fs;
-use tauri::{AppHandle, Manager};
+/// 读取任意路径的文本文件。
+///
+/// 不做 app_data_dir 限定：本命令的唯一消费方是文件对话框流程
+/// （open_file_dialog 返回的路径在应用数据目录之外，属用户主动授权的读取）。
+/// 仅限文本（UTF-8），二进制文件请走 write_temp_file / move_file 管线。
 #[tauri::command]
-pub fn read_file(file_path: String, app: AppHandle) -> Result<String, String> {
-    let allowed_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    let resolved = resolve_within(&allowed_dir, &file_path)?;
-    fs::read_to_string(&resolved).map_err(|e| e.to_string())
-}
-#[tauri::command]
-pub fn write_file(file_path: String, content: String, app: AppHandle) -> Result<(), String> {
-    let allowed_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    let resolved = resolve_within(&allowed_dir, &file_path)?;
-    fs::write(&resolved, content).map_err(|e| e.to_string())
+pub fn read_file(file_path: String) -> Result<String, String> {
+    fs::read_to_string(&file_path).map_err(|e| e.to_string())
 }
 #[tauri::command]
 pub async fn write_temp_file(request: tauri::ipc::Request<'_>) -> Result<String, String> {

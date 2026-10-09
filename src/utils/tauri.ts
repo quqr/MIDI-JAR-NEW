@@ -7,6 +7,12 @@ import type {
   VstSnapshot,
   VstStatusPayload,
 } from "@/types/vst";
+import type {
+  ApiMidiInput,
+  ApiMidiOutput,
+  ApiMidiRoute,
+  ApiMidiWire,
+} from "@/types";
 import type { DialogFilter } from "@/types/tauri";
 let appWindow: ReturnType<typeof getCurrentWindow> | null = null;
 function win(): ReturnType<typeof getCurrentWindow> {
@@ -48,9 +54,9 @@ async function safeWindowAction<T>(
   }
 }
 const tauriAPI = {
-  on: (channel: string, callback: (data?: any) => void) => {
-    listen(channel, (event) => {
-      callback(event.payload as any);
+  on: <T>(channel: string, callback: (data?: T) => void) => {
+    listen<T>(channel, (event) => {
+      callback(event.payload);
     });
   },
   app: {
@@ -69,14 +75,8 @@ const tauriAPI = {
       safeWindowAction("isMaximized", () => win().isMaximized()) as Promise<
         boolean | undefined
       >,
-    getWindowState: () => invoke<any>("get_window_state"),
     setAlwaysOnTop: (flag: boolean) =>
       invoke<boolean>("set_always_on_top", { flag }),
-    onStateChanged: (callback: (state: any) => void) => {
-      listen("window:on-state-changed", (event) =>
-        callback(event.payload as any),
-      );
-    },
     onMaximizedChanged: (callback: (maximized: boolean) => void) => {
       listen("window:on-maximized-changed", (event) =>
         callback(event.payload as boolean),
@@ -93,20 +93,11 @@ const tauriAPI = {
   },
   fileSystem: {
     openFileDialog: (filters?: DialogFilter[]) =>
-      invoke<any>("open_file_dialog", { filters: filters ?? null }),
+      invoke<string[] | null>("open_file_dialog", { filters: filters ?? null }),
     openDirectoryDialog: () => invoke<string | null>("open_directory_dialog"),
-    readFile: (filePath: string) =>
-      invoke<{ success: boolean; content?: string; error?: string }>(
-        "read_file",
-        { filePath },
-      ),
-    writeFile: (filePath: string, content: string) =>
-      invoke<{ success: boolean; error?: string }>("write_file", {
-        filePath,
-        content,
-      }),
+    readFile: (filePath: string) => invoke<string>("read_file", { filePath }),
     saveFileDialog: (fileName?: string, filters?: DialogFilter[]) =>
-      invoke<any>("save_file_dialog", {
+      invoke<string | null>("save_file_dialog", {
         fileName: fileName ?? null,
         filters: filters ?? null,
       }),
@@ -122,53 +113,58 @@ const tauriAPI = {
     clearRoutes: () => {
       return invoke<void>("clear_routes");
     },
-    addRoute: (route: any) => {
+    addRoute: (route: ApiMidiRoute) => {
       return invoke<void>("add_route", { route });
     },
-    deleteRoute: (route: any) => {
+    deleteRoute: (route: ApiMidiRoute) => {
       return invoke<void>("delete_route", { route });
     },
-    syncRoutes: (routes: any[]) => {
+    syncRoutes: (routes: ApiMidiRoute[]) => {
       return invoke<void>("sync_routes", { routes });
     },
     getInputs: () => {
-      return invoke<any[]>("get_inputs");
+      return invoke<ApiMidiInput[]>("get_inputs");
     },
-    onInputs: (callback: (inputs: any[]) => void) => {
-      return listen<any[]>("midi:inputs", (event) => {
-        callback(event.payload as any[]);
+    onInputs: (callback: (inputs: ApiMidiInput[]) => void) => {
+      return listen<ApiMidiInput[]>("midi:inputs", (event) => {
+        callback(event.payload);
       });
     },
     getOutputs: () => {
-      return invoke<any[]>("get_outputs");
+      return invoke<ApiMidiOutput[]>("get_outputs");
     },
-    onOutputs: (callback: (outputs: any[]) => void) => {
-      return listen<any[]>("midi:outputs", (event) => {
-        callback(event.payload as any[]);
+    onOutputs: (callback: (outputs: ApiMidiOutput[]) => void) => {
+      return listen<ApiMidiOutput[]>("midi:outputs", (event) => {
+        callback(event.payload);
       });
     },
     getWires: () => {
-      return invoke<any[]>("get_wires");
+      return invoke<ApiMidiWire[]>("get_wires");
     },
-    onWires: (callback: (wires: any[]) => void) => {
-      return listen<any[]>("midi:wires", (event) => {
-        callback(event.payload as any[]);
+    onWires: (callback: (wires: ApiMidiWire[]) => void) => {
+      return listen<ApiMidiWire[]>("midi:wires", (event) => {
+        callback(event.payload);
       });
     },
     onLatency: (callback: (latency: number, device: string) => void) => {
-      return listen<any>("midi:activity", (event) => {
-        const payload = event.payload as any;
-        callback(payload.latency, payload.device);
-      });
+      return listen<{ latency: number; device: string }>(
+        "midi:activity",
+        (event) => {
+          callback(event.payload.latency, event.payload.device);
+        },
+      );
     },
     onMidiMessage: (
       namespace: string,
       callback: (message: number[], timestamp: number, device: string) => void,
     ) => {
-      return listen<any>(`midi:message:${namespace}`, (event) => {
-        const payload = event.payload as any;
-        callback(payload.message, payload.timestamp, payload.device);
-      });
+      return listen<{ message: number[]; timestamp: number; device: string }>(
+        `midi:message:${namespace}`,
+        (event) => {
+          const payload = event.payload;
+          callback(payload.message, payload.timestamp, payload.device);
+        },
+      );
     },
     isVirtualPortSupported: () => {
       return invoke<boolean>("is_virtual_port_supported");

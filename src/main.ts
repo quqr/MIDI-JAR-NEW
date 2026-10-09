@@ -7,7 +7,7 @@ import "@/styles/tailwind.css";
 import "@fontsource-variable/jetbrains-mono";
 import { useMidiRoutingStore } from "@/stores/midiRouting";
 import { createLogger } from "@/utils/logger";
-import { isTauri, getTauriAPI } from "@/utils/tauri";
+import { isTauri } from "@/utils/tauri";
 import tauriAPI from "@/utils/tauri";
 import { initRustLogListener } from "@/composables/useDebuggerLogs";
 import { createMidiBackend } from "@/midi/backend";
@@ -36,32 +36,6 @@ async function initializeMidi() {
     logger.error({ err: error }, "MIDI 初始化失败");
   }
 }
-async function setupTauriListeners() {
-  if (!isTauri()) {
-    return;
-  }
-  if (!window.tauriAPI) {
-    window.tauriAPI = tauriAPI;
-  }
-  try {
-    const api = getTauriAPI();
-    api.on("file:opened", (data: any) => {
-      logger.info(`文件已打开: ${JSON.stringify(data)}`);
-      app.config.globalProperties.$emit("file:opened", data);
-    });
-    api.on("midi:refresh-devices", () => {
-      logger.info("收到 MIDI 设备刷新请求");
-      initializeMidi();
-    });
-    api.on("midi:settings", (data: any) => {
-      logger.info(`收到 MIDI 设置更新: ${JSON.stringify(data)}`);
-      app.config.globalProperties.$emit("midi:settings", data);
-    });
-    logger.info("Tauri 事件监听器已设置");
-  } catch (error) {
-    logger.error(`Tauri 监听器设置失败: ${error}`);
-  }
-}
 if (isTauri()) {
   logger.info("检测到 Tauri 环境");
   if (!window.tauriAPI) {
@@ -70,5 +44,4 @@ if (isTauri()) {
 }
 initRustLogListener();
 initializeMidi();
-setupTauriListeners();
 app.mount("#app");

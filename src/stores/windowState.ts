@@ -34,14 +34,9 @@ export const useWindowStateStore = defineStore("windowState", () => {
   function updateWindowState(updates: Partial<WindowState>): void {
     windowState.value = { ...windowState.value, ...updates };
   }
-  async function getWindowState(): Promise<WindowState | null> {
-    if (isTauri()) {
-      return await getTauriAPI().window.getWindowState();
-    }
-    return windowState.value;
-  }
-  async function setWindowState(updates: Partial<WindowState>): Promise<void> {
+  function setWindowState(updates: Partial<WindowState>): Promise<void> {
     updateWindowState(updates);
+    return Promise.resolve();
   }
   watch(
     windowState,
@@ -57,7 +52,6 @@ export const useWindowStateStore = defineStore("windowState", () => {
     dismissUpdate,
     navigate,
     updateWindowState,
-    getWindowState,
     setWindowState,
   };
 });

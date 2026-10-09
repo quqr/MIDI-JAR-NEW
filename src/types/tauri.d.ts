@@ -16,7 +16,7 @@ export interface DialogFilter {
   extensions: string[];
 }
 export interface TauriAPI {
-  on: (channel: string, callback: (data?: any) => void) => void;
+  on: <T>(channel: string, callback: (data?: T) => void) => void;
   app: {
     quit: () => void;
     getVersion: () => Promise<string>;
@@ -27,9 +27,7 @@ export interface TauriAPI {
     maximize: () => Promise<void>;
     close: () => Promise<void>;
     isMaximized: () => Promise<boolean | undefined>;
-    getWindowState: () => Promise<any>;
     setAlwaysOnTop: (flag: boolean) => Promise<boolean>;
-    onStateChanged: (callback: (state: any) => void) => void;
     onMaximizedChanged: (callback: (maximized: boolean) => void) => void;
     startDrag: () => Promise<void>;
     setIgnoreMouseEvents: (
@@ -38,19 +36,13 @@ export interface TauriAPI {
     ) => void;
   };
   fileSystem: {
-    openFileDialog: (filters?: DialogFilter[]) => Promise<any>;
+    openFileDialog: (filters?: DialogFilter[]) => Promise<string[] | null>;
     openDirectoryDialog: () => Promise<string | null>;
-    readFile: (
-      filePath: string,
-    ) => Promise<{ success: boolean; content?: string; error?: string }>;
-    writeFile: (
-      filePath: string,
-      content: string,
-    ) => Promise<{ success: boolean; error?: string }>;
+    readFile: (filePath: string) => Promise<string>;
     saveFileDialog: (
       fileName?: string,
       filters?: DialogFilter[],
-    ) => Promise<any>;
+    ) => Promise<string | null>;
     writeTempFile: (data: ArrayBuffer | Uint8Array) => Promise<string>;
     moveFile: (from: string, to: string) => Promise<void>;
   };

@@ -1,4 +1,3 @@
-use crate::state::WindowState;
 use tauri::AppHandle;
 #[tauri::command]
 pub fn get_app_version(app: AppHandle) -> String {
@@ -11,10 +10,6 @@ pub fn get_platform() -> String {
 #[tauri::command]
 pub fn is_maximized(window: tauri::WebviewWindow) -> Result<bool, String> {
     window.is_maximized().map_err(|e| e.to_string())
-}
-#[tauri::command]
-pub fn get_window_state(window: tauri::WebviewWindow) -> WindowState {
-    WindowState::from_window(&window)
 }
 #[tauri::command]
 pub fn set_always_on_top(window: tauri::WebviewWindow, flag: bool) -> Result<bool, String> {
