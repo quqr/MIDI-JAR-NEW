@@ -29,6 +29,7 @@ import {
 import { VstSoundEngine } from "../audio/VstSoundEngine";
 import { keyboardMap } from "../constants";
 import { createWaterfallApp } from "../engine/PixiAppFactory";
+import { isTextEntryTarget } from "@/shared/keyboard";
 import type { WaterfallPianoSettings } from "../types";
 import type { NoteBlockMode } from "../engine/NoteBlockSystem";
 const props = defineProps<{
@@ -58,14 +59,7 @@ function midiFromKey(key: string): number | null {
 function onKeyDown(e: KeyboardEvent): void {
   if (e.repeat) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const target = e.target;
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  ) {
-    return;
-  }
+  if (isTextEntryTarget(e.target)) return;
   const midi = midiFromKey(e.key);
   if (midi === null) return;
   e.preventDefault();

@@ -14,9 +14,11 @@
 
       <ChordSearch :on-select="handleChordSelect" mode="inline" />
       <template v-if="!disableUpdate">
-        <div class="relative hidden sm:block">
+        <div class="relative hidden sm:block" @keydown.esc="menuOpen = false">
           <button
             class="btn btn-sm btn-outline gap-1"
+            aria-haspopup="menu"
+            :aria-expanded="menuOpen"
             @click="menuOpen = !menuOpen"
           >
             <span class="truncate max-w-[80px]">
@@ -34,8 +36,17 @@
               </li>
               <li>
                 <a
+                  tabindex="0"
                   :class="{ 'bg-primary/10 text-primary': groupBy === 'none' }"
                   @click="
+                    updateGroupBy('none');
+                    menuOpen = false;
+                  "
+                  @keydown.enter.prevent="
+                    updateGroupBy('none');
+                    menuOpen = false;
+                  "
+                  @keydown.space.prevent="
                     updateGroupBy('none');
                     menuOpen = false;
                   "
@@ -45,10 +56,19 @@
               </li>
               <li>
                 <a
+                  tabindex="0"
                   :class="{
                     'bg-primary/10 text-primary': groupBy === 'quality',
                   }"
                   @click="
+                    updateGroupBy('quality');
+                    menuOpen = false;
+                  "
+                  @keydown.enter.prevent="
+                    updateGroupBy('quality');
+                    menuOpen = false;
+                  "
+                  @keydown.space.prevent="
                     updateGroupBy('quality');
                     menuOpen = false;
                   "
@@ -58,10 +78,19 @@
               </li>
               <li>
                 <a
+                  tabindex="0"
                   :class="{
                     'bg-primary/10 text-primary': groupBy === 'intervals',
                   }"
                   @click="
+                    updateGroupBy('intervals');
+                    menuOpen = false;
+                  "
+                  @keydown.enter.prevent="
+                    updateGroupBy('intervals');
+                    menuOpen = false;
+                  "
+                  @keydown.space.prevent="
                     updateGroupBy('intervals');
                     menuOpen = false;
                   "

@@ -79,6 +79,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import LoadingSpinner from "@/components/common/LoadingSpinner.vue";
+import { isTextEntryTarget } from "@/shared/keyboard";
 import Icon from "@/components/Icon/Icon.vue";
 import type { PrimitiveIndex } from "../utils/primitives";
 import {
@@ -159,16 +160,7 @@ function resetView(): void {
 }
 function onKeyDown(e: KeyboardEvent): void {
   if (e.key !== "0" || e.ctrlKey || e.metaKey || e.altKey) return;
-  const el = e.target as HTMLElement | null;
-  if (
-    el &&
-    (el.tagName === "INPUT" ||
-      el.tagName === "TEXTAREA" ||
-      el.tagName === "SELECT" ||
-      el.isContentEditable)
-  ) {
-    return;
-  }
+  if (isTextEntryTarget(e.target)) return;
   resetView();
 }
 const zoomLabel = computed(() => {
@@ -369,7 +361,8 @@ function easeFollowStep(): void {
     }
   }
   if (followTargetY !== null) {
-    const target = viewportH / 2 - (contentOffsetY + followTargetY) * props.zoom;
+    const target =
+      viewportH / 2 - (contentOffsetY + followTargetY) * props.zoom;
     const delta = target - panY.value;
     if (Math.abs(delta) < FOLLOW_EPS_PX) {
       panY.value = target;

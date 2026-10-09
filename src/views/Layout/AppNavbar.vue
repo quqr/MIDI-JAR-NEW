@@ -37,7 +37,13 @@
               <hr class="my-1 border-base-content/10" />
             </li>
             <li>
-              <a @click="goSettings">{{ $t("menubar.settings") }}</a>
+              <a
+                tabindex="0"
+                @click="goSettings"
+                @keydown.enter.prevent="goSettings"
+                @keydown.space.prevent="goSettings"
+                >{{ $t("menubar.settings") }}</a
+              >
             </li>
           </ul>
         </div>
@@ -62,8 +68,11 @@
           <ul class="menu p-1 w-full">
             <li v-for="item in navItems" :key="item.path">
               <a
+                tabindex="0"
                 :class="{ 'bg-base-200': isActive(item.path) }"
                 @click="goNav(item)"
+                @keydown.enter.prevent="goNav(item)"
+                @keydown.space.prevent="goNav(item)"
               >
                 <Icon :name="item.icon" :size="16" class="shrink-0" />
                 <span class="flex-1 whitespace-nowrap">{{
@@ -105,7 +114,10 @@
               <li v-else :class="{ disabled: item.disabled }">
                 <a
                   :aria-disabled="item.disabled || undefined"
+                  tabindex="0"
                   @click="runItem(item)"
+                  @keydown.enter.prevent="runItem(item)"
+                  @keydown.space.prevent="runItem(item)"
                 >
                   <Icon
                     v-if="item.icon"

@@ -10,7 +10,10 @@
         selected !== item.chordType.aliases[0] && !item.isDisabled,
       'opacity-50': item.isDisabled,
     }"
+    :aria-disabled="item.isDisabled || undefined"
     @click="$emit('select', item.chordType.aliases[0])"
+    @keydown.enter.prevent="$emit('select', item.chordType.aliases[0])"
+    @keydown.space.prevent="$emit('select', item.chordType.aliases[0])"
   >
     {{ item.chordType.aliases[0] }}
   </li>
