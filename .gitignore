@@ -16,3 +16,6 @@ src-tauri/dev-server-port
 src-tauri/Cargo.lock
 /midi-jar-tools-redesign
 CONTEXT.md
+
+# 测试覆盖率产物
+coverage/
