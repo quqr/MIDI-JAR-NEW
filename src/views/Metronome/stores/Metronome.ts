@@ -1,5 +1,7 @@
 import { ref, watch } from "vue";
 import { defineStore } from "pinia";
+import { createPersisted } from "@/helpers/persist";
+import { isObject } from "@/helpers/object";
 import {
   BPM_MAX,
   BPM_MIN,
@@ -28,26 +30,20 @@ function clampVolume(value: unknown, fallback: number): number {
 }
 function sanitizeParams(raw: unknown): MetronomeParams {
   const source = (raw ?? {}) as Record<string, unknown>;
-  const timeSignature = (source.timeSignature ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const timeSignature = (source.timeSignature ?? {}) as Record<string, unknown>;
   const denominator = DENOMINATORS.find((d) => d === timeSignature.denominator);
   const numerator =
     typeof timeSignature.numerator === "number" &&
     Number.isFinite(timeSignature.numerator)
-      ? clamp(
-          Math.round(timeSignature.numerator),
-          NUMERATOR_MIN,
-          NUMERATOR_MAX,
-        )
+      ? clamp(Math.round(timeSignature.numerator), NUMERATOR_MIN, NUMERATOR_MAX)
       : DEFAULT_PARAMS.timeSignature.numerator;
   const subdivision = SUBDIVISIONS.find((s) => s === source.subdivision);
   const accents = Array.isArray(source.accents)
     ? normalizeAccents(source.accents as AccentLevel[], numerator)
     : [...DEFAULT_PARAMS.accents];
   const countInBars =
-    typeof source.countInBars === "number" && Number.isFinite(source.countInBars)
+    typeof source.countInBars === "number" &&
+    Number.isFinite(source.countInBars)
       ? (clamp(Math.round(source.countInBars), 0, 2) as 0 | 1 | 2)
       : DEFAULT_PARAMS.countInBars;
   return {
@@ -69,37 +65,24 @@ function sanitizeParams(raw: unknown): MetronomeParams {
     countInBars,
   };
 }
-function loadParams(): MetronomeParams {
-  try {
-    const raw = localStorage.getItem(METRONOME_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PARAMS };
-    const parsed = JSON.parse(raw) as { version?: number; params?: unknown };
-    if (parsed.version !== METRONOME_SETTINGS_VERSION) {
-      return { ...DEFAULT_PARAMS };
-    }
-    return sanitizeParams(parsed.params);
-  } catch {
-    return { ...DEFAULT_PARAMS };
-  }
-}
+const persistedParams = createPersisted<MetronomeParams>({
+  key: METRONOME_STORAGE_KEY,
+  version: METRONOME_SETTINGS_VERSION,
+  defaults: () => structuredClone(DEFAULT_PARAMS),
+  // 旧格式：{ version, params }。版本不符时旧实现直接丢弃，这里等价于「没有可用迁移」
+  readLegacy: (raw) => {
+    if (!isObject(raw)) return null;
+    const legacy = raw as { version?: unknown; params?: unknown };
+    return {
+      data: legacy.params,
+      version: typeof legacy.version === "number" ? legacy.version : 1,
+    };
+  },
+  // 任何来源的参数都要过一遍校验，避免脏值（手动改 localStorage / 旧版本越界值）
+  merge: (_defaults, data) => sanitizeParams(data),
+});
 export const useMetronomeStore = defineStore("metronome", () => {
-  const params = ref<MetronomeParams>(loadParams());
-  watch(
-    params,
-    (value) => {
-      try {
-        localStorage.setItem(
-          METRONOME_STORAGE_KEY,
-          JSON.stringify({
-            version: METRONOME_SETTINGS_VERSION,
-            params: value,
-          }),
-        );
-      } catch {
-        // 忽略持久化失败（隐私模式 / 配额不足）
-      }
-    },
-    { deep: true },
-  );
+  const params = ref<MetronomeParams>(persistedParams.load().value);
+  watch(params, (value) => persistedParams.save(value), { deep: true });
   return { params };
 });
