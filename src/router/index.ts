@@ -1,7 +1,7 @@
 import { createRouter, createWebHashHistory, RouteRecordRaw } from "vue-router";
 import AppLayout from "@/views/Layout/AppLayout.vue";
-import SettingsLayout from "@/views/Settings/Layout/SettingsLayout.vue";
 import i18n from "@/locales/i18n";
+import { isMobilePlatform } from "@/utils/platform";
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
@@ -88,7 +88,7 @@ const routes: RouteRecordRaw[] = [
         path: "vst",
         name: "vst",
         component: () => import("@/views/Vst/Vst.vue"),
-        meta: { title: "nav.vst", icon: "plugin" },
+        meta: { title: "nav.vst", icon: "plugin", desktopOnly: true },
       },
       {
         path: "scale-explorer",
@@ -104,7 +104,9 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "settings",
-        component: SettingsLayout,
+        // 设置布局会引入瀑布流设置 store（含 PixiJS 相关依赖），
+        // 静态导入会把它拖进首屏；本路由已是懒加载，布局同样按需加载。
+        component: () => import("@/views/Settings/Layout/SettingsLayout.vue"),
         meta: { title: "settings.title", icon: "settings" },
         redirect: { name: "settings-general" },
         children: [
@@ -212,6 +214,10 @@ const router = createRouter({
   routes,
 });
 router.beforeEach((to) => {
+  // VST 宿主是桌面专属（vst3-host 无法在移动端运行），移动端重定向到首页
+  if (to.meta?.desktopOnly === true && isMobilePlatform()) {
+    return { name: "home" };
+  }
   const titleKey = to.meta?.title;
   if (titleKey && typeof titleKey === "string") {
     const translated = i18n.global.t(titleKey, {

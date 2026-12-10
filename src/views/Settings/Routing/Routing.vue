@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col h-full gap-4">
     <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button class="btn btn-sm btn-outline text-sm" @click="handleRefresh">
           <Icon name="refresh" :size="16" aria-hidden="true" />
           {{ t("settings.routingSettings.refreshDevices") }}
@@ -67,7 +67,11 @@
           {{ t("settings.routingSettings.noDevicesTitle") }}
         </p>
         <p class="text-sm mt-1">
-          {{ t("settings.routingSettings.noDevicesDesc") }}
+          {{
+            isMobile
+              ? t("settings.routingSettings.noDevicesMobileDesc")
+              : t("settings.routingSettings.noDevicesDesc")
+          }}
         </p>
       </div>
       <button class="btn btn-primary btn-sm text-sm" @click="handleRefresh">
@@ -260,6 +264,7 @@ import {
 } from "vue";
 import { storeToRefs } from "pinia";
 import { useMidiRoutingStore } from "@/stores/midiRouting";
+import { isMobile as isMobilePlatform } from "@/utils/platform";
 import type { MidiRoute } from "@/stores/midiRouting";
 import Icon from "@/components/Icon/Icon.vue";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
@@ -268,6 +273,7 @@ import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import MidiFlowGraph from "./MidiFlowGraph.vue";
 const { t } = useI18n();
 const routingStore = useMidiRoutingStore();
+const isMobile = isMobilePlatform;
 const { inputs, outputs, wires, routes } = storeToRefs(routingStore);
 const {
   addRoute,

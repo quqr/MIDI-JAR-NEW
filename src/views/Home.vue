@@ -77,7 +77,7 @@
               icon="mdi-metronome"
             />
           </div>
-          <div>
+          <div v-if="!isMobilePlatform()">
             <ModuleCard
               to="/vst"
               :title="$t('nav.vst')"
@@ -126,6 +126,7 @@
 </template>
 <script setup lang="ts">
 import { useSettingsStore } from "@/stores";
+import { isMobilePlatform } from "@/utils/platform";
 import ModuleCard from "./components/ModuleCard.vue";
 const settingsStore = useSettingsStore();
 </script>

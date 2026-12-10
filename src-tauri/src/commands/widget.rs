@@ -1,6 +1,10 @@
+//! 平台条件豁免：本文件的部分条目仅被桌面代码消费。
+#![cfg_attr(not(desktop), allow(dead_code))]
 use crate::state::{load_json, save_json, WidgetWindowState, WIDGET_STATE_FILE};
 use serde::Deserialize;
-use tauri::{AppHandle, Emitter, Manager, WindowEvent};
+use tauri::{AppHandle, Manager};
+#[cfg(desktop)]
+use tauri::{Emitter, WindowEvent};
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateWidgetParams {
@@ -15,6 +19,24 @@ pub struct CreateWidgetParams {
 }
 #[tauri::command]
 pub async fn create_widget_window(app: AppHandle, params: CreateWidgetParams) -> Result<(), String> {
+    {
+        #[cfg(desktop)]
+        {
+            create_widget_window_desktop(app, params).await
+        }
+        #[cfg(not(desktop))]
+        {
+            let _ = (&app, params);
+            Err("widget 窗口仅在桌面端可用".into())
+        }
+    }
+}
+/// 桌面实现：多窗口（WebviewWindowBuilder）在移动端不可用。
+#[cfg(desktop)]
+async fn create_widget_window_desktop(
+    app: AppHandle,
+    params: CreateWidgetParams,
+) -> Result<(), String> {
     use tauri::{WebviewUrl, WebviewWindowBuilder};
     let CreateWidgetParams {
         label,
@@ -54,10 +76,20 @@ pub async fn create_widget_window(app: AppHandle, params: CreateWidgetParams) ->
 }
 #[tauri::command]
 pub fn close_widget_window(app: AppHandle, label: String) -> Result<(), String> {
-    if let Some(win) = app.get_webview_window(&label) {
-        win.close().map_err(|e| e.to_string())?;
+    {
+        #[cfg(desktop)]
+        {
+            if let Some(win) = app.get_webview_window(&label) {
+                win.close().map_err(|e| e.to_string())?;
+            }
+            Ok(())
+        }
+        #[cfg(not(desktop))]
+        {
+            let _ = (&app, &label);
+            Err("widget 窗口仅在桌面端可用".into())
+        }
     }
-    Ok(())
 }
 #[tauri::command]
 pub fn get_widget_states(app: AppHandle) -> Vec<WidgetWindowState> {

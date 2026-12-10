@@ -9,12 +9,32 @@ pub fn get_platform() -> String {
 }
 #[tauri::command]
 pub fn is_maximized(window: tauri::WebviewWindow) -> Result<bool, String> {
-    window.is_maximized().map_err(|e| e.to_string())
+    {
+        #[cfg(desktop)]
+        {
+            window.is_maximized().map_err(|e| e.to_string())
+        }
+        #[cfg(not(desktop))]
+        {
+            let _ = &window;
+            Ok(false)
+        }
+    }
 }
 #[tauri::command]
 pub fn set_always_on_top(window: tauri::WebviewWindow, flag: bool) -> Result<bool, String> {
-    window.set_always_on_top(flag).map_err(|e| e.to_string())?;
-    Ok(window.is_always_on_top().unwrap_or(false))
+    {
+        #[cfg(desktop)]
+        {
+            window.set_always_on_top(flag).map_err(|e| e.to_string())?;
+            Ok(window.is_always_on_top().unwrap_or(false))
+        }
+        #[cfg(not(desktop))]
+        {
+            let _ = (&window, flag);
+            Ok(false)
+        }
+    }
 }
 #[tauri::command]
 pub async fn open_external(url: String, app: AppHandle) -> Result<(), String> {

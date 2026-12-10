@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
 import { Chord } from "tonal";
+import { isMobilePlatform } from "@/utils/platform";
 import { Icon } from "@/components/Icon";
 import {
   keyDisplayName,
@@ -302,8 +303,9 @@ function relationLabel(relation: KeyRelation): string {
         </ul>
       </section>
 
+      <!-- 移动端无 VST，提示无法落地 -->
       <div
-        v-if="needsInstrument"
+        v-if="needsInstrument && !isMobilePlatform()"
         role="alert"
         class="alert alert-warning alert-soft py-2"
       >
