@@ -1,6 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { StaveNote } from "vexflow";
 import { getVoice, noteToVex } from "@/components/Notation/utils";
+import { loadVexFlow } from "@/components/Notation/vexflow";
+
+// getVoice 改为从懒加载器取 VexFlow 运行时，测试需先备好引擎
+beforeAll(async () => {
+  await loadVexFlow();
+});
 
 describe("noteToVex", () => {
   it("解析带八度音名（含升号）", () => {

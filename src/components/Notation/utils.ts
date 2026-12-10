@@ -1,4 +1,4 @@
-import { Voice, StaveNote } from "vexflow";
+import { getVexFlow } from "./vexflow";
 import { Note } from "tonal";
 import { getNoteInKeySignature } from "@/helpers";
 import type {
@@ -39,6 +39,7 @@ export const getVoice = (
   duration: string = "1",
   sequential = false,
 ) => {
+  const { Voice, StaveNote } = getVexFlow();
   const voice = new Voice();
   let voiceNotes = notes
     .map(noteToVex)

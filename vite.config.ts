@@ -61,6 +61,13 @@ export default defineConfig(() => {
         input: resolve(import.meta.dirname, "index.html"),
         output: {
           manualChunks(id) {
+            // 注意：不要给 pixi.js 单独固定分块（曾经有过 return "pixi"）。
+            // 一旦固定，rolldown 会把共享的 __vitePreload 助手也放进这个块
+            // （pixi 内部有动态 import，需要该助手），于是入口、useVstAudio
+            // 等首屏模块都得静态 import 整个 pixi 块，首屏白下载 500KB+。
+            // 让 rolldown 自行拆分后，pixi 变成按需共享块（Geometry /
+            // WebGLRenderer / CanvasRenderer 等），助手回到自己的小块。
+            if (id.includes("preload-helper")) return "vite-preload";
             if (id.includes("node_modules")) {
               if (/node_modules\/(vue|vue-router|pinia)\//.test(id))
                 return "vue";
@@ -68,7 +75,6 @@ export default defineConfig(() => {
               if (/node_modules\/vexflow\//.test(id)) return "vexflow";
               if (/node_modules\/abcjs\//.test(id)) return "abcjs";
               if (/node_modules\/@vue-flow\//.test(id)) return "vueflow";
-              if (/node_modules\/pixi\.js\//.test(id)) return "pixi";
               if (/node_modules\/tone\//.test(id)) return "tone";
             }
           },
