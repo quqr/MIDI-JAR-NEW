@@ -419,7 +419,72 @@
     "again": "再来一轮",
     "redo": "重做同题",
     "backHome": "回首页",
-    "soundUnavailable": "音色未就绪或声音已关闭，无法播放"
+    "soundUnavailable": "音色未就绪或声音已关闭，无法播放",
+    "typeLabel": "题型",
+    "type": {
+      "recognition": "识别",
+      "construction": "构成",
+      "progression": "进行"
+    },
+    "difficultyHint": {
+      "recognition": "按和弦类型的复杂度分档",
+      "construction": "按构成音数量分档（3 / 4 / 5–6 音）",
+      "progression": "按调性与条目长度分档"
+    },
+    "submitFirst": "请先提交本题",
+    "exactRate": "全对率",
+    "exactCount": "全对题数",
+    "totalScore": "总得分",
+    "hintPlays": "提示播放",
+    "accuracyHint": "全对率只统计完全正确的题；总得分按每个漏音、多余音与错点扣减，两者回答的是不同问题。",
+    "composition": {
+      "instruction": "在键盘上点选该和弦的全部构成音",
+      "selectedCount": "已选 {count} 个音 · 需要 {total} 个",
+      "submit": "提交",
+      "playChord": "播放和弦",
+      "exact": "全对",
+      "partial": "未全对",
+      "pointsLabel": "得分",
+      "wrongClicks": "错点 {count} 次",
+      "hints": "提示 {count} 次",
+      "missingLabel": "漏了",
+      "extraLabel": "多余",
+      "pitchStripLabel": "十二音级反馈",
+      "legendOk": "已选对",
+      "legendExtra": "多余",
+      "legendMissing": "漏选"
+    },
+    "progression": {
+      "styleLabel": "风格",
+      "styles": {
+        "mix": "混合",
+        "pop": "流行",
+        "classical": "古典",
+        "jazz": "爵士",
+        "blues": "Blues"
+      },
+      "nextChord": "下一个和弦",
+      "done": "完成",
+      "summary": "本进行 {exact}/{total} 个和弦全对，得分 {points}",
+      "names": {
+        "pop1564": "1-5-6-4 万能和弦",
+        "pop6415": "6-4-1-5 王道进行",
+        "pop1645": "1-6-4-5",
+        "pop4536": "4-5-3-6",
+        "classicalIivI": "2-5-1 终止式",
+        "classicalIivVi": "1-4-5-1 正格终止",
+        "classicalViiiVi": "6-2-5-1",
+        "classicalCanon": "卡农进行",
+        "jazzIivI": "2-5-1",
+        "jazzIivIvi": "2-5-1-6",
+        "jazzIiiViiV": "3-6-2-5",
+        "jazzTurnaround": "1-6-2-5 Turnaround",
+        "blues4Bar": "四小节 Blues",
+        "blues8Bar": "八小节 Blues",
+        "blues12Bar": "十二小节 Blues",
+        "bluesMinor12Bar": "小调十二小节 Blues"
+      }
+    }
   },
   "chordIntervals": {
     "label": "十二半音音程"
@@ -638,7 +703,8 @@
       "virtualInput": "虚拟输入",
       "virtualOutput": "虚拟输出",
       "createVirtualPort": "创建虚拟端口",
-      "notSupportedOnWindows": "Windows 不支持虚拟端口"
+      "notSupportedOnWindows": "Windows 不支持虚拟端口",
+      "noDevicesMobileDesc": "移动端暂不支持 MIDI 设备连接；内置音源、测验与节拍器等纯应用内功能不受影响"
     },
     "notationSettings": {
       "title": "记谱设置",

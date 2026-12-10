@@ -62,10 +62,10 @@ import {
   mergeStyleConfig,
 } from "@/components/Notation/utils";
 import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
-import type { DisplayMode, KeyboardRange, QuizQuestion } from "@/types";
+import type { DisplayMode, KeyboardRange, RecognitionQuestion } from "@/types";
 const props = withDefaults(
   defineProps<{
-    question: QuizQuestion;
+    question: RecognitionQuestion;
     displayMode: DisplayMode;
     keyboardRange: KeyboardRange;
     soundEnabled: boolean;

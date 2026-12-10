@@ -1,115 +1,102 @@
 import { computed, ref, watch } from "vue";
 import { useVstAudio } from "./useVstAudio";
 import { useVstStore } from "@/stores/vst";
-import { generateQuestion } from "@/utils/chordQuiz/generator";
-import type { QuizMode, QuizQuestion, QuizSettings, QuizStats } from "@/types";
-import { DEFAULT_QUIZ_SETTINGS } from "@/types";
-const STORAGE_KEY = "chord-quiz-settings";
+import { quizSettingsPersisted as persisted } from "@/utils/chordQuiz/settings";
+import {
+  generateConstructionQuestion,
+  generateProgressionQuestion,
+  generateQuestion,
+} from "@/utils/chordQuiz/generator";
+import type {
+  AnswerResult,
+  QuizMode,
+  QuizQuestion,
+  QuizSettings,
+  QuizStats,
+} from "@/types";
+
 function emptyStats(): QuizStats {
   return {
     total: 0,
     correct: 0,
+    points: 0,
     streak: 0,
     bestStreak: 0,
     timings: [],
     correctSequence: [],
+    hintPlays: 0,
   };
 }
-function isValidCount(n: unknown): n is 5 | 10 | 20 {
-  return n === 5 || n === 10 || n === 20;
-}
-function loadSettings(): QuizSettings {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_QUIZ_SETTINGS };
-    const parsed = JSON.parse(raw) as Partial<QuizSettings>;
-    const difficulty =
-      parsed.difficulty === "easy" ||
-      parsed.difficulty === "intermediate" ||
-      parsed.difficulty === "expert"
-        ? parsed.difficulty
-        : DEFAULT_QUIZ_SETTINGS.difficulty;
-    const modes = Array.isArray(parsed.modes)
-      ? (parsed.modes as QuizMode[]).filter(
-          (m) => m === "visual" || m === "scrambled" || m === "aural",
-        )
-      : DEFAULT_QUIZ_SETTINGS.modes;
-    return {
-      difficulty,
-      modes: modes.length ? modes : DEFAULT_QUIZ_SETTINGS.modes,
-      display:
-        parsed.display === "keyboard" ||
-        parsed.display === "notation" ||
-        parsed.display === "both" ||
-        parsed.display === "auto"
-          ? parsed.display
-          : DEFAULT_QUIZ_SETTINGS.display,
-      keyboardRange:
-        parsed.keyboardRange === "narrow" ||
-        parsed.keyboardRange === "medium" ||
-        parsed.keyboardRange === "wide"
-          ? parsed.keyboardRange
-          : DEFAULT_QUIZ_SETTINGS.keyboardRange,
-      questionCount: isValidCount(parsed.questionCount)
-        ? parsed.questionCount
-        : DEFAULT_QUIZ_SETTINGS.questionCount,
-    };
-  } catch {
-    return { ...DEFAULT_QUIZ_SETTINGS };
-  }
-}
+
 export function useChordQuiz() {
-  const settings = ref<QuizSettings>(loadSettings());
+  const settings = ref<QuizSettings>(persisted.load().value);
   const questions = ref<QuizQuestion[]>([]);
   const questionIndex = ref(0);
-  const answers = ref<Array<number | null>>([]);
+  const answers = ref<Array<AnswerResult | null>>([]);
   const answerTimes = ref<Array<number | null>>([]);
   const stats = ref<QuizStats>(emptyStats());
   const sessionDone = ref(false);
   let questionStart = 0;
+
   const vstAudio = useVstAudio();
   const vstStore = useVstStore();
+
   watch(
     settings,
     (value) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      persisted.save(value);
     },
     { deep: true },
   );
+
   function pickMode(modes: readonly QuizMode[]): QuizMode {
-    return modes[Math.floor(Math.random() * modes.length)];
+    return modes[Math.floor(Math.random() * modes.length)] ?? "visual";
   }
-  function startSession(overrides?: Partial<QuizSettings>) {
-    if (overrides) {
-      settings.value = { ...settings.value, ...overrides };
+
+  function buildFromSettings(id: number): QuizQuestion | null {
+    const { questionType, difficulty } = settings.value;
+    if (questionType === "construction") {
+      return generateConstructionQuestion({ difficulty }, id);
     }
-    const count = settings.value.questionCount;
-    const modes = settings.value.modes.length
-      ? settings.value.modes
-      : [pickMode(["visual", "scrambled", "aural"] as QuizMode[])];
-    const list: QuizQuestion[] = [];
-    for (let i = 0; i < count; i++) {
-      list.push(
-        generateQuestion(
-          {
-            difficulty: settings.value.difficulty,
-            mode: pickMode(modes),
-          },
-          i,
-        ),
+    if (questionType === "progression") {
+      return generateProgressionQuestion(
+        { difficulty, style: settings.value.progressionStyle },
+        id,
       );
     }
+    const modes = settings.value.modes.length
+      ? settings.value.modes
+      : (["visual"] as QuizMode[]);
+    return generateQuestion({ difficulty, mode: pickMode(modes) }, id);
+  }
+
+  function buildQuestions(count: number): QuizQuestion[] {
+    const list: QuizQuestion[] = [];
+    let attempts = 0;
+    while (list.length < count && attempts < count * 5) {
+      attempts++;
+      const q = buildFromSettings(list.length);
+      if (q) list.push(q);
+    }
+    return list;
+  }
+
+  function startSession(overrides?: Partial<QuizSettings>) {
+    if (overrides) settings.value = { ...settings.value, ...overrides };
+    const list = buildQuestions(settings.value.questionCount);
     questions.value = list;
-    answers.value = new Array<number | null>(count).fill(null);
-    answerTimes.value = new Array<number | null>(count).fill(null);
+    answers.value = new Array<AnswerResult | null>(list.length).fill(null);
+    answerTimes.value = new Array<number | null>(list.length).fill(null);
     questionIndex.value = 0;
     stats.value = emptyStats();
     sessionDone.value = false;
     questionStart = Date.now();
   }
+
   function isAnswered(index: number): boolean {
     return answers.value[index] !== null && answers.value[index] !== undefined;
   }
+
   function goTo(index: number): boolean {
     if (!questions.value.length) return false;
     const clamped = Math.max(0, Math.min(index, questions.value.length - 1));
@@ -117,9 +104,11 @@ export function useChordQuiz() {
     questionStart = Date.now();
     return true;
   }
+
   function prev(): boolean {
     return goTo(questionIndex.value - 1);
   }
+
   function next(): boolean {
     if (questionIndex.value + 1 >= questions.value.length) {
       sessionDone.value = true;
@@ -129,32 +118,52 @@ export function useChordQuiz() {
     questionStart = Date.now();
     return true;
   }
+
+  /** 提交一题的结果并结算统计 */
+  function submitAnswer(result: AnswerResult) {
+    if (answered.value || !questions.value.length) return;
+    const index = questionIndex.value;
+    answers.value[index] = result;
+    const elapsed = Date.now() - questionStart;
+    answerTimes.value[index] = elapsed;
+
+    const s = stats.value;
+    s.total += 1;
+    s.points = Math.round((s.points + result.points) * 100) / 100;
+    s.hintPlays += result.hintPlays;
+    s.timings.push(elapsed);
+    s.correctSequence.push(result.exact);
+    if (result.exact) {
+      s.correct += 1;
+      s.streak += 1;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+    } else {
+      s.streak = 0;
+    }
+  }
+
+  /** 识别题：选项序号即结果 */
   function selectAnswer(index: number) {
     if (answered.value || !questions.value.length) return;
-    answers.value[questionIndex.value] = index;
-    stats.value.total += 1;
     const current = questions.value[questionIndex.value];
-    const isCorrect = index === current.correctIndex;
-    const elapsed = Date.now() - questionStart;
-    answerTimes.value[questionIndex.value] = elapsed;
-    if (isCorrect) {
-      stats.value.correct += 1;
-      stats.value.streak += 1;
-      stats.value.bestStreak = Math.max(
-        stats.value.bestStreak,
-        stats.value.streak,
-      );
-    } else {
-      stats.value.streak = 0;
-    }
-    stats.value.timings.push(elapsed);
-    stats.value.correctSequence.push(isCorrect);
+    if (!current || current.kind !== "recognition") return;
+    const exact = index === current.correctIndex;
+    submitAnswer({
+      points: exact ? 1 : 0,
+      exact,
+      wrongClicks: 0,
+      hintPlays: 0,
+      chordsTotal: 1,
+      chordsExact: exact ? 1 : 0,
+      selectedOptionIndex: index,
+    });
   }
+
   function restart(sameQuestions: boolean) {
-    if (sameQuestions) {
-      answers.value = new Array<number | null>(questions.value.length).fill(
-        null,
-      );
+    if (sameQuestions && questions.value.length) {
+      answers.value = new Array<AnswerResult | null>(
+        questions.value.length,
+      ).fill(null);
       answerTimes.value = new Array<number | null>(questions.value.length).fill(
         null,
       );
@@ -166,29 +175,39 @@ export function useChordQuiz() {
       startSession();
     }
   }
-  function playQuestion(): boolean {
+
+  function playNotes(midis: readonly number[]): boolean {
     if (!vstStore.soundEnabled || !vstStore.canSound) return false;
-    const current = questions.value[questionIndex.value];
-    if (!current) return false;
+    if (!midis.length) return false;
     vstAudio.stopAllNotes();
-    for (const midi of current.playMidi) {
-      vstAudio.playNote(midi, 100, 1100);
-    }
+    for (const midi of midis) vstAudio.playNote(midi, 100, 1100);
     return true;
   }
+
+  function stopNotes(): void {
+    vstAudio.stopAllNotes();
+  }
+
   const currentQuestion = computed<QuizQuestion | null>(
     () => questions.value[questionIndex.value] ?? null,
   );
   const answered = computed(() => isAnswered(questionIndex.value));
-  const selectedIndex = computed(
-    () => answers.value[questionIndex.value] ?? -1,
-  );
-  const progress = computed(
-    () => questions.value.length, // 供 UI 显示 total；当前进度用 questionIndex
-  );
+  /** 仅识别题有意义；构成/进行题由各自组件维护选择态 */
+  const selectedIndex = computed(() => {
+    const current = questions.value[questionIndex.value];
+    const answer = answers.value[questionIndex.value];
+    if (!current || current.kind !== "recognition" || !answer) return -1;
+    return answer.selectedOptionIndex ?? -1;
+  });
+  const totalCount = computed(() => questions.value.length);
   const accuracy = computed(() =>
     stats.value.total > 0
       ? Math.round((stats.value.correct / stats.value.total) * 100)
+      : 0,
+  );
+  const scorePct = computed(() =>
+    stats.value.total > 0
+      ? Math.round((stats.value.points / stats.value.total) * 100)
       : 0,
   );
   const avgTime = computed(() => {
@@ -196,6 +215,7 @@ export function useChordQuiz() {
     if (!timings.length) return 0;
     return Math.round(timings.reduce((a, b) => a + b, 0) / timings.length);
   });
+
   return {
     settings,
     questions,
@@ -207,16 +227,19 @@ export function useChordQuiz() {
     stats,
     sessionDone,
     currentQuestion,
-    totalCount: progress,
+    totalCount,
     accuracy,
+    scorePct,
     avgTime,
     startSession,
     selectAnswer,
+    submitAnswer,
     goTo,
     prev,
     next,
     isAnswered,
     restart,
-    playQuestion,
+    playNotes,
+    stopNotes,
   };
 }

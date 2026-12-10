@@ -419,7 +419,72 @@
     "again": "Play Again",
     "redo": "Redo Same Set",
     "backHome": "Back Home",
-    "soundUnavailable": "No instrument loaded or sound is off, cannot play"
+    "soundUnavailable": "No instrument loaded or sound is off, cannot play",
+    "typeLabel": "Type",
+    "type": {
+      "recognition": "Recognition",
+      "construction": "Construction",
+      "progression": "Progression"
+    },
+    "difficultyHint": {
+      "recognition": "Graded by chord type complexity",
+      "construction": "Graded by note count (3 / 4 / 5–6)",
+      "progression": "Graded by key and entry length"
+    },
+    "submitFirst": "Submit this question first",
+    "exactRate": "Exact rate",
+    "exactCount": "Exact questions",
+    "totalScore": "Total score",
+    "hintPlays": "Hint plays",
+    "accuracyHint": "Exact rate counts only fully correct questions; total score deducts each missing note, extra note and wrong click. They answer different questions.",
+    "composition": {
+      "instruction": "Click every note of the chord on the keyboard",
+      "selectedCount": "{count} selected · {total} needed",
+      "submit": "Submit",
+      "playChord": "Play chord",
+      "exact": "All correct",
+      "partial": "Not exact",
+      "pointsLabel": "Score",
+      "wrongClicks": "{count} wrong clicks",
+      "hints": "{count} hints",
+      "missingLabel": "Missing",
+      "extraLabel": "Extra",
+      "pitchStripLabel": "Twelve pitch-class feedback",
+      "legendOk": "Correct",
+      "legendExtra": "Extra",
+      "legendMissing": "Missing"
+    },
+    "progression": {
+      "styleLabel": "Style",
+      "styles": {
+        "mix": "Mixed",
+        "pop": "Pop",
+        "classical": "Classical",
+        "jazz": "Jazz",
+        "blues": "Blues"
+      },
+      "nextChord": "Next chord",
+      "done": "Done",
+      "summary": "{exact}/{total} chords exact, score {points}",
+      "names": {
+        "pop1564": "I–V–vi–IV",
+        "pop6415": "vi–IV–I–V",
+        "pop1645": "I–vi–IV–V",
+        "pop4536": "IV–V–iii–vi",
+        "classicalIivI": "ii–V–I cadence",
+        "classicalIivVi": "I–IV–V–I",
+        "classicalViiiVi": "vi–ii–V–I",
+        "classicalCanon": "Canon progression",
+        "jazzIivI": "ii–V–I",
+        "jazzIivIvi": "ii–V–I–vi",
+        "jazzIiiViiV": "iii–VI–ii–V",
+        "jazzTurnaround": "I–vi–ii–V turnaround",
+        "blues4Bar": "Four-bar blues",
+        "blues8Bar": "Eight-bar blues",
+        "blues12Bar": "Twelve-bar blues",
+        "bluesMinor12Bar": "Minor twelve-bar blues"
+      }
+    }
   },
   "chordIntervals": {
     "label": "Twelve semitone intervals"
@@ -638,7 +703,8 @@
       "virtualInput": "Virtual Input",
       "virtualOutput": "Virtual Output",
       "createVirtualPort": "Create Virtual Port",
-      "notSupportedOnWindows": "Virtual ports not supported on Windows"
+      "notSupportedOnWindows": "Virtual ports not supported on Windows",
+      "noDevicesMobileDesc": "MIDI device connection is not available on mobile yet; in-app features such as the internal sound source, quiz and metronome are unaffected"
     },
     "notationSettings": {
       "title": "Notation Settings",

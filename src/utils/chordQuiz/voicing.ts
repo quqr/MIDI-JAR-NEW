@@ -1,26 +1,14 @@
+import { pitchClassOf } from "@/components/PianoKeyboard/utils";
+
 const DEFAULT_FROM = 48; // C3
 const DEFAULT_TO = 83; // B5
-const PITCH_CLASS_INDEX: Record<string, number> = {
-  C: 0,
-  "C#": 1,
-  Db: 1,
-  D: 2,
-  "D#": 3,
-  Eb: 3,
-  E: 4,
-  F: 5,
-  "F#": 6,
-  Gb: 6,
-  G: 7,
-  "G#": 8,
-  Ab: 8,
-  A: 9,
-  "A#": 10,
-  Bb: 10,
-  B: 11,
-};
+/**
+ * 音级计算统一走 `pitchClassOf`——它按 A–G + 逐个升降号累加，
+ * 支持 `Bbb` / `Dbb` 这类重降号（`dim7`、`Gb` 调下的和弦会用到）。
+ * 早先此处是手写查表，只列了单升/单降，`Bbb` 会被静默当成 C。
+ */
 function pitchClassIndex(pitchClass: string): number {
-  return PITCH_CLASS_INDEX[pitchClass] ?? 0;
+  return pitchClassOf(pitchClass) ?? 0;
 }
 export function randomizeOrder<T>(
   array: readonly T[],

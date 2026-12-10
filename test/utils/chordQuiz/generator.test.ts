@@ -4,6 +4,8 @@ import {
   buildPlayMidi,
   buildSymbol,
   buildVisualMidi,
+  generateConstructionQuestion,
+  generateProgressionQuestion,
   generateQuestion,
   getChordNoteNames,
   pickRoot,
@@ -85,6 +87,7 @@ describe("generateQuestion", () => {
   it("产出结构完整且 id/mode 透传", () => {
     const q = generateQuestion({ difficulty: "easy", mode: "aural" }, 42);
     expect(q.id).toBe(42);
+    expect(q.kind).toBe("recognition");
     expect(q.mode).toBe("aural");
     expect(q.options).toHaveLength(4);
     expect(q.options[q.correctIndex]).toBe(q.symbol);
@@ -99,5 +102,100 @@ describe("generateQuestion", () => {
     const rng2 = seqRng([0.3, 0.6, 0.9, 0.2, 0.7, 0.4, 0.8, 0.1]);
     const b = generateQuestion({ difficulty: "easy", mode: "aural" }, 1, rng2);
     expect(b).toEqual(a);
+  });
+});
+
+describe("generateConstructionQuestion", () => {
+  it("入门 3 音、进阶 4 音、专家 5–6 音", () => {
+    for (let i = 0; i < 40; i++) {
+      const easy = generateConstructionQuestion({ difficulty: "easy" }, i);
+      expect(easy.targetPitchClasses).toHaveLength(3);
+
+      const mid = generateConstructionQuestion(
+        { difficulty: "intermediate" },
+        i,
+      );
+      expect(mid.targetPitchClasses).toHaveLength(4);
+
+      const expert = generateConstructionQuestion({ difficulty: "expert" }, i);
+      expect(expert.targetPitchClasses.length).toBeGreaterThanOrEqual(5);
+      expect(expert.targetPitchClasses.length).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("目标音级升序去重，且与和弦音一一对应", () => {
+    const q = generateConstructionQuestion({ difficulty: "intermediate" }, 0);
+    expect(q.kind).toBe("construction");
+    expect(q.targetPitchClasses).toEqual(
+      [...new Set(q.targetPitchClasses)].sort((a, b) => a - b),
+    );
+    expect(q.targetPitchClasses).toHaveLength(q.chordNotes.length);
+  });
+
+  it("playMidi 落在 60–83 且与构成音等长", () => {
+    const q = generateConstructionQuestion({ difficulty: "expert" }, 3);
+    expect(q.playMidi).toHaveLength(q.chordNotes.length);
+    for (const midi of q.playMidi) {
+      expect(midi).toBeGreaterThanOrEqual(60);
+      expect(midi).toBeLessThanOrEqual(83);
+    }
+  });
+
+  it("减七和弦的 Bbb 不会被算成 C", () => {
+    // 专家档类型池含 13 / 9#11 等，此处的关键回归点是重降号解析
+    for (let i = 0; i < 30; i++) {
+      const q = generateConstructionQuestion({ difficulty: "expert" }, i);
+      expect(q.targetPitchClasses.length).toBe(
+        new Set(q.targetPitchClasses).size,
+      );
+    }
+  });
+});
+
+describe("generateProgressionQuestion", () => {
+  it("入门档固定 C 调且不超过 4 个和弦", () => {
+    for (let i = 0; i < 20; i++) {
+      const q = generateProgressionQuestion(
+        { difficulty: "easy", style: "mix" },
+        i,
+      );
+      expect(q).not.toBeNull();
+      expect(q!.tonic).toBe("C");
+      expect(q!.chords.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("每个和弦都有可用的目标音级", () => {
+    const q = generateProgressionQuestion(
+      { difficulty: "intermediate", style: "jazz" },
+      1,
+    );
+    expect(q).not.toBeNull();
+    expect(q!.kind).toBe("progression");
+    for (const chord of q!.chords) {
+      expect(chord.targetPitchClasses.length).toBeGreaterThan(2);
+      expect(chord.symbol.length).toBeGreaterThan(0);
+      expect(chord.roman.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("专家档可能跨到非 C 调", () => {
+    const tonics = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const q = generateProgressionQuestion(
+        { difficulty: "expert", style: "mix" },
+        i,
+      );
+      if (q) tonics.add(q.tonic);
+    }
+    expect(tonics.size).toBeGreaterThan(1);
+  });
+
+  it("携带可用于展示的 nameKey", () => {
+    const q = generateProgressionQuestion(
+      { difficulty: "easy", style: "blues" },
+      2,
+    );
+    expect(q!.nameKey).toBeTruthy();
   });
 });

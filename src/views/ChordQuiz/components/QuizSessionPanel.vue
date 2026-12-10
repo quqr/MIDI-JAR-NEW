@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { DisplayMode, KeyboardRange, QuizQuestion, QuizStats } from "@/types";
-import QuestionDisplay from "./QuestionDisplay.vue";
-import AnswerOptions from "./AnswerOptions.vue";
+import { useI18n } from "vue-i18n";
+import type {
+  AnswerResult,
+  DisplayMode,
+  KeyboardRange,
+  QuizQuestion,
+  QuizStats,
+} from "@/types";
+import AnswerArea from "./AnswerArea.vue";
+
 const props = defineProps<{
   question: QuizQuestion;
   questionIndex: number;
@@ -15,22 +22,40 @@ const props = defineProps<{
   keyboardRange: KeyboardRange;
   soundEnabled: boolean;
   soundReady: boolean;
+  result: AnswerResult | null;
 }>();
+
 const emit = defineEmits<{
   select: [index: number];
-  play: [];
+  submit: [result: AnswerResult];
+  play: [midis: number[]];
   prev: [];
   next: [];
 }>();
+
+const { t } = useI18n();
+
 const isLast = computed(() => props.questionIndex >= props.totalCount - 1);
+
+const badgeText = computed(() =>
+  props.question.kind === "recognition"
+    ? t(`quiz.mode.${props.question.mode}`)
+    : t(`quiz.type.${props.question.kind}`),
+);
+
+/** 构成/进行题必须先提交，避免「下一题」被误当成「下一个和弦」 */
+const canAdvance = computed(
+  () => props.question.kind === "recognition" || props.answered,
+);
 </script>
+
 <template>
   <section
     class="card bg-base-100 shadow-sm border border-base-content/10 p-4 sm:p-6 space-y-5"
   >
     <div class="flex flex-wrap items-center gap-3">
       <span class="badge badge-soft badge-sm whitespace-nowrap">
-        {{ $t(`quiz.mode.${question.mode}`) }}
+        {{ badgeText }}
       </span>
       <span class="text-sm font-semibold tabular-nums whitespace-nowrap">
         {{ questionIndex + 1 }} / {{ totalCount }}
@@ -49,24 +74,23 @@ const isLast = computed(() => props.questionIndex >= props.totalCount - 1);
         </span>
       </div>
     </div>
-    <QuestionDisplay
+
+    <AnswerArea
       :question="question"
       :display-mode="displayMode"
       :keyboard-range="keyboardRange"
       :sound-enabled="soundEnabled"
       :sound-ready="soundReady"
-      @play="emit('play')"
-    />
-    <div class="divider my-0.5" role="presentation"></div>
-    <AnswerOptions
-      :options="question.options"
-      :correct-index="question.correctIndex"
       :answered="answered"
       :selected-index="selectedIndex"
+      :result="result"
       @select="emit('select', $event)"
+      @submit="emit('submit', $event)"
+      @play="emit('play', $event)"
     />
+
     <div
-      v-if="answered"
+      v-if="answered && question.kind === 'recognition'"
       class="flex items-center justify-center gap-2 text-sm"
       role="status"
     >
@@ -111,6 +135,8 @@ const isLast = computed(() => props.questionIndex >= props.totalCount - 1);
       <button
         type="button"
         class="btn btn-primary btn-md min-w-28 rounded-full min-h-11"
+        :disabled="!canAdvance"
+        :title="canAdvance ? undefined : $t('quiz.submitFirst')"
         @click="emit('next')"
       >
         <template v-if="isLast">
