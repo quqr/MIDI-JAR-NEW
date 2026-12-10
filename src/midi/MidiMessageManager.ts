@@ -1,4 +1,8 @@
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import { createLogger } from "@/utils/logger";
+
+const logger = createLogger("MidiMessageManager");
+
 export class MidiMessageEvent extends Event {
   message: number[];
   timestamp: number;
@@ -83,7 +87,10 @@ export class InternalMidiMessages extends MidiMessageManager {
       }
       this.offListener = unlisten;
       this.initialized = true;
-    } catch {
+    } catch (e) {
+      logger.warn(
+        `MIDI 消息订阅失败 (namespace=${this.namespace}): ${String(e)}`,
+      );
     } finally {
       this.pendingUnlisten = null;
       this.initializing = false;
