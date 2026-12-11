@@ -1,0 +1,60 @@
+{
+  "title": "Four-part workbench",
+  "subtitle": "Edit S/A/T/B on the piano roll and check voice leading as you go",
+  "toolbar": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "reset": "Reset session",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "import": "Import .satb",
+    "exportSnapshot": "Export snapshot",
+    "importSnapshot": "Import snapshot",
+    "voice": "Active voice"
+  },
+  "voice": {
+    "soprano": "Soprano",
+    "alto": "Alto",
+    "tenor": "Tenor",
+    "bass": "Bass"
+  },
+  "roll": {
+    "emptyHint": "Double-click an empty spot to add a note, drag to move, right-click to delete",
+    "lockedRange": "Locked range",
+    "editableRange": "Editable range"
+  },
+  "panel": {
+    "diagnostics": "Diagnostics",
+    "noDiagnostics": "No diagnostics",
+    "notPorted": "Not ported yet"
+  },
+  "edit": {
+    "error": {
+      "locked": "This region is locked",
+      "invalidParams": "Invalid parameters",
+      "outOfRange": "Outside the session range",
+      "overlap": "Notes in one voice cannot overlap",
+      "notFound": "Target not found",
+      "duplicate": "The same object already exists",
+      "immutableTrack": "Core SATB tracks do not allow this property",
+      "crossKey": "A chord region cannot cross a key change",
+      "emptySelection": "Nothing to edit"
+    }
+  },
+  "validate": {
+    "session": "Session structure is invalid",
+    "schema": "Unsupported session version",
+    "lengthTicks": "Invalid session length",
+    "eventOrder": "Timeline events are not sorted",
+    "eventAnchor": "Timeline is missing its anchor event",
+    "meter": "Invalid meter",
+    "tempo": "Tempo is out of range",
+    "voices": "The four voice tracks are incomplete",
+    "note": "Invalid note",
+    "noteRange": "Note is outside the session",
+    "noteOverlap": "Overlapping notes in one voice",
+    "chord": "Invalid chord region",
+    "range": "Invalid editable range",
+    "loop": "Invalid loop range"
+  }
+}

@@ -103,6 +103,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: "nav.abcNotation", icon: "file-music" },
       },
       {
+        path: "satb-workbench",
+        name: "satb-workbench",
+        component: () => import("@/views/SatbWorkbench/SatbWorkbench.vue"),
+        meta: { title: "nav.satbWorkbench", icon: "file-music" },
+      },
+      {
         path: "settings",
         // 设置布局会引入瀑布流设置 store（含 PixiJS 相关依赖），
         // 静态导入会把它拖进首屏；本路由已是懒加载，布局同样按需加载。

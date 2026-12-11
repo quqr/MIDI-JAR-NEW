@@ -5,6 +5,7 @@ import type { VoiceId } from "../model/ids";
 import {
   addNote,
   deleteNotes,
+  moveNotes,
   splitNote,
   updateNote,
   type NotePatch,
@@ -42,6 +43,7 @@ import {
   type EditableRangeInput,
 } from "./ranges";
 import type { EditResult } from "./result";
+import { keyAtTick } from "../model/time";
 
 /**
  * 会话编辑命令的单一入口。
@@ -53,6 +55,12 @@ export type SessionCommand =
   | { type: "note.update"; trackId: string; noteId: string; patch: NotePatch }
   | { type: "note.delete"; noteIds: string[] }
   | { type: "note.split"; trackId: string; noteId: string; splitTick: number }
+  | {
+      type: "note.move";
+      noteIds: string[];
+      deltaTicks: number;
+      deltaMidi: number;
+    }
   | { type: "track.addAuxiliary"; options?: AddAuxiliaryTrackOptions }
   | { type: "track.update"; trackId: string; patch: TrackPatch }
   | { type: "track.delete"; trackId: string }
@@ -115,6 +123,24 @@ export function applyCommand(
         command.noteId,
         command.splitTick,
       );
+    case "note.move": {
+      const ids = new Set(command.noteIds);
+      const earliest = Math.min(
+        ...session.tracks.flatMap((track) =>
+          track.notes
+            .filter((note) => ids.has(note.id))
+            .map((note) => note.startTick),
+        ),
+      );
+      const anchor = Number.isFinite(earliest) ? earliest : 0;
+      return moveNotes(
+        session,
+        ids,
+        command.deltaTicks,
+        command.deltaMidi,
+        keyAtTick(session.keyEvents, anchor),
+      );
+    }
     case "track.addAuxiliary": {
       const result = addAuxiliaryTrack(session, command.options);
       return result.ok

@@ -1,5 +1,5 @@
 import { createId, type TrackId } from "../model/ids";
-import { toMidi } from "../model/pitch";
+import { toMidi, transposeSpelledPitch, type KeyLike } from "../model/pitch";
 import {
   cloneSession,
   getTrack,
@@ -178,6 +178,28 @@ export function transformNotes(
   if (transformed === 0) return editFailure(session, "empty-selection");
   touchSession(next);
   return editSuccess(next);
+}
+
+/** 批量平移：先按时值平移，再按目标调性重拼音高，保持一次编辑一个会话帧。 */
+export function moveNotes(
+  session: SatbSession,
+  noteIds: Set<string>,
+  deltaTicks: number,
+  deltaMidi: number,
+  key?: KeyLike,
+): EditResult {
+  if (!Number.isInteger(deltaTicks) || !Number.isInteger(deltaMidi))
+    return editFailure(session, "invalid-params");
+  if (deltaTicks === 0 && deltaMidi === 0)
+    return editFailure(session, "empty-selection");
+  return transformNotes(session, noteIds, (note) => ({
+    ...note,
+    startTick: note.startTick + deltaTicks,
+    pitch:
+      deltaMidi === 0
+        ? note.pitch
+        : transposeSpelledPitch(note.pitch, deltaMidi, key),
+  }));
 }
 
 export function deleteNotes(

@@ -103,6 +103,14 @@
           </div>
           <div>
             <ModuleCard
+              to="/satb-workbench"
+              :title="$t('nav.satbWorkbench')"
+              :description="$t('home.moduleDescriptions.satbWorkbench')"
+              icon="mdi-music-clef-treble"
+            />
+          </div>
+          <div>
+            <ModuleCard
               to="/settings/routing"
               settings-to="/settings/routing"
               :title="$t('nav.routing')"

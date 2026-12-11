@@ -1,0 +1,60 @@
+{
+  "title": "四部和声工作台",
+  "subtitle": "在钢琴卷帘上编辑 S/A/T/B，实时检查声部进行",
+  "toolbar": {
+    "undo": "撤销",
+    "redo": "重做",
+    "reset": "重置会话",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "import": "导入 .satb",
+    "exportSnapshot": "导出快照",
+    "importSnapshot": "导入快照",
+    "voice": "当前声部"
+  },
+  "voice": {
+    "soprano": "女高音",
+    "alto": "女低音",
+    "tenor": "男高音",
+    "bass": "男低音"
+  },
+  "roll": {
+    "emptyHint": "双击空白处添加音符，拖动移动，右键删除",
+    "lockedRange": "锁定区间",
+    "editableRange": "可编辑区间"
+  },
+  "panel": {
+    "diagnostics": "诊断",
+    "noDiagnostics": "当前没有诊断",
+    "notPorted": "尚未移植"
+  },
+  "edit": {
+    "error": {
+      "locked": "该位置已锁定，无法编辑",
+      "invalidParams": "参数无效",
+      "outOfRange": "超出会话时间范围",
+      "overlap": "同一声部不能出现重叠音符",
+      "notFound": "找不到目标",
+      "duplicate": "已存在相同对象",
+      "immutableTrack": "四部主声部不可修改该属性",
+      "crossKey": "和弦区域不能跨越调性变化",
+      "emptySelection": "没有可编辑的对象"
+    }
+  },
+  "validate": {
+    "session": "会话结构无效",
+    "schema": "会话版本不受支持",
+    "lengthTicks": "会话长度无效",
+    "eventOrder": "时间轴事件未按先后排序",
+    "eventAnchor": "时间轴起点缺少事件",
+    "meter": "拍号参数无效",
+    "tempo": "速度超出允许范围",
+    "voices": "四声部轨道不完整",
+    "note": "音符参数无效",
+    "noteRange": "音符超出会话范围",
+    "noteOverlap": "同一声部存在重叠音符",
+    "chord": "和弦区域无效",
+    "range": "可编辑区间无效",
+    "loop": "循环区间无效"
+  }
+}

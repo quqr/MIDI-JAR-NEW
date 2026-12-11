@@ -71,22 +71,34 @@ function checkNotes(track: Track, lengthTicks: number, issues: SessionIssue[]) {
 
 export function validateSession(session: SatbSession): SessionIssue[] {
   const issues: SessionIssue[] = [];
+  if (!session || typeof session !== "object") {
+    return [{ path: "root", messageKey: MSG.schema }];
+  }
   if (session.schema !== 1)
     issues.push({ path: "schema", messageKey: MSG.schema });
   if (!Number.isInteger(session.lengthTicks) || session.lengthTicks <= 0)
     issues.push({ path: "lengthTicks", messageKey: MSG.ticks });
 
+  const tempoEvents = Array.isArray(session.tempoEvents)
+    ? session.tempoEvents
+    : [];
+  const meterEvents = Array.isArray(session.meterEvents)
+    ? session.meterEvents
+    : [];
+  const keyEvents = Array.isArray(session.keyEvents) ? session.keyEvents : [];
+  const tracks = Array.isArray(session.tracks) ? session.tracks : [];
+
   for (const [name, events] of [
-    ["tempoEvents", session.tempoEvents],
-    ["meterEvents", session.meterEvents],
-    ["keyEvents", session.keyEvents],
+    ["tempoEvents", tempoEvents],
+    ["meterEvents", meterEvents],
+    ["keyEvents", keyEvents],
   ] as const) {
     if (events.length === 0 || events[0].tick !== 0)
       issues.push({ path: name, messageKey: MSG.anchor });
     if (!isSorted(events)) issues.push({ path: name, messageKey: MSG.order });
   }
 
-  for (const event of session.meterEvents) {
+  for (const event of meterEvents) {
     if (
       !Number.isInteger(event.numerator) ||
       event.numerator < 1 ||
@@ -95,12 +107,12 @@ export function validateSession(session: SatbSession): SessionIssue[] {
       issues.push({ path: "meterEvents", messageKey: MSG.meter });
     }
   }
-  for (const event of session.tempoEvents) {
+  for (const event of tempoEvents) {
     if (!Number.isFinite(event.bpm) || event.bpm < 20 || event.bpm > 400)
       issues.push({ path: "tempoEvents", messageKey: MSG.tempo });
   }
 
-  const voiceIds = session.tracks
+  const voiceIds = tracks
     .filter((track) => track.kind === "voice")
     .map((track) => track.voice);
   const uniqueVoices = new Set(voiceIds);
@@ -112,11 +124,15 @@ export function validateSession(session: SatbSession): SessionIssue[] {
     issues.push({ path: "tracks", messageKey: MSG.voices });
   }
 
-  for (const track of session.tracks) {
+  for (const track of tracks) {
     checkNotes(track, session.lengthTicks, issues);
   }
 
-  const orderedRegions = [...session.chordTrack.regions].sort(
+  const chordTrack = session.chordTrack;
+  if (!chordTrack || !Array.isArray(chordTrack.regions)) {
+    issues.push({ path: "chordTrack", messageKey: MSG.chord });
+  }
+  const orderedRegions = [...(chordTrack?.regions ?? [])].sort(
     (a, b) => a.startTick - b.startTick,
   );
   orderedRegions.forEach((region, index) => {
@@ -140,7 +156,9 @@ export function validateSession(session: SatbSession): SessionIssue[] {
     }
   });
 
-  for (const range of session.editableRanges) {
+  for (const range of Array.isArray(session.editableRanges)
+    ? session.editableRanges
+    : []) {
     if (
       range.toTick <= range.fromTick ||
       range.fromTick < 0 ||
@@ -154,10 +172,12 @@ export function validateSession(session: SatbSession): SessionIssue[] {
     }
   }
 
+  const loop = session.loop;
   if (
-    session.loop.endTick <= session.loop.startTick ||
-    session.loop.startTick < 0 ||
-    session.loop.endTick > session.lengthTicks
+    !loop ||
+    loop.endTick <= loop.startTick ||
+    loop.startTick < 0 ||
+    loop.endTick > session.lengthTicks
   ) {
     issues.push({ path: "loop", messageKey: MSG.loop });
   }

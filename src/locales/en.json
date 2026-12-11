@@ -87,7 +87,8 @@
     "metronome": "Metronome",
     "vst": "VST Plugins",
     "scaleExplorer": "Scale Explorer",
-    "abcNotation": "ABC Notation"
+    "abcNotation": "ABC Notation",
+    "satbWorkbench": "Four-part harmony"
   },
   "menubar": {
     "appName": "MIDI-JAR",
@@ -109,7 +110,8 @@
       "metronome": "Synthesized click metronome with time signature, accents and subdivision",
       "vst": "Host local VST3 plugins as your tone source — the keyboard and modules sound through the plugin",
       "scaleExplorer": "Explore 20+ scale types with piano keyboard highlighting and audio playback",
-      "abcNotation": "Edit ABC notation text with live staff preview and MIDI export"
+      "abcNotation": "Edit ABC notation text with live staff preview and MIDI export",
+      "satbWorkbench": "Edit four-part harmony and check voice leading"
     }
   },
   "abcNotation": {
