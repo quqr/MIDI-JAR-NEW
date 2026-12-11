@@ -3,6 +3,7 @@ import zh from "@/locales/zh.json";
 import en from "@/locales/en.json";
 import satbZh from "@/locales/satb.zh.json";
 import satbEn from "@/locales/satb.en.json";
+import { RULE_CATALOG } from "@/domain/satb/harmony/catalog";
 
 function flatten(value: unknown, prefix = ""): string[] {
   if (value === null || typeof value !== "object") return [prefix];
@@ -22,6 +23,39 @@ describe("SATB i18n 命名空间", () => {
     for (const locale of [zh, en]) {
       expect(locale.nav.satbWorkbench).toBeTruthy();
       expect(locale.home.moduleDescriptions.satbWorkbench).toBeTruthy();
+    }
+  });
+
+  it("目录里每条规则的中英文名称都存在", () => {
+    const zhKeys = new Set(flatten(satbZh));
+    const enKeys = new Set(flatten(satbEn));
+    for (const entry of RULE_CATALOG) {
+      const path = entry.labelKey.replace(/^satb\./, "");
+      expect(zhKeys.has(path)).toBe(true);
+      expect(enKeys.has(path)).toBe(true);
+    }
+    expect(RULE_CATALOG).toHaveLength(67);
+  });
+
+  it("分组与严重度文案齐全", () => {
+    const keys = flatten(satbZh);
+    for (const group of [
+      "voice",
+      "melody",
+      "voiceLeading",
+      "chord",
+      "resolution",
+      "nonchord",
+      "function",
+      "connection",
+      "rhythm",
+      "cadence",
+      "tonality",
+    ]) {
+      expect(keys).toContain(`group.${group}`);
+    }
+    for (const severity of ["error", "warning", "suggestion", "off"]) {
+      expect(keys).toContain(`severity.${severity}`);
     }
   });
 

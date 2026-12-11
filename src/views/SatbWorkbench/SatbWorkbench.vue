@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { createId, VOICE_ORDER, type VoiceId } from "@/domain/satb/model/ids";
 import { formatPitchClass, spellMidi } from "@/domain/satb/model/pitch";
@@ -8,7 +8,19 @@ import { keyAtTick } from "@/domain/satb/model/time";
 import i18n from "@/locales/i18n";
 import satbZh from "@/locales/satb.zh.json";
 import satbEn from "@/locales/satb.en.json";
+import { importSatbV3 } from "@/domain/satb/import/satbV3";
+import { runHarmonyRules } from "@/domain/satb/harmony/runtime/run";
+import { CATALOG_SIZE } from "@/domain/satb/harmony/catalog";
 import { useSatbSessionStore } from "@/stores/satbSession";
+import { useSatbRuleProfileStore } from "@/stores/satbRuleProfile";
+import {
+  buildSnapshot,
+  parseSnapshot,
+  serializeSnapshot,
+} from "@/features/satb/session/snapshot";
+import { midiToSession, sessionToMidi } from "@/features/satb/session/midi";
+import DiagnosticsPanel from "@/features/satb/panels/DiagnosticsPanel.vue";
+import RuleSettingsPanel from "@/features/satb/panels/RuleSettingsPanel.vue";
 import { readRollPalette, type RollPalette } from "@/features/satb/roll/theme";
 import RollCanvas from "@/features/satb/roll/RollCanvas.vue";
 
@@ -18,12 +30,32 @@ i18n.global.mergeLocaleMessage("en", { satb: satbEn });
 
 const { t } = useI18n();
 const store = useSatbSessionStore();
+const profileStore = useSatbRuleProfileStore();
 
 const activeVoice = ref<VoiceId>("soprano");
 const pixelsPerBeat = ref(90);
 const selectedIds = ref<string[]>([]);
 const palette = ref<RollPalette>(readRollPalette());
 const themeVersion = ref(0);
+const panelTab = ref<"diagnostics" | "rules">("diagnostics");
+const notice = ref("");
+const revision = ref(0);
+
+watch(
+  () => store.session,
+  () => {
+    revision.value += 1;
+  },
+  { flush: "sync" },
+);
+
+const runResult = computed(() =>
+  runHarmonyRules({
+    session: store.session,
+    profile: profileStore.profile,
+    revision: revision.value,
+  }),
+);
 
 const session = computed(() => store.session);
 const activeTrackId = computed(() => activeVoice.value);
@@ -121,6 +153,92 @@ function deleteSelection() {
   if (selectedIds.value.length === 0) return;
   if (store.dispatch({ type: "note.delete", noteIds: [...selectedIds.value] }))
     selectedIds.value = [];
+}
+
+function download(
+  name: string,
+  payload: string | Uint8Array,
+  type = "application/json",
+) {
+  const blob = new Blob([payload as BlobPart], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportSnapshot() {
+  const snapshot = buildSnapshot(store.session, profileStore.profile);
+  download("satb-snapshot.json", serializeSnapshot(snapshot));
+  notice.value = t("satb.toolbar.exportSnapshot");
+}
+
+function exportMidi() {
+  download("satb.mid", sessionToMidi(store.session), "audio/midi");
+  notice.value = t("satb.toolbar.exportMidi");
+}
+
+async function onMidiFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    const { session, warnings } = midiToSession(await file.arrayBuffer(), {
+      title: file.name.replace(/\.midi?$/i, ""),
+    });
+    store.replaceSession(session);
+    selectedIds.value = [];
+    notice.value =
+      warnings.length > 0
+        ? t("satb.import.midiWarnings", { count: warnings.length })
+        : "";
+  } catch {
+    notice.value = t("satb.import.error.midi");
+  }
+}
+
+async function onSnapshotFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const result = parseSnapshot(await file.text());
+  if (!result.ok) {
+    notice.value = t(`satb.snapshot.error.${result.error.reason}`);
+    return;
+  }
+  store.replaceSession(result.snapshot.session);
+  profileStore.replaceProfile(result.snapshot.ruleProfile);
+  selectedIds.value = [];
+  notice.value = "";
+}
+
+async function onSatbFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    notice.value = t("satb.snapshot.error.json");
+    return;
+  }
+  const result = importSatbV3(parsed);
+  if (!result.ok) {
+    notice.value = t(`satb.import.error.${result.error.code}`);
+    return;
+  }
+  store.replaceSession(result.session);
+  selectedIds.value = [];
+  notice.value =
+    result.warnings.length > 0
+      ? t("satb.import.warnings", { count: result.warnings.length })
+      : "";
 }
 
 function resetSession() {
@@ -246,6 +364,39 @@ function onKeydown(event: KeyboardEvent) {
       </label>
 
       <span class="badge badge-ghost badge-sm">{{ keyLabel }}</span>
+      <label class="btn btn-xs">
+        {{ t("satb.toolbar.import") }}
+        <input
+          type="file"
+          accept="application/json,.satb"
+          class="hidden"
+          @change="onSatbFile"
+        />
+      </label>
+      <label class="btn btn-xs">
+        {{ t("satb.toolbar.importMidi") }}
+        <input
+          type="file"
+          accept=".mid,.midi,audio/midi"
+          class="hidden"
+          @change="onMidiFile"
+        />
+      </label>
+      <button class="btn btn-xs" @click="exportMidi">
+        {{ t("satb.toolbar.exportMidi") }}
+      </button>
+      <button class="btn btn-xs" @click="exportSnapshot">
+        {{ t("satb.toolbar.exportSnapshot") }}
+      </button>
+      <label class="btn btn-xs">
+        {{ t("satb.toolbar.importSnapshot") }}
+        <input
+          type="file"
+          accept="application/json"
+          class="hidden"
+          @change="onSnapshotFile"
+        />
+      </label>
       <button class="btn btn-xs" @click="resetSession">
         {{ t("satb.toolbar.reset") }}
       </button>
@@ -259,6 +410,14 @@ function onKeydown(event: KeyboardEvent) {
       <button class="btn btn-ghost btn-xs" @click="store.clearError()">
         ×
       </button>
+    </div>
+
+    <div
+      v-if="notice"
+      class="flex items-center gap-2 bg-info/15 px-3 py-1 text-xs"
+    >
+      <span>{{ notice }}</span>
+      <button class="btn btn-ghost btn-xs" @click="notice = ''">×</button>
     </div>
 
     <div class="flex min-h-0 flex-1">
@@ -276,10 +435,32 @@ function onKeydown(event: KeyboardEvent) {
           @update:selected-ids="selectedIds = $event"
         />
       </div>
-      <aside class="w-64 shrink-0 border-l border-base-300 p-2 text-xs">
-        <h2 class="mb-1 font-medium">{{ t("satb.panel.diagnostics") }}</h2>
-        <p class="opacity-60">{{ t("satb.panel.noDiagnostics") }}</p>
-        <p class="mt-2 opacity-40">{{ t("satb.roll.emptyHint") }}</p>
+      <aside
+        class="flex w-80 shrink-0 flex-col border-l border-base-300 p-2 text-xs"
+      >
+        <div class="tabs tabs-boxed mb-2">
+          <button
+            class="tab tab-xs"
+            :class="panelTab === 'diagnostics' ? 'tab-active' : ''"
+            @click="panelTab = 'diagnostics'"
+          >
+            {{ t("satb.panel.diagnostics") }}
+          </button>
+          <button
+            class="tab tab-xs"
+            :class="panelTab === 'rules' ? 'tab-active' : ''"
+            @click="panelTab = 'rules'"
+          >
+            {{ t("satb.profile.title") }}
+          </button>
+        </div>
+        <DiagnosticsPanel
+          v-if="panelTab === 'diagnostics'"
+          :result="runResult"
+          :catalog-size="CATALOG_SIZE"
+          class="min-h-0 flex-1"
+        />
+        <RuleSettingsPanel v-else class="min-h-0 flex-1" />
       </aside>
     </div>
   </div>

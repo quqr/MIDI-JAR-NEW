@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { createEmptySession } from "@/domain/satb/model/session";
+import {
+  CATALOG_SIZE,
+  PORTED_RULE_COUNT,
+  RULE_CATALOG,
+  RULE_CATALOG_BY_ID,
+  RULE_CATALOG_BY_NUMBER,
+  groupCatalog,
+  matchesCatalogQuery,
+} from "@/domain/satb/harmony/catalog";
+import {
+  runHarmonyRules,
+  summarizeSkips,
+} from "@/domain/satb/harmony/runtime/run";
+import {
+  createDefaultRuleProfile,
+  exportPortableProfile,
+  importPortableProfile,
+  normalizeRuleProfile,
+  setRuleSeverity,
+} from "@/domain/satb/model/ruleProfile";
+
+describe("规则目录", () => {
+  it("条目数量、编号与 id 唯一", () => {
+    expect(CATALOG_SIZE).toBe(67);
+    expect(new Set(RULE_CATALOG.map((entry) => entry.catalogNumber)).size).toBe(
+      67,
+    );
+    expect(new Set(RULE_CATALOG.map((entry) => entry.id)).size).toBe(67);
+    expect(RULE_CATALOG_BY_ID.size).toBe(67);
+    expect(RULE_CATALOG_BY_NUMBER.get("C.2")?.id).toBe(
+      "voice-leading.parallel-fifths",
+    );
+  });
+
+  it("V1 全部为尚未移植，分组覆盖 11 个组", () => {
+    expect(PORTED_RULE_COUNT).toBe(0);
+    expect(RULE_CATALOG.every((entry) => entry.status === "not-ported")).toBe(
+      true,
+    );
+    expect(groupCatalog()).toHaveLength(11);
+    expect(
+      groupCatalog().reduce((sum, group) => sum + group.entries.length, 0),
+    ).toBe(67);
+  });
+
+  it("编号/ID/名称都可检索", () => {
+    const entry = RULE_CATALOG_BY_NUMBER.get("A.1")!;
+    expect(matchesCatalogQuery(entry, "A.1", "超出建议音域")).toBe(true);
+    expect(matchesCatalogQuery(entry, "voice.range", "超出建议音域")).toBe(
+      true,
+    );
+    expect(matchesCatalogQuery(entry, "音域", "超出建议音域")).toBe(true);
+    expect(matchesCatalogQuery(entry, "D.9", "超出建议音域")).toBe(false);
+    expect(matchesCatalogQuery(entry, "", "超出建议音域")).toBe(true);
+  });
+});
+
+describe("规则档案", () => {
+  it("默认档案覆盖全部规则并保留目录默认严重度", () => {
+    const profile = createDefaultRuleProfile();
+    expect(profile.profileVersion).toBe(2);
+    expect(Object.keys(profile.builtin)).toHaveLength(67);
+    expect(profile.builtin["voice.range"].severity).toBe("warning");
+    expect(profile.builtin["voice.crossing"].severity).toBe("error");
+    expect(profile.builtin["melody.leap-recovery"]).toMatchObject({
+      severity: "off",
+      enabled: false,
+    });
+  });
+
+  it("归一化丢弃未知规则并补齐缺失规则", () => {
+    const profile = normalizeRuleProfile({
+      builtin: {
+        "voice.range": { severity: "error", enabled: true },
+        ghost: { severity: "error" },
+      },
+      shared: { strictFourPartTexture: false },
+    });
+    expect(profile.builtin["voice.range"].severity).toBe("error");
+    expect(profile.builtin.ghost).toBeUndefined();
+    expect(Object.keys(profile.builtin)).toHaveLength(67);
+    expect(profile.shared.strictFourPartTexture).toBe(false);
+  });
+
+  it("设置严重度会同步开关，off 视为关闭", () => {
+    const profile = setRuleSeverity(
+      createDefaultRuleProfile(),
+      "voice.range",
+      "off",
+    );
+    expect(profile.builtin["voice.range"]).toMatchObject({
+      severity: "off",
+      enabled: false,
+    });
+    expect(setRuleSeverity(profile, "missing", "error")).toBe(profile);
+  });
+
+  it("便携档案可导出导入，拒绝错误 kind/format", () => {
+    const exported = exportPortableProfile(createDefaultRuleProfile());
+    expect(exported.kind).toBe("mj-satb-rule-profile");
+    const imported = importPortableProfile(
+      JSON.parse(JSON.stringify(exported)),
+    );
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(Object.keys(imported.profile.builtin)).toHaveLength(67);
+
+    expect(importPortableProfile({ ...exported, kind: "other" })).toEqual({
+      ok: false,
+      reason: "kind",
+    });
+    expect(importPortableProfile({ ...exported, formatVersion: 99 })).toEqual({
+      ok: false,
+      reason: "format",
+    });
+  });
+});
+
+describe("规则运行骨架", () => {
+  it("全部规则产生 not-ported skip，不产生诊断", () => {
+    const result = runHarmonyRules({
+      session: createEmptySession(),
+      profile: createDefaultRuleProfile(),
+      revision: 3,
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.skips).toHaveLength(67);
+    expect(result.skips.every((skip) => skip.reason === "not-ported")).toBe(
+      true,
+    );
+    expect(result.revision).toBe(3);
+    expect(summarizeSkips(result.skips)).toEqual({
+      "not-ported": 67,
+      disabled: 0,
+      "missing-context": 0,
+    });
+  });
+});

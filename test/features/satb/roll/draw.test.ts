@@ -12,7 +12,10 @@ import {
   drawPlayhead,
   drawSelectionBox,
 } from "@/features/satb/roll/draw/overlays";
-import { HEADER_HEIGHT, createViewportMetrics } from "@/features/satb/roll/viewport";
+import {
+  HEADER_HEIGHT,
+  createViewportMetrics,
+} from "@/features/satb/roll/viewport";
 
 /** 记录调用的假 Canvas 上下文：只验证绘制流程不抛错、不越界。 */
 function fakeContext() {
@@ -47,7 +50,13 @@ function populatedSession() {
     },
   ];
   session.editableRanges = [
-    { id: "r1", voiceIds: ["alto"], fromTick: 0, toTick: PPQ * 2, editable: false },
+    {
+      id: "r1",
+      voiceIds: ["alto"],
+      fromTick: 0,
+      toTick: PPQ * 2,
+      editable: false,
+    },
   ];
   return session;
 }

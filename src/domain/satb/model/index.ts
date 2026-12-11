@@ -5,4 +5,5 @@ export * from "./pitch";
 export * from "./session";
 export * from "./time";
 export * from "./validate";
+export * from "./ruleProfile";
 export * from "./chord";
