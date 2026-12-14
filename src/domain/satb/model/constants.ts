@@ -4,7 +4,7 @@
 export const SATB_PPQ = 960;
 
 /** 当前 `SatbSession` 结构版本。与产品版本、规则目录版本互相独立。 */
-export const SATB_SESSION_SCHEMA = 1;
+export const SATB_SESSION_SCHEMA = 2;
 
 export const METER_DENOMINATORS = [2, 4, 8, 16] as const;
 export type MeterDenominator = (typeof METER_DENOMINATORS)[number];

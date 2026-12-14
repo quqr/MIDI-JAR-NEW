@@ -1,3 +1,12 @@
+import {
+  CADENCE_COMPLETIONS,
+  CADENCE_FORMS,
+  CADENCE_KINDS,
+  type CadenceAnnotation,
+  type CadenceCompletion,
+  type CadenceForm,
+  type CadenceKind,
+} from "../model/cadence";
 import type { ChordIdentity, HarmonySemantics } from "../model/chord";
 import {
   METER_DENOMINATORS,
@@ -24,7 +33,7 @@ import type { SpelledPitch } from "../model/pitch";
  * `.satb` v3 导入适配器。
  *
  * 只做「读」：源工程里目标应用无法兑现的字段（SoundFont 路径、外置规则引用、
- * 目录修订号、MIDI 导入来源、终止式标注）会被丢弃并记录告警，不会静默消失。
+ * 目录修订号、MIDI 导入来源）会被丢弃并记录告警，不会静默消失；终止式标注已建模，会保留。
  * 目标侧不承诺回写 `.satb`（见 ADR 0030）。
  */
 
@@ -246,6 +255,45 @@ function parseChordRegions(
   return regions.sort((a, b) => a.startTick - b.startTick);
 }
 
+function parseCadenceAnnotations(
+  raw: unknown,
+  warnings: ImportWarning[],
+): CadenceAnnotation[] {
+  const annotations: CadenceAnnotation[] = [];
+  asArray(raw).forEach((entry, index) => {
+    const path = `chordTrack.cadenceAnnotations[${index}]`;
+    if (!isObject(entry)) {
+      warnings.push({ code: "invalid-event", path });
+      return;
+    }
+    const kind = entry.kind;
+    if (!CADENCE_KINDS.includes(kind as CadenceKind)) {
+      warnings.push({ code: "invalid-event", path });
+      return;
+    }
+    const annotation: CadenceAnnotation = {
+      id: asString(entry.id, createId("cadence")),
+      phraseId: asString(entry.phraseId, ""),
+      fromTick: asNumber(entry.fromTick, 0),
+      toTick: asNumber(entry.toTick, 0),
+      kind: kind as CadenceKind,
+      source:
+        entry.source === "accepted-candidate" ? "accepted-candidate" : "manual",
+      confidence: entry.confidence === "probable" ? "probable" : "certain",
+      locked: asBoolean(entry.locked),
+    };
+    if (CADENCE_FORMS.includes(entry.form as CadenceForm))
+      annotation.form = entry.form as CadenceForm;
+    if (CADENCE_COMPLETIONS.includes(entry.completion as CadenceCompletion))
+      annotation.completion = entry.completion as CadenceCompletion;
+    if (typeof entry.observedLandingTick === "number")
+      annotation.observedLandingTick = entry.observedLandingTick;
+    if (asBoolean(entry.stale)) annotation.stale = true;
+    annotations.push(annotation);
+  });
+  return annotations.sort((a, b) => a.fromTick - b.fromTick);
+}
+
 function parsePhraseBoundaries(raw: unknown): PhraseBoundary[] {
   return asArray(raw)
     .filter(isObject)
@@ -324,16 +372,6 @@ export function importSatbV3(input: unknown): SatbV3ImportResult {
   });
   for (const track of asArray(input.auxiliaryTracks).filter(isObject)) {
     tracks.push(parseAuxiliaryTrack(track, warnings));
-  }
-
-  if (
-    isObject(input.chordTrack) &&
-    asArray(input.chordTrack.cadenceAnnotations).length
-  ) {
-    warnings.push({
-      code: "unsupported-field",
-      path: "chordTrack.cadenceAnnotations",
-    });
   }
 
   const rawTempo = parseEvents<TempoEvent>(
@@ -439,6 +477,9 @@ export function importSatbV3(input: unknown): SatbV3ImportResult {
       displayMode: "functional",
       regions: isObject(input.chordTrack)
         ? parseChordRegions(input.chordTrack.regions, warnings)
+        : [],
+      cadenceAnnotations: isObject(input.chordTrack)
+        ? parseCadenceAnnotations(input.chordTrack.cadenceAnnotations, warnings)
         : [],
     },
     phraseBoundaries: isObject(input.structure)

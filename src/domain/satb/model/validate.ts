@@ -1,4 +1,5 @@
-import { METER_DENOMINATORS } from "./constants";
+import { CADENCE_KINDS } from "./cadence";
+import { METER_DENOMINATORS, SATB_SESSION_SCHEMA } from "./constants";
 import { VOICE_ORDER } from "./ids";
 import { toMidi } from "./pitch";
 import type { SatbSession, Track } from "./session";
@@ -23,6 +24,7 @@ const MSG = {
   noteRange: "satb.validate.noteRange",
   noteOverlap: "satb.validate.noteOverlap",
   chord: "satb.validate.chord",
+  cadence: "satb.validate.cadence",
   range: "satb.validate.range",
   loop: "satb.validate.loop",
 } as const;
@@ -74,7 +76,7 @@ export function validateSession(session: SatbSession): SessionIssue[] {
   if (!session || typeof session !== "object") {
     return [{ path: "root", messageKey: MSG.schema }];
   }
-  if (session.schema !== 1)
+  if (session.schema !== SATB_SESSION_SCHEMA)
     issues.push({ path: "schema", messageKey: MSG.schema });
   if (!Number.isInteger(session.lengthTicks) || session.lengthTicks <= 0)
     issues.push({ path: "lengthTicks", messageKey: MSG.ticks });
@@ -155,6 +157,29 @@ export function validateSession(session: SatbSession): SessionIssue[] {
       issues.push({ path, messageKey: MSG.chord });
     }
   });
+
+  const annotations = chordTrack?.cadenceAnnotations;
+  if (!Array.isArray(annotations)) {
+    issues.push({
+      path: "chordTrack.cadenceAnnotations",
+      messageKey: MSG.chord,
+    });
+  }
+  (Array.isArray(annotations) ? annotations : []).forEach(
+    (annotation, index) => {
+      const path = `chordTrack.cadenceAnnotations[${index}]`;
+      if (
+        !Number.isInteger(annotation.fromTick) ||
+        !Number.isInteger(annotation.toTick) ||
+        annotation.toTick <= annotation.fromTick ||
+        annotation.fromTick < 0 ||
+        annotation.toTick > session.lengthTicks ||
+        !CADENCE_KINDS.includes(annotation.kind)
+      ) {
+        issues.push({ path, messageKey: MSG.cadence });
+      }
+    },
+  );
 
   for (const range of Array.isArray(session.editableRanges)
     ? session.editableRanges

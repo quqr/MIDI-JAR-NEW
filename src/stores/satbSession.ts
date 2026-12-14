@@ -5,6 +5,7 @@ import { createLogger } from "@/utils/logger";
 import {
   applyCommand,
   createEmptySession,
+  migrateSessionData,
   validateSession,
   type SatbSession,
   type SessionCommand,
@@ -21,10 +22,11 @@ const persistedSession = createPersisted<SatbSession>({
   version: SESSION_VERSION,
   defaults: () => createEmptySession(),
   merge: (_defaults, data) => {
-    if (!data || typeof data !== "object") return createEmptySession();
-    const candidate = data as SatbSession;
-    return validateSession(candidate).length === 0
-      ? candidate
+    // 旧会话缺字段（如 cadenceAnnotations）先补齐再校验，避免直接判非法后重置。
+    const migrated = migrateSessionData(data);
+    if (!migrated) return createEmptySession();
+    return validateSession(migrated).length === 0
+      ? migrated
       : createEmptySession();
   },
 });

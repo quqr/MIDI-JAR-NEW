@@ -65,7 +65,8 @@
     "noteOverlap": "Overlapping notes in one voice",
     "chord": "Invalid chord region",
     "range": "Invalid editable range",
-    "loop": "Invalid loop range"
+    "loop": "Invalid loop range",
+    "cadence": "Invalid cadence annotation"
   },
   "catalog": {
     "A_1": {

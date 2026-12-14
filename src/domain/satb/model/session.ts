@@ -1,3 +1,4 @@
+import type { CadenceAnnotation } from "./cadence";
 import type { ChordIdentity, HarmonySemantics } from "./chord/types";
 import {
   METER_DENOMINATORS,
@@ -115,6 +116,8 @@ export interface ChordTrack {
   locked: boolean;
   displayMode: ChordDisplayMode;
   regions: ChordRegion[];
+  /** 已确认的终止式；候选由分析内核产出，确认后才落到这里。 */
+  cadenceAnnotations: CadenceAnnotation[];
 }
 
 export interface LoopSettings {
@@ -230,6 +233,7 @@ export function createEmptySession(
       locked: false,
       displayMode: "functional",
       regions: [],
+      cadenceAnnotations: [],
     },
     phraseBoundaries: [],
     loop: { enabled: false, startTick: 0, endTick: lengthTicks },

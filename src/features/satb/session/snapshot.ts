@@ -1,6 +1,7 @@
 import type { RuleProfile } from "@/domain/satb/model/ruleProfile";
 import { normalizeRuleProfile } from "@/domain/satb/model/ruleProfile";
 import type { SatbSession } from "@/domain/satb/model/session";
+import { migrateSessionData } from "@/domain/satb/model/migrate";
 import { validateSession } from "@/domain/satb/model/validate";
 
 /**
@@ -64,7 +65,9 @@ export function parseSnapshot(text: string): SnapshotParseResult {
   if (!candidate.session || typeof candidate.session !== "object")
     return { ok: false, error: { reason: "session", issues: ["root"] } };
 
-  const issues = validateSession(candidate.session);
+  const migrated = migrateSessionData(candidate.session);
+  if (!migrated) return { ok: false, error: { reason: "session", issues: ["root"] } };
+  const issues = validateSession(migrated);
   if (issues.length > 0)
     return {
       ok: false,
@@ -80,7 +83,7 @@ export function parseSnapshot(text: string): SnapshotParseResult {
         typeof candidate.createdAt === "string"
           ? candidate.createdAt
           : new Date().toISOString(),
-      session: candidate.session,
+      session: migrated,
       ruleProfile: normalizeRuleProfile(candidate.ruleProfile),
     },
   };

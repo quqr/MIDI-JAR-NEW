@@ -130,7 +130,16 @@ describe(".satb v3 导入", () => {
     const paths = warnings.map((warning) => warning.path);
     expect(paths).toContain("audio");
     expect(paths).toContain("ruleProfile.catalogRevision");
-    expect(paths).toContain("chordTrack.cadenceAnnotations");
+    // 终止式标注已建模，导入时应保留而不是告警丢弃。
+    expect(paths).not.toContain("chordTrack.cadenceAnnotations");
+    expect(session.chordTrack.cadenceAnnotations).toHaveLength(1);
+    expect(session.chordTrack.cadenceAnnotations[0]).toMatchObject({
+      id: "cadence-1",
+      kind: "full",
+      source: "manual",
+      fromTick: 0,
+      toTick: 1920,
+    });
     expect(isValidSession(session)).toBe(true);
   });
 
