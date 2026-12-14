@@ -1,37 +1,70 @@
+# 部署 Web 版到 GitHub Pages。
+#
+# 关键前提（历史上失败的两个原因都在这两条上）：
+# 1. `npm ci` 要求 package-lock.json 与 package.json 完全一致；
+#    依赖范围被改过却没重建 lock 时会直接 EUSAGE 失败。
+# 2. Pages 站点信息由 actions/configure-pages 注入；缺这一步时
+#    deploy-pages 会报 "Get Pages site failed"。
 name: Deploy Web
+
 on:
   push:
-    branches: [web]
+    branches: [main, web]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
+  # 同一个 Pages 站点只允许一个部署在跑；后到的推送取消前一个。
   group: pages
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # 与本地/engines 对齐到 LTS，避免 Node 24 的早期兼容问题。
+          node-version: 22
           cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Toolchain versions
+        run: node -v && npm -v
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      # 锁文件与 package.json 不同步时这里会失败，并给出需要重建 lock 的提示。
       - name: Install dependencies
-        run: npm ci
-      - name: Build
+        run: npm ci --no-audit --no-fund
+
+      - name: Build (web)
         run: npm run build:web
+        env:
+          # build:web 里已设置 VITE_WEB；这里再显式声明一次，
+          # 防止脚本改动后 base 路径退回相对路径导致资源 404。
+          VITE_WEB: "true"
+          NODE_OPTIONS: --max-old-space-size=8192
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
