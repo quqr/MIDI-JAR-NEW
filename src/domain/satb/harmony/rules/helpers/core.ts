@@ -14,8 +14,11 @@ import {
   type SpelledPitchClass,
   type WrittenInterval,
 } from "../../../model/pitch";
-import type { VoiceId } from "../../../model/ids";
-import { VOICE_ORDER } from "../../../model/ids";
+import {
+  VOICE_DEFAULT_NAMES,
+  VOICE_ORDER,
+  type VoiceId,
+} from "../../../model/ids";
 import type {
   AnalysisChord,
   AnalysisNote,
@@ -204,12 +207,16 @@ export function isDiminishedFifth(interval: WrittenInterval) {
   return isWrittenFifth(interval, 6);
 }
 
-/** 取得声部显示名，优先用会话里的轨道名。 */
+/**
+ * 取得声部显示名：用户改过轨道名就用改名，否则用默认中文名。
+ * 目标会话默认把轨道名存成声部标识，直接取用会得到 `soprano`；
+ * 源项目的默认轨道名就是中文，所以这里对「名字仍等于标识」的情况回落。
+ */
 export function voiceName(analysis: HarmonyAnalysis, voiceId: VoiceId) {
-  return (
-    analysis.project.tracks.find((track) => track.id === voiceId)?.name ??
-    voiceId
-  );
+  const track = analysis.project.tracks.find((item) => item.id === voiceId);
+  return track && track.name !== voiceId
+    ? track.name
+    : VOICE_DEFAULT_NAMES[voiceId];
 }
 
 /** 音符维度的诊断悬停证据。 */

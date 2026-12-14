@@ -4,7 +4,8 @@ import type { RuleCatalogEntry, RuleGroup, RuleSeverity } from "../types";
  * 内置规则目录（67 条）。
  * 元数据由源项目 `rules/groups/**` 的 `catalogNumber / id / group / defaultSeverity` 提取；
  * 编号缺口（C.4、H.1–H.12）在源项目中同样不存在。
- * V1 全部为 `not-ported`：目录可见、严重度只读锁定，运行时只产生 skip（见 ADR 0038）。
+ * `status` 由 `PORTED_CATALOG_NUMBERS` 决定：未移植的条目在运行时只产生
+ * `not-ported` skip（见 ADR 0038），已移植的条目走真实规则执行。
  * 用元组表压缩行数，避免单文件超过 500 行上限。
  */
 type CatalogRow = readonly [string, string, RuleGroup, RuleSeverity];
@@ -94,6 +95,18 @@ const ROWS: readonly CatalogRow[] = [
   ["K.4", "tonality.mixture-source", "tonality", "error"],
 ];
 
+/**
+ * 已移植的规则目录号。与 `rules/groups` 的导出必须一致，
+ * 由 `test/domain/satb/analysis/ruleCatalog.test.ts` 守住。
+ */
+const PORTED_CATALOG_NUMBERS: ReadonlySet<string> = new Set([
+  "A.1",
+  "A.2",
+  "A.3",
+  "A.4",
+  "A.5",
+]);
+
 export const RULE_CATALOG: readonly RuleCatalogEntry[] = ROWS.map(
   ([catalogNumber, id, group, defaultSeverity]) => ({
     catalogNumber,
@@ -101,7 +114,9 @@ export const RULE_CATALOG: readonly RuleCatalogEntry[] = ROWS.map(
     group,
     defaultSeverity,
     labelKey: "satb.catalog." + catalogNumber.replace(".", "_") + ".name",
-    status: "not-ported",
+    status: PORTED_CATALOG_NUMBERS.has(catalogNumber)
+      ? ("ported" as const)
+      : ("not-ported" as const),
   }),
 );
 

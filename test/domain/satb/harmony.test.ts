@@ -34,11 +34,14 @@ describe("规则目录", () => {
     );
   });
 
-  it("V1 全部为尚未移植，分组覆盖 11 个组", () => {
-    expect(PORTED_RULE_COUNT).toBe(0);
-    expect(RULE_CATALOG.every((entry) => entry.status === "not-ported")).toBe(
-      true,
-    );
+  it("目录按移植进度标注状态，分组覆盖 11 个组", () => {
+    // A 组（A.1–A.5）已移植，其余条目仍为 not-ported。
+    expect(PORTED_RULE_COUNT).toBe(5);
+    expect(
+      RULE_CATALOG.filter((entry) => entry.status === "ported").map(
+        (entry) => entry.catalogNumber,
+      ),
+    ).toEqual(["A.1", "A.2", "A.3", "A.4", "A.5"]);
     expect(groupCatalog()).toHaveLength(11);
     expect(
       groupCatalog().reduce((sum, group) => sum + group.entries.length, 0),
@@ -119,20 +122,18 @@ describe("规则档案", () => {
 });
 
 describe("规则运行骨架", () => {
-  it("全部规则产生 not-ported skip，不产生诊断", () => {
+  it("空会话下只有未移植条目跳过，已移植规则照常执行且不产诊断", () => {
     const result = runHarmonyRules({
       session: createEmptySession(),
       profile: createDefaultRuleProfile(),
       revision: 3,
     });
     expect(result.diagnostics).toEqual([]);
-    expect(result.skips).toHaveLength(67);
-    expect(result.skips.every((skip) => skip.reason === "not-ported")).toBe(
-      true,
-    );
+    expect(result.skips).toHaveLength(CATALOG_SIZE - PORTED_RULE_COUNT);
+    expect(result.skips.every((skip) => skip.reason === "not-ported")).toBe(true);
     expect(result.revision).toBe(3);
     expect(summarizeSkips(result.skips)).toEqual({
-      "not-ported": 67,
+      "not-ported": CATALOG_SIZE - PORTED_RULE_COUNT,
       disabled: 0,
       "missing-context": 0,
     });

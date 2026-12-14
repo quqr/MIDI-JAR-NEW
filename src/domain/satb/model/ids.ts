@@ -16,6 +16,18 @@ export const VOICE_SHORT_NAMES: Readonly<
   bass: "B",
 });
 
+/**
+ * 声部的默认中文名，对应源项目 `VOICE_CONFIG[voiceId].name`。
+ * 会话轨道名默认存的是声部标识（`soprano`），规则消息与证据标签用这里的名称。
+ */
+export const VOICE_DEFAULT_NAMES: Readonly<Record<VoiceId, string>> =
+  Object.freeze({
+    soprano: "女高音",
+    alto: "女低音",
+    tenor: "男高音",
+    bass: "男低音",
+  });
+
 /** 默认音域（MIDI 音高，含端点）。可在会话的声部设置里覆盖。 */
 export const DEFAULT_VOICE_RANGES: Readonly<
   Record<VoiceId, { minMidi: number; maxMidi: number }>

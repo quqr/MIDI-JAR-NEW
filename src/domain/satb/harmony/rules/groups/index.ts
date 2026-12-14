@@ -1,0 +1,14 @@
+import { defineRuleCollection } from "../defineRule";
+import { VOICE_RULES } from "./voice";
+
+/**
+ * 内置规则集合。
+ * 来源：SATB-Master `rules/groups/index.ts`。
+ *
+ * M3 按组接入：A 组（声部与织体）已完成，其余组随移植逐条加入。
+ * 集合层面会查重规则 ID、目录号、配置项与未声明的例外语境，
+ * 所以新增组时拼错目录号会立刻抛错。
+ */
+export const BUILTIN_HARMONY_RULES = defineRuleCollection(VOICE_RULES);
+
+export { VOICE_RULES };
