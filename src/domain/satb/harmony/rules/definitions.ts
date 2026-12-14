@@ -1,5 +1,6 @@
 import type { VoiceId } from "../../model/ids";
 import type {
+  AnalysisInvalidationRange,
   AnalysisSlice,
   HarmonyAnalysis,
   HarmonySpan,
@@ -9,6 +10,7 @@ import type { HarmonyRuleContext } from "./context/createRuleContext";
 import type {
   DiagnosticSeverity,
   HarmonyRuleDefinition,
+  HarmonyRuleSeverity,
   RuleConfig,
   RuleExceptionContext,
   RuleExceptionPolicy,
@@ -127,6 +129,19 @@ export interface SkippedRule {
   message: string;
   partial: boolean;
 }
+
+/** 一次规则运行的完整结果。`superseded` 为真时诊断列表被清空。 */
+export interface HarmonyCheckResult {
+  diagnostics: HarmonyDiagnostic[];
+  skippedRules: SkippedRule[];
+  skippedRuleIds: string[];
+  revision: number;
+  superseded: boolean;
+  invalidationRanges: readonly AnalysisInvalidationRange[];
+}
+
+/** 规则严重度：`off` 表示该规则关闭。 */
+export type RuntimeRuleSeverities = Record<string, HarmonyRuleSeverity>;
 
 export type ReadonlyRuleContext = HarmonyRuleContext;
 
