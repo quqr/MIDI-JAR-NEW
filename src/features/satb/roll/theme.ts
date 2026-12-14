@@ -1,4 +1,11 @@
-import { readDaisyUiColor, readCssVar } from "@/helpers/color";
+import {
+  darkenColor,
+  isLightColor,
+  lightenColor,
+  readDaisyUiColor,
+  readCssVar,
+  toHex6,
+} from "@/helpers/color";
 
 /**
  * 卷帘配色来自主题变量，不写死源项目配色。
@@ -17,6 +24,8 @@ export interface RollPalette {
   header: string;
   rowWhite: string;
   rowBlack: string;
+  /** 键条上黑键的实色：浅色主题压暗、深色主题提亮，避免用文字色反色。 */
+  keyBlack: string;
   gridBeat: string;
   gridMeasure: string;
   text: string;
@@ -48,11 +57,16 @@ function color(name: string, fallback: string) {
 }
 
 export function readRollPalette(): RollPalette {
+  const background = color("base-100", FALLBACK.base100);
+  const light = isLightColor(toHex6(background));
   return {
-    background: color("base-100", FALLBACK.base100),
+    background,
     header: color("base-200", FALLBACK.base200),
-    rowWhite: color("base-100", FALLBACK.base100),
+    rowWhite: background,
     rowBlack: color("base-200", FALLBACK.base200),
+    keyBlack: light
+      ? darkenColor(toHex6(background), 0.45)
+      : lightenColor(toHex6(background), 0.32),
     gridBeat: color("base-300", FALLBACK.base300),
     gridMeasure: color("base-content", FALLBACK.baseContent),
     text: color("base-content", FALLBACK.baseContent),

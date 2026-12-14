@@ -20,6 +20,7 @@ import {
 } from "@/features/satb/session/snapshot";
 import { midiToSession, sessionToMidi } from "@/features/satb/session/midi";
 import DiagnosticsPanel from "@/features/satb/panels/DiagnosticsPanel.vue";
+import ImportNotice from "@/features/satb/panels/ImportNotice.vue";
 import RuleSettingsPanel from "@/features/satb/panels/RuleSettingsPanel.vue";
 import { readRollPalette, type RollPalette } from "@/features/satb/roll/theme";
 import RollCanvas from "@/features/satb/roll/RollCanvas.vue";
@@ -39,6 +40,8 @@ const palette = ref<RollPalette>(readRollPalette());
 const themeVersion = ref(0);
 const panelTab = ref<"diagnostics" | "rules">("diagnostics");
 const notice = ref("");
+/** 最近一次导入被丢弃的字段/音符；数量在提示条上，明细可展开。 */
+const importWarnings = ref<{ code: string; path: string }[]>([]);
 const revision = ref(0);
 
 watch(
@@ -172,11 +175,13 @@ function download(
 function exportSnapshot() {
   const snapshot = buildSnapshot(store.session, profileStore.profile);
   download("satb-snapshot.json", serializeSnapshot(snapshot));
+  importWarnings.value = [];
   notice.value = t("satb.toolbar.exportSnapshot");
 }
 
 function exportMidi() {
   download("satb.mid", sessionToMidi(store.session), "audio/midi");
+  importWarnings.value = [];
   notice.value = t("satb.toolbar.exportMidi");
 }
 
@@ -191,6 +196,10 @@ async function onMidiFile(event: Event) {
     });
     store.replaceSession(session);
     selectedIds.value = [];
+    importWarnings.value = warnings.map((warning) => ({
+      code: warning.code,
+      path: warning.track,
+    }));
     notice.value =
       warnings.length > 0
         ? t("satb.import.midiWarnings", { count: warnings.length })
@@ -235,6 +244,10 @@ async function onSatbFile(event: Event) {
   }
   store.replaceSession(result.session);
   selectedIds.value = [];
+  importWarnings.value = result.warnings.map((warning) => ({
+    code: warning.code,
+    path: warning.path,
+  }));
   notice.value =
     result.warnings.length > 0
       ? t("satb.import.warnings", { count: result.warnings.length })
@@ -412,16 +425,17 @@ function onKeydown(event: KeyboardEvent) {
       </button>
     </div>
 
-    <div
-      v-if="notice"
-      class="flex items-center gap-2 bg-info/15 px-3 py-1 text-xs"
-    >
-      <span>{{ notice }}</span>
-      <button class="btn btn-ghost btn-xs" @click="notice = ''">×</button>
-    </div>
+    <ImportNotice
+      :notice="notice"
+      :warnings="importWarnings"
+      @dismiss="
+        notice = '';
+        importWarnings = [];
+      "
+    />
 
-    <div class="flex min-h-0 flex-1">
-      <div class="min-w-0 flex-1 overflow-auto">
+    <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div class="min-h-0 min-w-0 flex-1">
         <RollCanvas
           :session="session"
           :active-track-id="activeTrackId"
@@ -436,7 +450,7 @@ function onKeydown(event: KeyboardEvent) {
         />
       </div>
       <aside
-        class="flex w-80 shrink-0 flex-col border-l border-base-300 p-2 text-xs"
+        class="flex min-h-0 shrink-0 flex-col border-t border-base-300 p-2 text-xs max-lg:max-h-[42%] lg:w-80 lg:border-l lg:border-t-0"
       >
         <div class="tabs tabs-boxed mb-2">
           <button

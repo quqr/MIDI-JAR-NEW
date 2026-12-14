@@ -320,6 +320,7 @@
     "error": {
       "midi": "Unreadable MIDI file"
     },
-    "midiWarnings": "MIDI imported with {count} skipped tracks"
+    "midiWarnings": "MIDI imported with {count} skipped tracks",
+    "warningDetail": "Dropped fields"
   }
 }

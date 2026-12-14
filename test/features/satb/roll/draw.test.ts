@@ -6,6 +6,7 @@ import { buildMeasures } from "@/domain/satb/model/time";
 import { computeNoteRects } from "@/features/satb/roll/layout";
 import { readRollPalette } from "@/features/satb/roll/theme";
 import { drawGrid } from "@/features/satb/roll/draw/grid";
+import { drawAxis } from "@/features/satb/roll/draw/axis";
 import { drawNotes } from "@/features/satb/roll/draw/notes";
 import {
   drawEditableRanges,
@@ -123,5 +124,30 @@ describe("卷帘绘制", () => {
       lockedIds: new Set(),
     });
     expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it("固定层按滚动位移只绘制可见键行", () => {
+    const session = populatedSession();
+    const palette = readRollPalette();
+    const measures = buildMeasures(session, PPQ);
+    const { ctx, calls } = fakeContext();
+
+    drawAxis({
+      ctx,
+      width: 900,
+      height: 600,
+      measures,
+      palette,
+      ppq: PPQ,
+      pixelsPerBeat: 90,
+      scrollLeft: 240,
+      scrollTop: 400,
+    });
+
+    expect(calls).toContain("fillText");
+    const fills = calls.filter((name) => name === "fillRect").length;
+    expect(fills).toBeGreaterThan(0);
+    // 128 行里只有视口高度内的行会被绘制。
+    expect(fills).toBeLessThan(64);
   });
 });

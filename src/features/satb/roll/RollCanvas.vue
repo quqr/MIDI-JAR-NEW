@@ -9,7 +9,9 @@ import {
   MIN_MIDI,
   ROW_HEIGHT,
   HEADER_HEIGHT,
+  PIANO_WIDTH,
   createViewportMetrics,
+  initialScrollTopForMidi,
   tickToX,
   xToTick,
   yToMidi,
@@ -22,6 +24,7 @@ import {
 } from "./geometry";
 import { readRollPalette, type RollPalette } from "./theme";
 import { drawGrid } from "./draw/grid";
+import { drawAxis } from "./draw/axis";
 import { drawNotes } from "./draw/notes";
 import {
   drawEditableRanges,
@@ -54,8 +57,15 @@ const emit = defineEmits<{
   "update:selectedIds": [ids: string[]];
 }>();
 
+const viewportRef = ref<HTMLDivElement | null>(null);
+const scrollRef = ref<HTMLDivElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
+const overlayRef = ref<HTMLCanvasElement | null>(null);
 const palette = ref<RollPalette>(readRollPalette());
+
+/** 内容画布自己的滚动位移；固定层（标尺/键条）据此重绘。 */
+const scroll = ref({ left: 0, top: 0 });
+const viewSize = ref({ width: 0, height: 0 });
 
 watch(
   () => props.themeVersion,
@@ -99,12 +109,12 @@ const lockedIds = computed(() => {
   return set;
 });
 
-function draw() {
-  const canvas = canvasRef.value;
-  if (!canvas) return;
+function sizeCanvas(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+): CanvasRenderingContext2D | null {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const width = canvasWidth.value;
-  const height = canvasHeight.value;
   if (
     canvas.width !== Math.round(width * dpr) ||
     canvas.height !== Math.round(height * dpr)
@@ -115,8 +125,27 @@ function draw() {
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   const ctx = canvas.getContext("2d");
+  ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function measureViewport() {
+  const viewport = viewportRef.value;
+  if (!viewport) return { width: 0, height: 0 };
+  const width = viewport.clientWidth;
+  const height = viewport.clientHeight;
+  if (width !== viewSize.value.width || height !== viewSize.value.height)
+    viewSize.value = { width, height };
+  return { width, height };
+}
+
+function draw() {
+  const canvas = canvasRef.value;
+  if (!canvas) return;
+  const width = canvasWidth.value;
+  const height = canvasHeight.value;
+  const ctx = sizeCanvas(canvas, width, height);
   if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const measures = buildMeasures(props.session, ppq.value);
   drawGrid({
@@ -183,6 +212,36 @@ function draw() {
       palette.value,
     );
   }
+
+  drawOverlay();
+}
+
+/** 标尺与键条画在视口尺寸的覆盖层上，滚动时保持固定。 */
+function drawOverlay() {
+  const canvas = overlayRef.value;
+  if (!canvas) return;
+  const { width, height } = measureViewport();
+  if (width === 0 || height === 0) return;
+  const ctx = sizeCanvas(canvas, width, height);
+  if (!ctx) return;
+  drawAxis({
+    ctx,
+    width,
+    height,
+    measures: buildMeasures(props.session, ppq.value),
+    palette: palette.value,
+    ppq: ppq.value,
+    pixelsPerBeat: props.pixelsPerBeat,
+    scrollLeft: scroll.value.left,
+    scrollTop: scroll.value.top,
+  });
+}
+
+function onScroll() {
+  const node = scrollRef.value;
+  if (!node) return;
+  scroll.value = { left: node.scrollLeft, top: node.scrollTop };
+  drawOverlay();
 }
 
 function layoutNotes() {
@@ -193,11 +252,23 @@ function layoutNotes() {
   );
 }
 
-function canvasPoint(event: PointerEvent | MouseEvent) {
-  const canvas = canvasRef.value;
-  if (!canvas) return { x: 0, y: 0 };
-  const rect = canvas.getBoundingClientRect();
-  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+/**
+ * 把鼠标事件换算成内容坐标。落在标尺或键条上时默认忽略，
+ * `clamp` 用于拖拽：越界后贴边继续移动，避免拖到边界就断。
+ */
+function contentPoint(
+  event: PointerEvent | MouseEvent,
+  clamp = false,
+): { x: number; y: number } | null {
+  const viewport = viewportRef.value;
+  if (!viewport) return null;
+  const rect = viewport.getBoundingClientRect();
+  let vx = event.clientX - rect.left;
+  let vy = event.clientY - rect.top;
+  if (!clamp && (vy < HEADER_HEIGHT || vx < PIANO_WIDTH)) return null;
+  vx = Math.max(PIANO_WIDTH + 1, vx);
+  vy = Math.max(HEADER_HEIGHT + 1, vy);
+  return { x: vx + scroll.value.left, y: vy + scroll.value.top };
 }
 
 function hitNote(x: number, y: number) {
@@ -220,8 +291,9 @@ function snappedTick(x: number) {
 
 function onPointerDown(event: PointerEvent) {
   if (event.button !== 0) return;
-  const { x, y } = canvasPoint(event);
-  if (y < HEADER_HEIGHT) return;
+  const point = contentPoint(event);
+  if (!point) return;
+  const { x, y } = point;
   const hit = hitNote(x, y);
   if (hit) {
     const ids = event.shiftKey
@@ -246,7 +318,9 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onPointerMove(event: PointerEvent) {
-  const { x, y } = canvasPoint(event);
+  const point = contentPoint(event, true);
+  if (!point) return;
+  const { x, y } = point;
   if (dragState.value) {
     const drag = dragState.value;
     const dx = x - drag.startX;
@@ -312,8 +386,9 @@ function boundedDelta(drag: NonNullable<typeof dragState.value>) {
 }
 
 function onDoubleClick(event: MouseEvent) {
-  const { x, y } = canvasPoint(event);
-  if (y < HEADER_HEIGHT) return;
+  const point = contentPoint(event);
+  if (!point) return;
+  const { x, y } = point;
   if (hitNote(x, y)) return;
   if (x < tickToX(0, ppq.value, props.pixelsPerBeat)) return;
   emit("add-note", {
@@ -325,8 +400,9 @@ function onDoubleClick(event: MouseEvent) {
 }
 
 function onContextMenu(event: MouseEvent) {
-  const { x, y } = canvasPoint(event);
-  const hit = hitNote(x, y);
+  const point = contentPoint(event);
+  if (!point) return;
+  const hit = hitNote(point.x, point.y);
   if (!hit) return;
   event.preventDefault();
   emit("delete-note", { noteId: hit.note.id });
@@ -335,9 +411,15 @@ function onContextMenu(event: MouseEvent) {
 let resizeObserver: ResizeObserver | null = null;
 onMounted(() => {
   draw();
+  const node = scrollRef.value;
+  if (node) {
+    // 四部写作常用音域在 C3–A5，初始把 C5 附近放到视野上方。
+    node.scrollTop = initialScrollTopForMidi(84);
+    onScroll();
+  }
   if (typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => draw());
-    if (canvasRef.value) resizeObserver.observe(canvasRef.value);
+    if (viewportRef.value) resizeObserver.observe(viewportRef.value);
   }
 });
 onBeforeUnmount(() => resizeObserver?.disconnect());
@@ -358,14 +440,27 @@ defineExpose({ redraw: draw });
 </script>
 
 <template>
-  <canvas
-    ref="canvasRef"
-    class="block cursor-crosshair select-none"
-    @pointerdown="onPointerDown"
-    @pointermove="onPointerMove"
-    @pointerup="onPointerUp"
-    @pointercancel="onPointerUp"
-    @dblclick="onDoubleClick"
-    @contextmenu="onContextMenu"
-  />
+  <div ref="viewportRef" class="relative h-full w-full overflow-hidden">
+    <div
+      ref="scrollRef"
+      data-roll-scroll
+      class="absolute inset-0 overflow-auto"
+      @scroll.passive="onScroll"
+    >
+      <canvas
+        ref="canvasRef"
+        class="block cursor-crosshair select-none"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+        @dblclick="onDoubleClick"
+        @contextmenu="onContextMenu"
+      />
+    </div>
+    <canvas
+      ref="overlayRef"
+      class="pointer-events-none absolute left-0 top-0"
+    />
+  </div>
 </template>

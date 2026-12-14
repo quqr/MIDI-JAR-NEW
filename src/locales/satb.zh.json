@@ -320,6 +320,7 @@
     "error": {
       "midi": "MIDI 文件无法解析"
     },
-    "midiWarnings": "MIDI 导入完成，{count} 条轨道被跳过"
+    "midiWarnings": "MIDI 导入完成，{count} 条轨道被跳过",
+    "warningDetail": "被丢弃的字段"
   }
 }
