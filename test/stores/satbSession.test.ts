@@ -68,7 +68,8 @@ describe("SATB 会话 store", () => {
     expect(store.canRedo).toBe(true);
     expect(store.redo()).toBe(true);
     expect(store.session.tracks[0].notes).toHaveLength(1);
-  });
+    // 冷启动时首次动态导入 + jsdom 初始化可能超过默认 5s（全量并行时更明显）。
+  }, 20_000);
 
   it("磁盘上的非法会话回落默认值", async () => {
     localStorage.setItem(
