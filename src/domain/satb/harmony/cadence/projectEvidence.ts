@@ -31,7 +31,8 @@ export function cadenceInputs(project: ProjectSnapshot) {
     { generateCandidates: false },
   );
   const { slices, notesByVoice } = buildSlices(project);
-  const { harmonySpans, sliceSpanIds, chordSpanIds } = buildHarmonySpans(slices);
+  const { harmonySpans, sliceSpanIds, chordSpanIds } =
+    buildHarmonySpans(slices);
   const chordById: ReadonlyMap<string, AnalysisChord> = new Map(
     project.chordTrack.regions.map((chord) => [chord.id, chord] as const),
   );

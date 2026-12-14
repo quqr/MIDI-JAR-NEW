@@ -274,28 +274,26 @@ export function allowsPhraseEndingInKey(
 
   // 单个应用标记可以是主音化；局部 V–I 需要低音公式，或已独立建立同调准备。
   if (isFifthDegreeDominant(terminal)) {
-    const established = facts
-      .slice(0, -1)
-      .reduceRight<{
-        next: CadenceSpanFacts;
-        found: boolean;
-        stopped: boolean;
-      }>(
-        (state, fact) =>
-          state.found || state.stopped
-            ? state
-            : !localLink(fact, state.next)
-              ? { ...state, stopped: true }
-              : {
-                  next: fact,
-                  found:
-                    fact.isTonic === true ||
-                    predominant(fact) ||
-                    fact.isCadential64,
-                  stopped: false,
-                },
-        { next: terminal, found: false, stopped: false },
-      );
+    const established = facts.slice(0, -1).reduceRight<{
+      next: CadenceSpanFacts;
+      found: boolean;
+      stopped: boolean;
+    }>(
+      (state, fact) =>
+        state.found || state.stopped
+          ? state
+          : !localLink(fact, state.next)
+            ? { ...state, stopped: true }
+            : {
+                next: fact,
+                found:
+                  fact.isTonic === true ||
+                  predominant(fact) ||
+                  fact.isCadential64,
+                stopped: false,
+              },
+      { next: terminal, found: false, stopped: false },
+    );
     return established.found && Boolean(writtenBassMatches(terminal));
   }
   if (

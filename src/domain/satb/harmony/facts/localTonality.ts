@@ -111,7 +111,9 @@ export function resolvesDominantOverTonicPedal(
   const upper = VOICE_ORDER.filter((voice) => voice !== "bass");
   return (
     dominant.every((tone) =>
-      upper.some((voice) => pitchClassEquals(overPedal.notes[voice]!.pitch, tone)),
+      upper.some((voice) =>
+        pitchClassEquals(overPedal.notes[voice]!.pitch, tone),
+      ),
     ) &&
     upper.some((voice) => {
       const before = overPedal.notes[voice]!,
@@ -158,7 +160,9 @@ export function isDiminishedRotation(
     !pitchClassEquals(right.root, leadingTonePitchClass(destination.key))
   )
     return false;
-  const members = new Set(chordIdentityToneSpellings(left).map(pitchClassValue));
+  const members = new Set(
+    chordIdentityToneSpellings(left).map(pitchClassValue),
+  );
   return chordIdentityToneSpellings(right).every((pitch) =>
     members.has(pitchClassValue(pitch)),
   );
@@ -180,10 +184,15 @@ export function provesDiminishedPivotArrival(
     !arrival?.completeSatb ||
     previous.endTick !== pivot.tick ||
     pivot.endTick !== arrival.tick ||
-    !hasWrittenVoicing(previous, chordIdentityToneSpellings(oldChord.identity)) ||
+    !hasWrittenVoicing(
+      previous,
+      chordIdentityToneSpellings(oldChord.identity),
+    ) ||
     !hasWrittenVoicing(pivot, chordIdentityToneSpellings(newChord.identity)) ||
     !VOICE_ORDER.every(
-      (voice) => toMidi(previous.notes[voice]!.pitch) === toMidi(pivot.notes[voice]!.pitch),
+      (voice) =>
+        toMidi(previous.notes[voice]!.pitch) ===
+        toMidi(pivot.notes[voice]!.pitch),
     )
   )
     return false;
