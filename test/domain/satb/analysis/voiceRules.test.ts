@@ -202,7 +202,7 @@ describe("A 组：声部与织体", () => {
     // 未移植的规则仍然逐条出现在跳过列表里。
     expect(
       result.skips.filter((skip) => skip.reason === "not-ported").length,
-    ).toBe(67 - 5);
+    ).toBe(67 - 10);
   });
 
   it("关闭的规则只产 disabled 跳过、不参与执行", () => {

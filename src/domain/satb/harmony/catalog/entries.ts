@@ -105,6 +105,12 @@ const PORTED_CATALOG_NUMBERS: ReadonlySet<string> = new Set([
   "A.3",
   "A.4",
   "A.5",
+  // B 组：B.3 增音程与 B.4 减音程依赖半音经过的拼写纠正链，随 M3-B2 接入。
+  "B.1",
+  "B.2",
+  "B.5",
+  "B.6",
+  "B.7",
 ]);
 
 export const RULE_CATALOG: readonly RuleCatalogEntry[] = ROWS.map(
