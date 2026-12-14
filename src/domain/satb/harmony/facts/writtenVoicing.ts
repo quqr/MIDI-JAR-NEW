@@ -25,11 +25,11 @@ import type {
 } from "../analysis/types";
 import {
   belongsToWrittenHarmony,
-  createWrittenOrnamentReader,
   structuralOrnamentNotes,
   type OrnamentalFrame,
   type WrittenOrnament,
 } from "./ornamentalMotion";
+import { createWrittenOrnamentReader } from "./ornamentalMotionReader";
 import { observeVoicePairMotion, writtenPerfectClass } from "./voicePairMotion";
 
 /**
