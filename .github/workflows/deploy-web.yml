@@ -8,8 +8,10 @@
 name: Deploy Web
 
 on:
+  # 只有 web 分支自动部署：main 与其它分支用 workflow_dispatch 手动发，
+  # 两个分支同时 push 会在同一个 Pages 站点上互相取消。
   push:
-    branches: [main, web]
+    branches: [web]
   workflow_dispatch:
 
 permissions:
