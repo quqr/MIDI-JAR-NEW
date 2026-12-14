@@ -11,3 +11,4 @@ export * from "./time";
 export * from "./validate";
 export * from "./ruleProfile";
 export * from "./chord";
+export * from "./function";
