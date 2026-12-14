@@ -1,3 +1,4 @@
+import type { CadenceAnnotation } from "../../model/cadence";
 import type { HarmonySemantics } from "../../model/chord/types";
 import type { KeyEvent } from "../../model/events";
 import type { NoteEvent, ChordRegion, SatbSession } from "../../model/session";
@@ -5,6 +6,18 @@ import type { VoiceId } from "../../model/ids";
 import type { WrittenInterval } from "../../model/pitch";
 import type { MetricTimeline } from "../../model/metric";
 import type { RuleDependencyScope } from "../types";
+import type { CadenceCandidate } from "../cadence/model";
+import type { WrittenProlongation } from "../facts/prolongation";
+import type {
+  FunctionalTargetChainFact,
+  HarmonyConnectionAssessment,
+} from "../rules/connections";
+import type { HarmonyContextFacts } from "../rules/sharedFacts";
+import type {
+  PhraseBoundary,
+  PhraseBoundaryCandidate,
+  PhraseSegment,
+} from "../phrase/types";
 
 /**
  * 分析内核对外的只读类型。
@@ -107,3 +120,44 @@ export interface SpanBuildResult {
 }
 
 export type { MetricTimeline };
+
+/**
+ * 和声分析快照：切片、区段、转换、连接评估与共享事实的完整只读上下文。
+ * 来源：SATB-Master `harmony/analysis.ts` 的 `HarmonyAnalysis`。
+ *
+ * 与源的差别：`revision` 保留（由调用方递增，用于丢弃过期结果）；
+ * `project` 是目标原生 `SatbSession` 的深度只读快照。
+ */
+export interface HarmonyAnalysis {
+  readonly revision: number;
+  readonly project: ProjectSnapshot;
+  readonly metricTimeline: MetricTimeline;
+  readonly phraseBoundaries: readonly PhraseBoundary[];
+  readonly phraseBoundaryCandidates: readonly PhraseBoundaryCandidate[];
+  readonly phraseSegments: readonly PhraseSegment[];
+  readonly cadenceCandidates: readonly CadenceCandidate[];
+  readonly cadenceAnnotations: readonly DeepReadonly<CadenceAnnotation>[];
+  readonly cadenceAtTick: ReadonlyMap<
+    number,
+    CadenceCandidate | DeepReadonly<CadenceAnnotation>
+  >;
+  readonly slices: readonly AnalysisSlice[];
+  readonly harmonySpans: readonly HarmonySpan[];
+  readonly sliceSpanIds: ReadonlyMap<number, string>;
+  readonly chordSpanIds: ReadonlyMap<string, readonly string[]>;
+  readonly melodyTransitions: readonly MelodyTransition[];
+  readonly sliceTransitions: readonly SliceTransition[];
+  readonly connections: readonly HarmonyConnectionAssessment[];
+  readonly writtenProlongations: ReadonlyMap<number, WrittenProlongation>;
+  readonly targetChains: readonly FunctionalTargetChainFact[];
+  readonly contextFacts: HarmonyContextFacts;
+  readonly notesByVoice: Readonly<Record<VoiceId, readonly AnalysisNote[]>>;
+  readonly noteById: ReadonlyMap<string, AnalysisNote>;
+  readonly noteVoiceById: ReadonlyMap<string, VoiceId>;
+  readonly chordById: ReadonlyMap<string, AnalysisChord>;
+  readonly invalidationRanges: readonly AnalysisInvalidationRange[];
+  readonly auxiliarySummary: {
+    readonly trackCount: number;
+    readonly noteCount: number;
+  };
+}
