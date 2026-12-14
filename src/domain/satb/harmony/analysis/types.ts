@@ -4,6 +4,7 @@ import type { NoteEvent, ChordRegion, SatbSession } from "../../model/session";
 import type { VoiceId } from "../../model/ids";
 import type { WrittenInterval } from "../../model/pitch";
 import type { MetricTimeline } from "../../model/metric";
+import type { RuleDependencyScope } from "../types";
 
 /**
  * 分析内核对外的只读类型。
@@ -87,11 +88,11 @@ export interface HarmonySpan {
   readonly exitTransitionIndex?: number;
 }
 
-/** 工程变更后受影响的 Tick 区间，用于增量重检。 */
+/** 工程变更后受影响的 Tick 区间与需要重算的分析粒度。 */
 export interface AnalysisInvalidationRange {
   readonly fromTick: number;
   readonly toTick: number;
-  readonly scopes: readonly string[];
+  readonly scopes: readonly RuleDependencyScope[];
 }
 
 export interface SliceBuildResult {

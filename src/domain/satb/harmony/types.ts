@@ -15,6 +15,14 @@ export type RuleGroup =
 
 export type RuleSeverity = "error" | "warning" | "suggestion" | "off";
 
+/** 规则依赖的分析粒度；增量失效范围靠它标注「哪些层需要重算」。 */
+export type RuleDependencyScope =
+  | "note"
+  | "slice"
+  | "chord"
+  | "phrase"
+  | "project";
+
 /** `not-ported` 表示目录可见但运行时只产生 skip，不产生诊断。 */
 export type RuleStatus = "ported" | "not-ported";
 
