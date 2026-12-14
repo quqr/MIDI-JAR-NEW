@@ -87,7 +87,8 @@
     "metronome": "节拍器",
     "vst": "VST 插件",
     "scaleExplorer": "音阶探索器",
-    "abcNotation": "ABC 记谱法"
+    "abcNotation": "ABC 记谱法",
+    "satbWorkbench": "四部和声"
   },
   "menubar": {
     "appName": "MIDI-JAR",
@@ -109,7 +110,8 @@
       "metronome": "合成点击声节拍器，拍号、重音与细分实时可视化",
       "vst": "加载本机 VST3 插件作为音源，键盘与各模块经插件发声",
       "scaleExplorer": "探索 20+ 种音阶类型，支持钢琴键盘高亮与音频试听",
-      "abcNotation": "编辑 ABC 记谱法文本，实时预览五线谱并导出 MIDI"
+      "abcNotation": "编辑 ABC 记谱法文本，实时预览五线谱并导出 MIDI",
+      "satbWorkbench": "四部和声编辑与声部进行检查"
     }
   },
   "abcNotation": {
