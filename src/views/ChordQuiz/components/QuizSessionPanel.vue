@@ -23,6 +23,7 @@ const props = defineProps<{
   soundEnabled: boolean;
   soundReady: boolean;
   result: AnswerResult | null;
+  unlimited?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -37,13 +38,17 @@ const { t } = useI18n();
 
 const isLast = computed(() => props.questionIndex >= props.totalCount - 1);
 
+const nextLabel = computed(() =>
+  isLast.value && !props.unlimited ? t("quiz.showResult") : t("quiz.next"),
+);
+
 const badgeText = computed(() =>
   props.question.kind === "recognition"
     ? t(`quiz.mode.${props.question.mode}`)
     : t(`quiz.type.${props.question.kind}`),
 );
 
-/** 构成/进行题必须先提交，避免「下一题」被误当成「下一个和弦」 */
+/** 核心练习/进行题必须先提交，避免「下一题」被误当成「下一个和弦」 */
 const canAdvance = computed(
   () => props.question.kind === "recognition" || props.answered,
 );
@@ -139,12 +144,7 @@ const canAdvance = computed(
         :title="canAdvance ? undefined : $t('quiz.submitFirst')"
         @click="emit('next')"
       >
-        <template v-if="isLast">
-          {{ $t("quiz.showResult") }}
-        </template>
-        <template v-else>
-          {{ $t("quiz.next") }}
-        </template>
+        {{ nextLabel }}
       </button>
     </div>
   </section>

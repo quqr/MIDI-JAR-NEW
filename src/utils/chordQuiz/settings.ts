@@ -3,13 +3,14 @@ import { isObject } from "@/helpers/object";
 import type {
   DisplayMode,
   KeyboardRange,
+  PracticeMode,
   ProgressionStyleChoice,
   QuizDifficulty,
   QuizMode,
-  QuizQuestionType,
+  QuizQuestionCount,
   QuizSettings,
 } from "@/types";
-import { DEFAULT_QUIZ_SETTINGS } from "@/types";
+import { DEFAULT_QUIZ_SETTINGS, QUIZ_QUESTION_COUNTS } from "@/types";
 import { isMobilePlatform } from "@/utils/platform";
 
 export const QUIZ_SETTINGS_KEY = "chord-quiz-settings";
@@ -23,9 +24,12 @@ function defaultKeyboardRange(): KeyboardRange {
   return isMobilePlatform() ? "narrow" : DEFAULT_QUIZ_SETTINGS.keyboardRange;
 }
 
-const QUESTION_TYPES: QuizQuestionType[] = [
+const PRACTICE_MODES: PracticeMode[] = [
+  "smart",
+  "notes",
+  "omit",
+  "avoid",
   "recognition",
-  "construction",
   "progression",
 ];
 const DIFFICULTIES: QuizDifficulty[] = ["easy", "intermediate", "expert"];
@@ -44,14 +48,30 @@ function oneOf<T extends string>(value: unknown, pool: T[], fallback: T): T {
   return pool.includes(value as T) ? (value as T) : fallback;
 }
 
-function isValidCount(n: unknown): n is 5 | 10 | 20 {
-  return n === 5 || n === 10 || n === 20;
+function isValidCount(n: unknown): n is QuizQuestionCount {
+  return QUIZ_QUESTION_COUNTS.includes(n as QuizQuestionCount);
+}
+
+/** 旧版 questionType → 新版 mode */
+export function migrateQuestionType(value: unknown): PracticeMode | undefined {
+  if (typeof value !== "string") return undefined;
+  if (value === "construction") return "notes";
+  if (value === "recognition" || value === "progression") return value;
+  if (PRACTICE_MODES.includes(value as PracticeMode)) return value as PracticeMode;
+  return undefined;
+}
+
+/** 旧版题量 5 → 10（新版可选 10/20/30/unlimited） */
+export function migrateQuestionCount(value: unknown): QuizQuestionCount | undefined {
+  if (isValidCount(value)) return value;
+  if (value === 5) return 10;
+  return undefined;
 }
 
 /**
  * 逐字段校验后补默认值。
- * 旧版本存的是裸对象且没有 questionType / progressionStyle，
- * 这里必须给出默认而不是回落整份设置，否则升级会清掉用户的既有偏好。
+ * 兼容旧版裸对象（questionType / questionCount=5）与信封 v1 数据：
+ * 优先读新字段 mode，缺失时由 questionType 迁移。
  */
 export function sanitizeQuizSettings(data: unknown): QuizSettings {
   const d = DEFAULT_QUIZ_SETTINGS;
@@ -63,22 +83,37 @@ export function sanitizeQuizSettings(data: unknown): QuizSettings {
         MODES.includes(m as QuizMode),
       )
     : [];
+  const modePool: PracticeMode[] = PRACTICE_MODES.includes(
+    data.mode as PracticeMode,
+  )
+    ? [data.mode as PracticeMode]
+    : [];
+  const legacyMode = migrateQuestionType(data.questionType);
+  const mode = modePool[0] ?? legacyMode ?? d.mode;
+  const count =
+    migrateQuestionCount(data.questionCount) ?? d.questionCount;
   return {
-    questionType: oneOf(data.questionType, QUESTION_TYPES, d.questionType),
+    mode,
     difficulty: oneOf(data.difficulty, DIFFICULTIES, d.difficulty),
     modes: modes.length ? modes : [...d.modes],
     display: oneOf(data.display, DISPLAYS, d.display),
     keyboardRange: oneOf(data.keyboardRange, RANGES, fallbackRange),
-    questionCount: isValidCount(data.questionCount)
-      ? data.questionCount
-      : d.questionCount,
+    questionCount: count,
     progressionStyle: oneOf(data.progressionStyle, STYLES, d.progressionStyle),
+    includeLongProgressions:
+      typeof data.includeLongProgressions === "boolean"
+        ? data.includeLongProgressions
+        : d.includeLongProgressions,
+    adaptivePractice:
+      typeof data.adaptivePractice === "boolean"
+        ? data.adaptivePractice
+        : d.adaptivePractice,
   };
 }
 
 export const quizSettingsPersisted = createPersisted<QuizSettings>({
   key: QUIZ_SETTINGS_KEY,
-  version: 1,
+  version: 2,
   defaults: () => ({
     ...DEFAULT_QUIZ_SETTINGS,
     modes: [...DEFAULT_QUIZ_SETTINGS.modes],
@@ -86,5 +121,18 @@ export const quizSettingsPersisted = createPersisted<QuizSettings>({
   }),
   // 旧格式是裸对象，没有 {v,data} 信封；字段校验由 merge 承担
   readLegacy: (raw) => (isObject(raw) ? { data: raw, version: 1 } : null),
+  // v1 → v2：questionType → mode，questionCount 5 → 10，新增两个开关由 sanitize 补默认
+  migrations: {
+    1: (data) => {
+      if (!isObject(data)) return data;
+      const mode = migrateQuestionType(data.mode) ?? migrateQuestionType(data.questionType);
+      const count = migrateQuestionCount(data.questionCount);
+      const next: Record<string, unknown> = { ...data };
+      if (mode) next.mode = mode;
+      if (count !== undefined) next.questionCount = count;
+      delete next.questionType;
+      return next;
+    },
+  },
   merge: (_defaults, data) => sanitizeQuizSettings(data),
 });
