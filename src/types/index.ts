@@ -4,7 +4,8 @@ import type {
   NotationStyleConfig,
 } from "@/components/Notation/types";
 import { getCurrentLocale } from "@/utils/utils";
-export type { MidiRoute } from "./midi";
+import type { MidiInput, MidiOutput, MidiRoute, MidiWire } from "./midi";
+export type { MidiInput, MidiOutput, MidiRoute, MidiWire } from "./midi";
 export * from "./chordQuiz";
 export interface MessageEventData {
   type: string;
@@ -28,29 +29,10 @@ export type MidiMessageHandler = (
   timestamp: number,
   device: string,
 ) => void;
-export type ApiMidiInput = {
-  name: string;
-  opened: boolean;
-  connected: boolean;
-  error: boolean;
-};
-export type ApiMidiOutput = {
-  name: string;
-  type: "physical" | "internal" | "websocket";
-  opened: boolean;
-  connected: boolean;
-  error: boolean;
-};
-export type ApiMidiRoute = {
-  input: string;
-  output: string;
-  type: "physical" | "internal";
-  enabled: boolean;
-};
-export type ApiMidiWire = {
-  route: ApiMidiRoute;
-  connected: boolean;
-};
+export type ApiMidiInput = MidiInput;
+export type ApiMidiOutput = MidiOutput;
+export type ApiMidiRoute = MidiRoute;
+export type ApiMidiWire = MidiWire;
 export type WindowState = {
   x: number | null;
   y: number | null;

@@ -2,12 +2,58 @@ mod commands;
 mod midi;
 mod state;
 mod tauri_log_sink;
+// VST 宿主依赖 vst3-host（桌面专属 crate）：桌面走真实实现，
+// 移动端挂载同路径的占位模块，命令层签名保持一致。
+#[cfg(desktop)]
 mod vst;
+#[cfg(not(desktop))]
+#[path = "vst/stub.rs"]
+mod vst;
+// 窗口状态持久化（位置/尺寸/最大化）只对桌面窗口有意义。
+#[cfg(desktop)]
 mod window_setup;
 use midi::MidiManager;
-use state::{load_json, save_json, with_midi_write, AppState, WindowState, WINDOW_STATE_FILE};
-use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{Emitter, Manager, RunEvent, WindowEvent};
+use state::{with_midi_write, AppState};
+#[cfg(desktop)]
+use state::{WINDOW_STATE_FILE, WindowState, load_json, save_json};
+use tauri::{Emitter, Manager, RunEvent};
+#[cfg(desktop)]
+use tauri::WindowEvent;
+
+/// 桌面专属的窗口配置：无边框、位置/尺寸记忆、最大化事件广播。
+#[cfg(desktop)]
+fn configure_desktop_window(
+    app_handle: &tauri::AppHandle,
+    app: &tauri::App,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let window = app
+        .get_webview_window("main")
+        .ok_or("no main window")?;
+    let _ = window.set_decorations(false);
+    #[cfg(debug_assertions)]
+    window_setup::spawn_dev_port_redirect(&window);
+    window_setup::spawn_debounced_window_state_saver(app_handle, &window);
+    let last_maximized = AtomicBool::new(window.is_maximized().unwrap_or(false));
+    let emit_handle = app_handle.clone();
+    let max_window = window.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Resized(_) = event {
+            let now = max_window.is_maximized().unwrap_or(false);
+            if last_maximized.swap(now, Ordering::Relaxed) != now {
+                let _ = emit_handle.emit("window:on-maximized-changed", now);
+            }
+        }
+    });
+    if load_json::<WindowState>(app_handle, WINDOW_STATE_FILE)
+        .map(|s| s.is_maximized)
+        .unwrap_or(false)
+    {
+        let _ = window.maximize();
+    }
+    Ok(())
+}
+
 pub fn run() {
     tauri_log_sink::init_logger();
     tauri::Builder::default()
@@ -21,30 +67,8 @@ pub fn run() {
             let midi_manager = MidiManager::new(app_handle.clone());
             app.manage(AppState::new(midi_manager));
             vst::init(app_handle.clone());
-            let window = app
-                .get_webview_window("main")
-                .ok_or("no main window")?;
-            let _ = window.set_decorations(false);
-            #[cfg(debug_assertions)]
-            window_setup::spawn_dev_port_redirect(&window);
-            window_setup::spawn_debounced_window_state_saver(&app_handle, &window);
-            let last_maximized = AtomicBool::new(window.is_maximized().unwrap_or(false));
-            let emit_handle = app_handle.clone();
-            let max_window = window.clone();
-            window.on_window_event(move |event| {
-                if let WindowEvent::Resized(_) = event {
-                    let now = max_window.is_maximized().unwrap_or(false);
-                    if last_maximized.swap(now, Ordering::Relaxed) != now {
-                        let _ = emit_handle.emit("window:on-maximized-changed", now);
-                    }
-                }
-            });
-            if load_json::<WindowState>(&app_handle, WINDOW_STATE_FILE)
-                .map(|s| s.is_maximized)
-                .unwrap_or(false)
-            {
-                let _ = window.maximize();
-            }
+            #[cfg(desktop)]
+            configure_desktop_window(&app_handle, app)?;
             let _ = app_handle.emit("app:on-ready", ());
             Ok(())
         })
@@ -96,16 +120,23 @@ pub fn run() {
         .expect("error while building tauri application")
         .run(|app_handle, event| {
             if let RunEvent::ExitRequested { .. } = event {
-                if let Some(window) = app_handle.get_webview_window("main") {
-                    let state = WindowState::from_window(&window);
-                    let _ = save_json(app_handle, WINDOW_STATE_FILE, &state);
-                }
+                #[cfg(desktop)]
+                save_desktop_window_state(app_handle);
                 let _ = with_midi_write(app_handle, |m| m.stop_refresh_loop());
                 vst::shutdown();
                 let _ = app_handle.emit("app:on-before-quit", ());
             }
         });
 }
+
+#[cfg(desktop)]
+fn save_desktop_window_state(app_handle: &tauri::AppHandle) {
+    if let Some(window) = app_handle.get_webview_window("main") {
+        let state = WindowState::from_window(&window);
+        let _ = save_json(app_handle, WINDOW_STATE_FILE, &state);
+    }
+}
+
 pub fn run_vst_host() {
     vst::run_host();
 }

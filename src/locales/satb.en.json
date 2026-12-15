@@ -1,0 +1,327 @@
+{
+  "title": "Four-part workbench",
+  "subtitle": "Edit S/A/T/B on the piano roll and check voice leading as you go",
+  "toolbar": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "reset": "Reset session",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "import": "Import .satb",
+    "exportSnapshot": "Export snapshot",
+    "importSnapshot": "Import snapshot",
+    "voice": "Active voice",
+    "exportMidi": "Export MIDI",
+    "importMidi": "Import MIDI"
+  },
+  "voice": {
+    "soprano": "Soprano",
+    "alto": "Alto",
+    "tenor": "Tenor",
+    "bass": "Bass"
+  },
+  "roll": {
+    "emptyHint": "Double-click an empty spot to add a note, drag to move, right-click to delete",
+    "lockedRange": "Locked range",
+    "editableRange": "Editable range"
+  },
+  "panel": {
+    "diagnostics": "Diagnostics",
+    "noDiagnostics": "No diagnostics",
+    "notPorted": "Not ported yet",
+    "summary": "{found} run / {total} in catalog",
+    "debugTitle": "Skipped {count} rules",
+    "skipSummary": "Not ported {notPorted} · Disabled {disabled}",
+    "reason": {
+      "not-ported": "Not ported",
+      "disabled": "Disabled",
+      "missing-context": "Missing context"
+    }
+  },
+  "edit": {
+    "error": {
+      "locked": "This region is locked",
+      "invalidParams": "Invalid parameters",
+      "outOfRange": "Outside the session range",
+      "overlap": "Notes in one voice cannot overlap",
+      "notFound": "Target not found",
+      "duplicate": "The same object already exists",
+      "immutableTrack": "Core SATB tracks do not allow this property",
+      "crossKey": "A chord region cannot cross a key change",
+      "emptySelection": "Nothing to edit"
+    }
+  },
+  "validate": {
+    "session": "Session structure is invalid",
+    "schema": "Unsupported session version",
+    "lengthTicks": "Invalid session length",
+    "eventOrder": "Timeline events are not sorted",
+    "eventAnchor": "Timeline is missing its anchor event",
+    "meter": "Invalid meter",
+    "tempo": "Tempo is out of range",
+    "voices": "The four voice tracks are incomplete",
+    "note": "Invalid note",
+    "noteRange": "Note is outside the session",
+    "noteOverlap": "Overlapping notes in one voice",
+    "chord": "Invalid chord region",
+    "range": "Invalid editable range",
+    "loop": "Invalid loop range",
+    "cadence": "Invalid cadence annotation"
+  },
+  "catalog": {
+    "A_1": {
+      "name": "Outside suggested range"
+    },
+    "A_2": {
+      "name": "Overlapping notes in one voice"
+    },
+    "A_3": {
+      "name": "Voice crossing"
+    },
+    "A_4": {
+      "name": "Upper voices spaced too wide"
+    },
+    "A_5": {
+      "name": "Incomplete four-part texture"
+    },
+    "B_1": {
+      "name": "Leap larger than an octave"
+    },
+    "B_2": {
+      "name": "Large melodic leap"
+    },
+    "B_3": {
+      "name": "Augmented melodic interval"
+    },
+    "B_4": {
+      "name": "Diminished melodic interval"
+    },
+    "B_5": {
+      "name": "Tritone melodic motion"
+    },
+    "B_6": {
+      "name": "Recovery after a large leap"
+    },
+    "B_7": {
+      "name": "Consecutive leaps in one direction"
+    },
+    "C_1": {
+      "name": "Voice overlap"
+    },
+    "C_2": {
+      "name": "Parallel or contrary perfect fifths"
+    },
+    "C_3": {
+      "name": "Parallel or contrary octaves and unisons"
+    },
+    "C_5": {
+      "name": "Hidden fifth between outer voices"
+    },
+    "C_6": {
+      "name": "Hidden octave between outer voices"
+    },
+    "C_7": {
+      "name": "Simultaneous cross relation"
+    },
+    "C_8": {
+      "name": "Successive cross relation"
+    },
+    "C_9": {
+      "name": "All voices in similar motion"
+    },
+    "D_1": {
+      "name": "Unclassified non-chord tone"
+    },
+    "D_2": {
+      "name": "Incomplete chord members"
+    },
+    "D_3": {
+      "name": "Bass conflicts with inversion"
+    },
+    "D_4": {
+      "name": "Functional label conflicts with chord identity"
+    },
+    "D_5": {
+      "name": "Root-position triad doubling"
+    },
+    "D_6": {
+      "name": "First-inversion doubling"
+    },
+    "D_7": {
+      "name": "Second-inversion voicing"
+    },
+    "D_8": {
+      "name": "Doubled leading tone"
+    },
+    "D_9": {
+      "name": "Doubled chord seventh"
+    },
+    "D_10": {
+      "name": "Doubled altered tendency tone"
+    },
+    "D_11": {
+      "name": "Dominant ninth in four voices"
+    },
+    "D_12": {
+      "name": "Dominant ninth root-ninth spacing"
+    },
+    "D_13": {
+      "name": "Augmented sixth voicing"
+    },
+    "E_1": {
+      "name": "Leading tone not resolved"
+    },
+    "E_2": {
+      "name": "Chord seventh not resolved"
+    },
+    "E_3": {
+      "name": "Dominant ninth not resolved"
+    },
+    "E_4": {
+      "name": "Altered tone direction"
+    },
+    "E_5": {
+      "name": "Augmented sixth not resolved by contrary motion"
+    },
+    "E_6": {
+      "name": "Altered dominant fifth not resolved"
+    },
+    "F_1": {
+      "name": "Passing tone role fails"
+    },
+    "F_2": {
+      "name": "Neighbor tone role fails"
+    },
+    "F_3": {
+      "name": "Suspension preparation"
+    },
+    "F_4": {
+      "name": "Suspension not resolved"
+    },
+    "F_5": {
+      "name": "Retardation role fails"
+    },
+    "F_6": {
+      "name": "Appoggiatura role fails"
+    },
+    "F_7": {
+      "name": "Anticipation role fails"
+    },
+    "F_8": {
+      "name": "Pedal point context fails"
+    },
+    "G_1": {
+      "name": "Functional retrogression"
+    },
+    "G_2": {
+      "name": "Applied dominant does not reach its target"
+    },
+    "G_3": {
+      "name": "Double dominant does not reach the dominant"
+    },
+    "G_4": {
+      "name": "Cadential six-four does not reach the dominant"
+    },
+    "G_5": {
+      "name": "Deceptive cadence target"
+    },
+    "G_6": {
+      "name": "Under-specified functional connection"
+    },
+    "H_13": {
+      "name": "Six-four chord approach and departure"
+    },
+    "I_1": {
+      "name": "Common tone in fourth-fifth relation"
+    },
+    "I_2": {
+      "name": "Contrary motion in second relation"
+    },
+    "I_3": {
+      "name": "Common tone in third relation"
+    },
+    "I_4": {
+      "name": "Unnecessary large voice motion"
+    },
+    "J_1": {
+      "name": "Harmonic syncopation"
+    },
+    "J_2": {
+      "name": "Cadential six-four metric placement"
+    },
+    "J_3": {
+      "name": "Cadence bass formula"
+    },
+    "J_4": {
+      "name": "Soprano position in a perfect authentic cadence"
+    },
+    "J_5": {
+      "name": "Unstable ending chord"
+    },
+    "K_1": {
+      "name": "Unmarked key change"
+    },
+    "K_2": {
+      "name": "Pivot reinterpretation mismatch"
+    },
+    "K_3": {
+      "name": "Tonicization and modulation conflict"
+    },
+    "K_4": {
+      "name": "Mixture source mismatch"
+    }
+  },
+  "group": {
+    "voice": "Voices and range",
+    "melody": "Melody",
+    "voiceLeading": "Voice leading",
+    "chord": "Chord structure",
+    "resolution": "Resolution",
+    "nonchord": "Non-chord tones",
+    "function": "Function and progression",
+    "connection": "Connection",
+    "rhythm": "Rhythm",
+    "cadence": "Cadence",
+    "tonality": "Tonality"
+  },
+  "severity": {
+    "error": "Error",
+    "warning": "Warning",
+    "suggestion": "Suggestion",
+    "off": "Off"
+  },
+  "profile": {
+    "searchPlaceholder": "Search number / id / name",
+    "reset": "Reset",
+    "portedSummary": "{ported} runnable / {total}",
+    "visible": "{count} shown",
+    "shared": "Shared settings",
+    "strictTexture": "Strict four-part texture",
+    "export": "Export profile",
+    "import": "Import profile",
+    "noMatch": "No matching rules",
+    "error": {
+      "json": "Invalid JSON",
+      "kind": "Not a rule profile file",
+      "format": "Unsupported profile version",
+      "shape": "Invalid profile structure"
+    },
+    "title": "Rule settings"
+  },
+  "snapshot": {
+    "error": {
+      "json": "Invalid snapshot JSON",
+      "kind": "Not a SATB snapshot file",
+      "version": "Unsupported snapshot version",
+      "session": "Session inside the snapshot is invalid"
+    }
+  },
+  "import": {
+    "warnings": "Imported with {count} dropped fields (see debug panel)",
+    "error": {
+      "midi": "Unreadable MIDI file"
+    },
+    "midiWarnings": "MIDI imported with {count} skipped tracks",
+    "warningDetail": "Dropped fields"
+  }
+}

@@ -1,8 +1,35 @@
 import { watch } from "vue";
-import * as Tone from "tone";
 import { useVstStore } from "@/stores/vst";
 import { createLogger } from "@/utils/logger";
 const logger = createLogger("VstAudio");
+
+/**
+ * Tone 只用于读取音频时钟（getAudioNow），却因静态 import 被拖进首屏：
+ * App.vue 与十余个页面都引本模块。改为首次取时钟时异步加载，首屏因此少约 220KB。
+ *
+ * 降级是安全的：所有调用方都按「AudioContext 未启动返回 null」处理
+ * （`?? 0` / `?? when` / 关闭 lookahead）。而任何自 Tone 派生的时间戳，
+ * 必然意味着 Tone 已加载，不会出现两套时钟混用。
+ */
+type ToneModule = typeof import("tone");
+let toneModule: ToneModule | null = null;
+let toneLoading = false;
+
+function loadTone(): void {
+  if (toneModule || toneLoading) return;
+  toneLoading = true;
+  void import("tone")
+    .then((mod) => {
+      toneModule = mod;
+    })
+    .catch((e: unknown) => {
+      logger.warn(`Tone 加载失败: ${String(e)}`);
+    })
+    .finally(() => {
+      toneLoading = false;
+    });
+}
+
 const MIDI_CHANNEL_0 = 0;
 const STATUS_NOTE_ON = 0x90 | MIDI_CHANNEL_0;
 const STATUS_CC = 0xb0 | MIDI_CHANNEL_0;
@@ -149,8 +176,12 @@ function stopByStopId(stopId: string | number, _time?: number): void {
   if (entry) sendNoteOff(entry.midi);
 }
 function getAudioNow(): number | null {
+  if (!toneModule) {
+    loadTone();
+    return null;
+  }
   try {
-    return Tone.getContext().rawContext.currentTime;
+    return toneModule.getContext().rawContext.currentTime;
   } catch {
     return null;
   }

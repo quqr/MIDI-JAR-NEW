@@ -1,54 +1,44 @@
-import { getChord } from "@tonaljs/chord";
 import type { QuizDifficulty } from "@/types";
-export interface DifficultyPreset {
-  labelKey: string;
-  chordTypes: string[];
-}
-export const DIFFICULTY_PRESETS: Record<QuizDifficulty, DifficultyPreset> = {
-  easy: {
-    labelKey: "quiz.difficulty.easy",
-    chordTypes: ["M", "m", "aug", "dim", "7"],
-  },
-  intermediate: {
-    labelKey: "quiz.difficulty.intermediate",
-    chordTypes: ["M7", "m7", "m7b5", "sus4", "6", "7sus4"],
-  },
-  expert: {
-    labelKey: "quiz.difficulty.expert",
-    chordTypes: ["9", "m9", "7b5", "dim7", "mMaj7", "9#11"],
-  },
-};
-export function getAllTypes(): string[] {
-  return Array.from(
-    new Set(
-      Object.values(DIFFICULTY_PRESETS).flatMap((preset) => preset.chordTypes),
-    ),
-  );
-}
-export function getDifficultyTypes(difficulty: QuizDifficulty): string[] {
-  return DIFFICULTY_PRESETS[difficulty].chordTypes;
-}
+import { catalogTypesFor } from "./catalog";
+
+/** 识别/构成题按和弦类型难度分档；进行题的难度由 entry.level 决定 */
+export type ChordTypeQuestionType = "recognition" | "construction";
+
 export interface ValidatedPresets {
   byDifficulty: Record<QuizDifficulty, string[]>;
   all: string[];
 }
-export function validatePresets(): ValidatedPresets {
-  const byDifficulty = {} as Record<QuizDifficulty, string[]>;
+
+export function getDifficultyTypes(
+  type: ChordTypeQuestionType,
+  difficulty: QuizDifficulty,
+): string[] {
+  return catalogTypesFor(type, difficulty);
+}
+
+export function getAllTypes(type: ChordTypeQuestionType): string[] {
+  return (["easy", "intermediate", "expert"] as const).flatMap((difficulty) =>
+    getDifficultyTypes(type, difficulty),
+  );
+}
+
+/**
+ * 难度与类型池统一来自 chordCatalog（单一事实来源）。
+ * 保留该函数名以兼容抽题器调用：返回结构与旧版一致。
+ */
+export function validatePresets(
+  type: ChordTypeQuestionType,
+): ValidatedPresets {
+  const byDifficulty = {
+    easy: getDifficultyTypes(type, "easy"),
+    intermediate: getDifficultyTypes(type, "intermediate"),
+    expert: getDifficultyTypes(type, "expert"),
+  };
   const all: string[] = [];
-  for (const difficulty of Object.keys(
-    DIFFICULTY_PRESETS,
-  ) as QuizDifficulty[]) {
-    const valid: string[] = [];
-    for (const type of DIFFICULTY_PRESETS[difficulty].chordTypes) {
-      try {
-        getChord(type, "C");
-        valid.push(type);
-        if (!all.includes(type)) all.push(type);
-      } catch {
-        console.warn(`[ChordQuiz] 忽略无法解析的和弦类型: ${type}`);
-      }
+  for (const list of Object.values(byDifficulty)) {
+    for (const chordType of list) {
+      if (!all.includes(chordType)) all.push(chordType);
     }
-    byDifficulty[difficulty] = valid;
   }
   return { byDifficulty, all };
 }

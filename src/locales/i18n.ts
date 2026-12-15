@@ -6,8 +6,13 @@ function getStoredLocale(): "en" | "zh" | undefined {
   try {
     const raw = localStorage.getItem("midi-jar-settings");
     if (!raw) return undefined;
-    const language = (JSON.parse(raw) as { general?: { language?: unknown } })
-      .general?.language;
+    const parsed = JSON.parse(raw) as {
+      data?: { general?: { language?: unknown } };
+      general?: { language?: unknown };
+    };
+    // 设置走统一持久化信封 { v, data }；历史格式是裸对象，两者都要认
+    const payload = parsed.data ?? parsed;
+    const language = payload.general?.language;
     return language === "en" || language === "zh" ? language : undefined;
   } catch {
     return undefined;

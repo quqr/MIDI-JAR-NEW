@@ -1,6 +1,6 @@
 <template>
   <div
-    class="relative z-[60] flex items-center h-10 min-h-10 px-2 gap-1 bg-base-200/70 backdrop-blur-xl border-b border-base-content/10 select-none"
+    class="relative z-sticky flex items-center h-10 min-h-10 px-2 gap-1 bg-base-200/70 backdrop-blur-xl border-b border-base-content/10 select-none"
     :class="{ 'ps-0': isMac }"
   >
     <div
@@ -194,8 +194,9 @@
       >
         <QuickChangeKeyToolbar />
       </div>
+      <!-- 桌面窗口控制；移动端应用全屏，无窗口概念 -->
       <div
-        v-if="!isMac && inTauri"
+        v-if="!isMac && inTauri && !isMobilePlatform()"
         class="flex items-center ml-1"
         style="-webkit-app-region: no-drag"
       >
@@ -309,6 +310,7 @@ import QuickChangeKeyToolbar from "./QuickChangeKeyToolbar.vue";
 import ToneSourceIndicator from "./components/ToneSourceIndicator.vue";
 import { useMidiLatency } from "@/composables/useMidiLatency";
 import { isTauri } from "@/utils/tauri";
+import { isMobilePlatform } from "@/utils/platform";
 import { useMenubarStore, type MenubarItem } from "@/stores/menubar";
 const logger = createLogger("AppNavbar");
 const inTauri = isTauri();
@@ -342,7 +344,10 @@ const navItems: { path: string; label: string; icon: IconName }[] = [
     icon: "circle-of-fifths",
   },
   { path: "/metronome", label: "nav.metronome", icon: "metronome" },
-  { path: "/vst", label: "nav.vst", icon: "plugin" },
+  // VST 宿主为桌面专属功能，移动端不展示入口
+  ...(isMobilePlatform()
+    ? []
+    : [{ path: "/vst", label: "nav.vst", icon: "plugin" as const }]),
   { path: "/scale-explorer", label: "nav.scaleExplorer", icon: "music" },
   { path: "/abc-notation", label: "nav.abcNotation", icon: "file-music" },
 ];

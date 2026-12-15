@@ -4,6 +4,7 @@ import {
   buildPlayMidi,
   buildSymbol,
   buildVisualMidi,
+  generateProgressionQuestion,
   generateQuestion,
   getChordNoteNames,
   pickRoot,
@@ -85,6 +86,7 @@ describe("generateQuestion", () => {
   it("产出结构完整且 id/mode 透传", () => {
     const q = generateQuestion({ difficulty: "easy", mode: "aural" }, 42);
     expect(q.id).toBe(42);
+    expect(q.kind).toBe("recognition");
     expect(q.mode).toBe("aural");
     expect(q.options).toHaveLength(4);
     expect(q.options[q.correctIndex]).toBe(q.symbol);
@@ -99,5 +101,53 @@ describe("generateQuestion", () => {
     const rng2 = seqRng([0.3, 0.6, 0.9, 0.2, 0.7, 0.4, 0.8, 0.1]);
     const b = generateQuestion({ difficulty: "easy", mode: "aural" }, 1, rng2);
     expect(b).toEqual(a);
+  });
+});
+
+describe("generateProgressionQuestion", () => {
+  it("入门档固定 C 调且不超过 4 个和弦", () => {
+    for (let i = 0; i < 20; i++) {
+      const q = generateProgressionQuestion(
+        { difficulty: "easy", style: "mix" },
+        i,
+      );
+      expect(q).not.toBeNull();
+      expect(q!.tonic).toBe("C");
+      expect(q!.chords.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("每个和弦都有可用的目标音级", () => {
+    const q = generateProgressionQuestion(
+      { difficulty: "intermediate", style: "jazz" },
+      1,
+    );
+    expect(q).not.toBeNull();
+    expect(q!.kind).toBe("progression");
+    for (const chord of q!.chords) {
+      expect(chord.targetPitchClasses.length).toBeGreaterThan(2);
+      expect(chord.symbol.length).toBeGreaterThan(0);
+      expect(chord.roman.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("专家档可能跨到非 C 调", () => {
+    const tonics = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const q = generateProgressionQuestion(
+        { difficulty: "expert", style: "mix" },
+        i,
+      );
+      if (q) tonics.add(q.tonic);
+    }
+    expect(tonics.size).toBeGreaterThan(1);
+  });
+
+  it("携带可用于展示的 nameKey", () => {
+    const q = generateProgressionQuestion(
+      { difficulty: "easy", style: "blues" },
+      2,
+    );
+    expect(q!.nameKey).toBeTruthy();
   });
 });

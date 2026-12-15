@@ -3,14 +3,19 @@ import type {
   MidiInputInfo,
   MidiOutputInfo,
   MidiMessageCallback,
-  DeviceChangeCallback,
+  MidiInputsCallback,
+  MidiOutputsCallback,
+  MidiWiresCallback,
   UnlistenFn,
 } from "./IMidiBackend";
+import type { MidiRoute, MidiWire } from "@/types/midi";
 import { createLogger } from "@/utils/logger";
 const logger = createLogger("WebMidiBackend");
 export class WebMidiBackend implements IMidiBackend {
   private midiAccess: MIDIAccess | null = null;
-  private deviceChangeCallbacks: DeviceChangeCallback[] = [];
+  private inputChangeCallbacks: MidiInputsCallback[] = [];
+  private outputChangeCallbacks: MidiOutputsCallback[] = [];
+  private wireChangeCallbacks: MidiWiresCallback[] = [];
   private messageCallbacks: Map<string, MidiMessageCallback[]> = new Map();
   private openedInputs: Map<string, MIDIInput> = new Map();
   async initialize(): Promise<void> {
@@ -22,7 +27,7 @@ export class WebMidiBackend implements IMidiBackend {
       this.midiAccess = await navigator.requestMIDIAccess();
       this.midiAccess.onstatechange = () => {
         logger.info("MIDI device state changed");
-        for (const cb of this.deviceChangeCallbacks) cb();
+        void this.notifyDeviceChange();
       };
       logger.info(
         `WebMidiBackend initialized: ${this.midiAccess.inputs.size} inputs, ${this.midiAccess.outputs.size} outputs`,
@@ -83,20 +88,38 @@ export class WebMidiBackend implements IMidiBackend {
       }
     };
   }
-  onInputsChange(callback: DeviceChangeCallback): UnlistenFn {
-    this.deviceChangeCallbacks.push(callback);
+  onInputsChange(callback: MidiInputsCallback): UnlistenFn {
+    this.inputChangeCallbacks.push(callback);
     return () => {
-      const idx = this.deviceChangeCallbacks.indexOf(callback);
-      if (idx >= 0) this.deviceChangeCallbacks.splice(idx, 1);
+      const idx = this.inputChangeCallbacks.indexOf(callback);
+      if (idx >= 0) this.inputChangeCallbacks.splice(idx, 1);
     };
   }
-  onOutputsChange(callback: DeviceChangeCallback): UnlistenFn {
-    this.deviceChangeCallbacks.push(callback);
+  onOutputsChange(callback: MidiOutputsCallback): UnlistenFn {
+    this.outputChangeCallbacks.push(callback);
     return () => {
-      const idx = this.deviceChangeCallbacks.indexOf(callback);
-      if (idx >= 0) this.deviceChangeCallbacks.splice(idx, 1);
+      const idx = this.outputChangeCallbacks.indexOf(callback);
+      if (idx >= 0) this.outputChangeCallbacks.splice(idx, 1);
     };
   }
+  onWiresChange(callback: MidiWiresCallback): UnlistenFn {
+    this.wireChangeCallbacks.push(callback);
+    return () => {
+      const idx = this.wireChangeCallbacks.indexOf(callback);
+      if (idx >= 0) this.wireChangeCallbacks.splice(idx, 1);
+    };
+  }
+  /**
+   * Web MIDI 没有 patchbay 概念：设备直连，路由图恒为空。
+   * 提供空实现而非抛错，使调用方无需区分平台。
+   */
+  async getWires(): Promise<MidiWire[]> {
+    return [];
+  }
+  async syncRoutes(_routes: MidiRoute[]): Promise<void> {
+    logger.info("MIDI routing graph is desktop-only, syncRoutes ignored");
+  }
+  async clearRoutes(): Promise<void> {}
   async refreshDevices(): Promise<void> {}
   isVirtualPortSupported(): boolean {
     return false;
@@ -123,9 +146,26 @@ export class WebMidiBackend implements IMidiBackend {
       this.midiAccess.onstatechange = null;
       this.midiAccess = null;
     }
-    this.deviceChangeCallbacks = [];
+    this.inputChangeCallbacks = [];
+    this.outputChangeCallbacks = [];
+    this.wireChangeCallbacks = [];
     this.messageCallbacks.clear();
     logger.info("WebMidiBackend disposed");
+  }
+  private async notifyDeviceChange(): Promise<void> {
+    try {
+      if (this.inputChangeCallbacks.length > 0) {
+        const inputs = await this.getInputs();
+        for (const cb of this.inputChangeCallbacks) cb(inputs);
+      }
+      if (this.outputChangeCallbacks.length > 0) {
+        const outputs = await this.getOutputs();
+        for (const cb of this.outputChangeCallbacks) cb(outputs);
+      }
+      for (const cb of this.wireChangeCallbacks) cb([]);
+    } catch (e) {
+      logger.error(`设备变更通知失败: ${e}`);
+    }
   }
   private async openAllInputs(namespace: string): Promise<void> {
     if (!this.midiAccess) return;

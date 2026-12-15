@@ -1,13 +1,7 @@
-import {
-  Accidental,
-  Formatter,
-  Stave,
-  StaveConnector,
-  StaveNote,
-  Voice,
-  BarlineType,
-  StaveModifierPosition,
-} from "vexflow";
+import { getVexFlow } from "./vexflow";
+type Vex = typeof import("vexflow");
+type Stave = InstanceType<Vex["Stave"]>;
+type Voice = InstanceType<Vex["Voice"]>;
 import type {
   NotationDisplayConfig,
   NotationStyleConfig,
@@ -27,7 +21,12 @@ type RenderStaveOptions = {
   keySignatureText?: string;
 };
 function createAndDrawStave(context: any, options: RenderStaveOptions): Stave {
-  const stave = new Stave(options.x, options.y, options.width);
+  const {
+    Stave: VexStave,
+    BarlineType,
+    StaveModifierPosition,
+  } = getVexFlow();
+  const stave = new VexStave(options.x, options.y, options.width);
   if (options.display.clef) {
     stave.addClef(options.clef);
   }
@@ -72,6 +71,7 @@ function renderNotesToStave(options: RenderNotesOptions): void {
     sequential,
   } = options;
   if (!notes.length) return;
+  const { Accidental, Formatter } = getVexFlow();
   const voice = getVoice(notes, clef, filterClef, style.noteDuration, sequential);
   if (!voice) return;
   Accidental.applyAccidentals([voice], keySignatureTonic);
@@ -81,6 +81,7 @@ function renderNotesToStave(options: RenderNotesOptions): void {
   voice.draw(context, stave);
 }
 function applyNoteColor(voice: Voice, color: string): void {
+  const { StaveNote } = getVexFlow();
   const tickables = voice.getTickables();
   for (const tickable of tickables) {
     if (tickable instanceof StaveNote) {
@@ -109,6 +110,7 @@ export function renderGrandStaff(options: GrandStaffOptions): void {
     style,
     sequential,
   } = options;
+  const { StaveConnector, Formatter, Accidental } = getVexFlow();
   const staveTreble = createAndDrawStave(context, {
     x: 0,
     y: layout.trebleY,

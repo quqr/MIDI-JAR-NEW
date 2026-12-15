@@ -9,6 +9,7 @@ import { useMidiRoutingStore } from "@/stores/midiRouting";
 import { createLogger } from "@/utils/logger";
 import { isTauri } from "@/utils/tauri";
 import tauriAPI from "@/utils/tauri";
+import { initPlatformDetection } from "@/utils/platform";
 import { initRustLogListener } from "@/composables/useDebuggerLogs";
 import { createMidiBackend } from "@/midi/backend";
 import { useBrowserSupport } from "@/composables/useBrowserSupport";
@@ -43,5 +44,6 @@ if (isTauri()) {
   }
 }
 initRustLogListener();
+void initPlatformDetection();
 initializeMidi();
 app.mount("#app");

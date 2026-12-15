@@ -1,8 +1,8 @@
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
-import { loadFromStorage, saveToStorage } from "@/helpers/storage";
-import { debounce } from "@/helpers/debounce";
-import { deepClone } from "@/helpers/object";
+import { loadFromStorage, removeFromStorage } from "@/helpers/storage";
+import { createPersisted } from "@/helpers/persist";
+import { deepClone, isObject } from "@/helpers/object";
 import {
   defaultWaterfallSettings,
   STORAGE_KEY,
@@ -81,58 +81,77 @@ function migrateFluidParams(
     ...result,
   };
 }
-function loadSettings(): WaterfallPianoSettings {
-  const versionKey = `${STORAGE_KEY}__version`;
-  const storedVersion = loadFromStorage<number>({
-    key: versionKey,
-    defaultValue: 0,
-  });
-  if (storedVersion !== SETTINGS_VERSION) {
-    saveToStorage(versionKey, SETTINGS_VERSION);
-    return deepClone(defaultWaterfallSettings);
+function buildSettings(
+  defaults: WaterfallPianoSettings,
+  data: unknown,
+): WaterfallPianoSettings {
+  if (!isObject(data) || Object.keys(data).length === 0) {
+    return deepClone(defaults);
   }
-  const stored = loadFromStorage<Partial<WaterfallPianoSettings>>({
-    key: STORAGE_KEY,
-    defaultValue: {},
-  });
-  if (Object.keys(stored).length > 0) {
-    const background: BackgroundConfig = {
-      ...defaultWaterfallSettings.background,
-      ...stored.background,
-      galaxy: {
-        ...defaultWaterfallSettings.background.galaxy,
-        ...stored.background?.galaxy,
-      },
-      fluidParams: migrateFluidParams(
-        stored.background?.fluidParams as Record<string, unknown> | undefined,
-      ),
-    };
-    const legacyBg = background as unknown as Record<string, unknown>;
-    delete legacyBg.type;
-    delete legacyBg.fluidAdvanced;
-    delete legacyBg.fluidResolution;
-    return {
-      particles: mergeSection(
-        defaultWaterfallSettings.particles,
-        stored.particles,
-      ),
-      background,
-      keyboard: mergeSection(
-        defaultWaterfallSettings.keyboard,
-        stored.keyboard,
-      ),
-      midiFile: mergeSection(
-        defaultWaterfallSettings.midiFile,
-        stored.midiFile,
-      ),
-      aura: mergeSection(defaultWaterfallSettings.aura, stored.aura),
-      effects: mergeSection(defaultWaterfallSettings.effects, stored.effects),
-    };
+  const stored = data as Partial<WaterfallPianoSettings>;
+  const background: BackgroundConfig = {
+    ...defaults.background,
+    ...stored.background,
+    galaxy: {
+      ...defaults.background.galaxy,
+      ...stored.background?.galaxy,
+    },
+    fluidParams: migrateFluidParams(
+      stored.background?.fluidParams as Record<string, unknown> | undefined,
+    ),
+  };
+  const legacyBg = background as unknown as Record<string, unknown>;
+  delete legacyBg.type;
+  delete legacyBg.fluidAdvanced;
+  delete legacyBg.fluidResolution;
+  return {
+    particles: mergeSection(defaults.particles, stored.particles),
+    background,
+    keyboard: mergeSection(defaults.keyboard, stored.keyboard),
+    midiFile: mergeSection(defaults.midiFile, stored.midiFile),
+    aura: mergeSection(defaults.aura, stored.aura),
+    effects: mergeSection(defaults.effects, stored.effects),
+  };
+}
+const VERSION_KEY = `${STORAGE_KEY}__version`;
+const persistedSettings = createPersisted<WaterfallPianoSettings>({
+  key: STORAGE_KEY,
+  version: SETTINGS_VERSION,
+  defaults: () => deepClone(defaultWaterfallSettings),
+  // 旧格式：裸设置对象 + 同目录的 `__version` 兄弟键记录版本
+  readLegacy: (raw) => ({
+    data: raw,
+    version: loadFromStorage<number>({ key: VERSION_KEY, defaultValue: 0 }),
+  }),
+  // 没有迁移链：旧实现遇到版本不符就是整份重置，保持一致
+  merge: buildSettings,
+});
+/**
+ * 清掉旧版留下的 `__version` 兄弟键——但必须等新信封真的落盘之后。
+ * 否则会出现数据丢失：旧数据（v6）还在、兄弟键被提前删掉，
+ * 下次启动按「裸对象 + 版本 0」读取，判定版本不符 → 整份重置。
+ */
+function dropLegacyVersionKey(): void {
+  if (
+    loadFromStorage<number | null>({ key: VERSION_KEY, defaultValue: null }) ===
+    null
+  ) {
+    return;
   }
-  return deepClone(defaultWaterfallSettings);
+  const text = localStorage.getItem(STORAGE_KEY);
+  if (!text) return;
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (isObject(parsed) && typeof parsed.v === "number") {
+      removeFromStorage(VERSION_KEY);
+    }
+  } catch {
+    // 旧数据不是合法 JSON，保留版本键，交给加载路径判定
+  }
 }
 export const useWaterfallPianoStore = defineStore("WaterfallPiano", () => {
-  const settings = ref<WaterfallPianoSettings>(loadSettings());
+  const settings = ref<WaterfallPianoSettings>(persistedSettings.load().value);
+  dropLegacyVersionKey();
   const recordedNotes = ref<RecordedNote[]>([]);
   const currentMidiFileName = ref<string>("");
   function resetSettings() {
@@ -148,10 +167,7 @@ export const useWaterfallPianoStore = defineStore("WaterfallPiano", () => {
   ) {
     (settings.value[section] as Record<string, unknown>)[key as string] = value;
   }
-  const debouncedSave = debounce((...args: unknown[]) => {
-    saveToStorage(STORAGE_KEY, args[0] as WaterfallPianoSettings);
-  }, 300) as (s: WaterfallPianoSettings) => void;
-  watch(settings, (s) => debouncedSave(s), { deep: true });
+  watch(settings, (s) => persistedSettings.save(s), { deep: true });
   return {
     settings,
     recordedNotes,

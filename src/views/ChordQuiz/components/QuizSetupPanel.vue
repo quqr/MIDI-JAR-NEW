@@ -3,39 +3,80 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import RangeSlider from "@/components/common/RangeSlider.vue";
 import type { RangeSliderValue } from "@/components/common/rangeSlider";
-import type { DisplayMode, KeyboardRange, QuizDifficulty } from "@/types";
+import type {
+  DisplayMode,
+  KeyboardRange,
+  PracticeMode,
+  ProgressionStyleChoice,
+  QuizDifficulty,
+  QuizQuestionCount,
+} from "@/types";
 import {
   DIFFICULTY_OPTIONS,
   DISPLAY_OPTIONS,
   MODE_OPTIONS,
+  PRACTICE_MODE_OPTIONS,
+  PROGRESSION_STYLE_OPTIONS,
   QUESTION_COUNT_OPTIONS,
   RANGE_OPTIONS,
   type QuizModeChoice,
 } from "../constants";
+
 const props = defineProps<{
+  practiceMode: PracticeMode;
   difficulty: QuizDifficulty;
-  mode: QuizModeChoice;
+  quizMode: QuizModeChoice;
   display: DisplayMode;
-  questionCount: 5 | 10 | 20;
+  questionCount: QuizQuestionCount;
   keyboardRange: KeyboardRange;
+  progressionStyle: ProgressionStyleChoice;
+  includeLongProgressions: boolean;
+  adaptivePractice: boolean;
   sessionActive: boolean;
 }>();
+
 const emit = defineEmits<{
+  "update:practiceMode": [value: PracticeMode];
   "update:difficulty": [value: QuizDifficulty];
-  "update:mode": [value: QuizModeChoice];
+  "update:quizMode": [value: QuizModeChoice];
   "update:display": [value: DisplayMode];
-  "update:questionCount": [value: 5 | 10 | 20];
+  "update:questionCount": [value: QuizQuestionCount];
   "update:keyboardRange": [value: KeyboardRange];
+  "update:progressionStyle": [value: ProgressionStyleChoice];
+  "update:includeLongProgressions": [value: boolean];
+  "update:adaptivePractice": [value: boolean];
   start: [];
 }>();
+
 const { t } = useI18n();
+
+const isRecognition = computed(() => props.practiceMode === "recognition");
+const isProgression = computed(() => props.practiceMode === "progression");
+const isDrill = computed(
+  () =>
+    props.practiceMode === "smart" ||
+    props.practiceMode === "notes" ||
+    props.practiceMode === "omit" ||
+    props.practiceMode === "avoid",
+);
+
+const typeIndex = computed(() =>
+  PRACTICE_MODE_OPTIONS.indexOf(props.practiceMode),
+);
 const difficultyIndex = computed(() =>
   DIFFICULTY_OPTIONS.indexOf(props.difficulty),
 );
-const modeIndex = computed(() => MODE_OPTIONS.indexOf(props.mode));
+const quizModeIndex = computed(() => MODE_OPTIONS.indexOf(props.quizMode));
 const displayIndex = computed(() => DISPLAY_OPTIONS.indexOf(props.display));
 const questionCountIndex = computed(() =>
   QUESTION_COUNT_OPTIONS.indexOf(props.questionCount),
+);
+const styleIndex = computed(() =>
+  PROGRESSION_STYLE_OPTIONS.indexOf(props.progressionStyle),
+);
+
+const typeLabels = computed(() =>
+  PRACTICE_MODE_OPTIONS.map((k) => t(`quiz.type.${k}`)),
 );
 const difficultyLabels = computed(() =>
   DIFFICULTY_OPTIONS.map((k) => t(`quiz.difficulty.${k}`)),
@@ -44,14 +85,30 @@ const modeLabels = computed(() => MODE_OPTIONS.map((k) => t(`quiz.mode.${k}`)));
 const displayLabels = computed(() =>
   DISPLAY_OPTIONS.map((k) => t(`quiz.display.${k}`)),
 );
-const questionCountLabels = QUESTION_COUNT_OPTIONS.map(String);
+const styleLabels = computed(() =>
+  PROGRESSION_STYLE_OPTIONS.map((k) => t(`quiz.progression.styles.${k}`)),
+);
+const questionCountLabels = computed(() =>
+  QUESTION_COUNT_OPTIONS.map((v) =>
+    v === "unlimited" ? t("quiz.countUnlimited") : String(v),
+  ),
+);
+
+const difficultyHint = computed(() =>
+  t(`quiz.difficultyHint.${props.practiceMode}`),
+);
+
+function setType(index: RangeSliderValue): void {
+  const v = PRACTICE_MODE_OPTIONS[Number(index)];
+  if (v) emit("update:practiceMode", v);
+}
 function setDifficulty(index: RangeSliderValue): void {
   const v = DIFFICULTY_OPTIONS[Number(index)];
   if (v) emit("update:difficulty", v);
 }
-function setMode(index: RangeSliderValue): void {
+function setQuizMode(index: RangeSliderValue): void {
   const v = MODE_OPTIONS[Number(index)];
-  if (v) emit("update:mode", v);
+  if (v) emit("update:quizMode", v);
 }
 function setDisplay(index: RangeSliderValue): void {
   const v = DISPLAY_OPTIONS[Number(index)];
@@ -61,15 +118,45 @@ function setQuestionCount(index: RangeSliderValue): void {
   const v = QUESTION_COUNT_OPTIONS[Number(index)];
   if (v !== undefined) emit("update:questionCount", v);
 }
+function setStyle(index: RangeSliderValue): void {
+  const v = PROGRESSION_STYLE_OPTIONS[Number(index)];
+  if (v) emit("update:progressionStyle", v);
+}
+function onToggle(
+  event: Event,
+  key: "includeLongProgressions" | "adaptivePractice",
+): void {
+  const checked = (event.target as HTMLInputElement).checked;
+  if (key === "includeLongProgressions") {
+    emit("update:includeLongProgressions", checked);
+  } else {
+    emit("update:adaptivePractice", checked);
+  }
+}
 </script>
+
 <template>
   <section
     class="bg-base-200/40 rounded-2xl border border-base-content/5 p-4 sm:p-5"
   >
-    <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3"
-    >
-      <fieldset class="fieldset w-full lg:w-56">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+      <fieldset class="fieldset w-full min-w-0">
+        <legend class="fieldset-legend text-xs">
+          {{ $t("quiz.typeLabel") }}
+        </legend>
+        <RangeSlider
+          :model-value="typeIndex"
+          :min="0"
+          :max="PRACTICE_MODE_OPTIONS.length - 1"
+          :step="1"
+          :tick-labels="typeLabels"
+          no-fill
+          :disabled="sessionActive"
+          :aria-label="$t('quiz.typeLabel')"
+          @update:model-value="setType"
+        />
+      </fieldset>
+      <fieldset class="fieldset w-full min-w-0">
         <legend class="fieldset-legend text-xs">
           {{ $t("quiz.difficultyLabel") }}
         </legend>
@@ -84,40 +171,64 @@ function setQuestionCount(index: RangeSliderValue): void {
           :aria-label="$t('quiz.difficultyLabel')"
           @update:model-value="setDifficulty"
         />
+        <p class="text-[11px] text-base-content/45 leading-tight mt-1">
+          {{ difficultyHint }}
+        </p>
       </fieldset>
-      <fieldset class="fieldset w-full lg:w-60">
+
+      <template v-if="isRecognition">
+        <fieldset class="fieldset w-full min-w-0">
+          <legend class="fieldset-legend text-xs">
+            {{ $t("quiz.modeLabel") }}
+          </legend>
+          <RangeSlider
+            :model-value="quizModeIndex"
+            :min="0"
+            :max="MODE_OPTIONS.length - 1"
+            :step="1"
+            :tick-labels="modeLabels"
+            no-fill
+            :disabled="sessionActive"
+            :aria-label="$t('quiz.modeLabel')"
+            @update:model-value="setQuizMode"
+          />
+        </fieldset>
+        <fieldset class="fieldset w-full min-w-0">
+          <legend class="fieldset-legend text-xs">
+            {{ $t("quiz.displayLabel") }}
+          </legend>
+          <RangeSlider
+            :model-value="displayIndex"
+            :min="0"
+            :max="DISPLAY_OPTIONS.length - 1"
+            :step="1"
+            :tick-labels="displayLabels"
+            no-fill
+            :disabled="sessionActive"
+            :aria-label="$t('quiz.displayLabel')"
+            @update:model-value="setDisplay"
+          />
+        </fieldset>
+      </template>
+
+      <fieldset v-else-if="isProgression" class="fieldset w-full min-w-0">
         <legend class="fieldset-legend text-xs">
-          {{ $t("quiz.modeLabel") }}
+          {{ $t("quiz.progression.styleLabel") }}
         </legend>
         <RangeSlider
-          :model-value="modeIndex"
+          :model-value="styleIndex"
           :min="0"
-          :max="MODE_OPTIONS.length - 1"
+          :max="PROGRESSION_STYLE_OPTIONS.length - 1"
           :step="1"
-          :tick-labels="modeLabels"
+          :tick-labels="styleLabels"
           no-fill
           :disabled="sessionActive"
-          :aria-label="$t('quiz.modeLabel')"
-          @update:model-value="setMode"
+          :aria-label="$t('quiz.progression.styleLabel')"
+          @update:model-value="setStyle"
         />
       </fieldset>
-      <fieldset class="fieldset w-full lg:w-56">
-        <legend class="fieldset-legend text-xs">
-          {{ $t("quiz.displayLabel") }}
-        </legend>
-        <RangeSlider
-          :model-value="displayIndex"
-          :min="0"
-          :max="DISPLAY_OPTIONS.length - 1"
-          :step="1"
-          :tick-labels="displayLabels"
-          no-fill
-          :disabled="sessionActive"
-          :aria-label="$t('quiz.displayLabel')"
-          @update:model-value="setDisplay"
-        />
-      </fieldset>
-      <fieldset class="fieldset w-full lg:w-28">
+
+      <fieldset class="fieldset w-full min-w-0">
         <legend class="fieldset-legend text-xs">
           {{ $t("quiz.countLabel") }}
         </legend>
@@ -133,6 +244,39 @@ function setQuestionCount(index: RangeSliderValue): void {
           @update:model-value="setQuestionCount"
         />
       </fieldset>
+    </div>
+
+    <div
+      v-if="isDrill || isProgression"
+      class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2"
+    >
+      <label v-if="isDrill" class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          class="toggle toggle-sm toggle-primary"
+          :checked="adaptivePractice"
+          :disabled="sessionActive"
+          @change="onToggle($event, 'adaptivePractice')"
+        />
+        <span class="text-xs text-base-content/70">
+          {{ $t("quiz.switches.adaptive") }}
+        </span>
+      </label>
+      <label
+        v-if="isProgression"
+        class="flex items-center gap-2 cursor-pointer"
+      >
+        <input
+          type="checkbox"
+          class="toggle toggle-sm toggle-primary"
+          :checked="includeLongProgressions"
+          :disabled="sessionActive"
+          @change="onToggle($event, 'includeLongProgressions')"
+        />
+        <span class="text-xs text-base-content/70">
+          {{ $t("quiz.switches.includeLong") }}
+        </span>
+      </label>
     </div>
 
     <div

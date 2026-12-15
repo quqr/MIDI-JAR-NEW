@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, watchEffect } from "vue";
-import { Application, Container } from "pixi.js";
-import { KeyboardRenderer } from "@/views/WaterfallPiano/engine/KeyboardRenderer";
+import type { Application, Container } from "pixi.js";
+import type { KeyboardRenderer } from "@/views/WaterfallPiano/engine/KeyboardRenderer";
 import type { KeyboardSettings } from "@/types/settings";
 import { Event } from "@/utils/delegate";
 import { getCanvasDpr, chordNotesToMidi, toKeyboardConfig } from "./utils";
@@ -85,6 +85,7 @@ let resizeObserver: ResizeObserver | null = null;
 let themeObserver: MutationObserver | null = null;
 let rafId: number | null = null;
 let resizeRafId: number | null = null;
+let disposed = false;
 const sustainedNotes = new Set<number>();
 let lastActiveSnapshot = "";
 function applyHighlights(): void {
@@ -167,10 +168,16 @@ function releasePointer(e: PointerEvent): void {
   scheduleRender();
 }
 onMounted(async () => {
+  disposed = false;
   if (!containerRef.value) return;
   const rect = containerRef.value.getBoundingClientRect();
   const canvasW = Math.max(1, Math.ceil(rect.width));
   const canvasH = Math.max(1, Math.ceil(rect.height));
+  const [{ Application, Container }, { KeyboardRenderer }] = await Promise.all([
+    import("./pixiRuntime"),
+    import("@/views/WaterfallPiano/engine/KeyboardRenderer"),
+  ]);
+  if (disposed || !containerRef.value) return;
   pixiApp = new Application();
   await pixiApp.init({
     width: canvasW,
@@ -182,6 +189,11 @@ onMounted(async () => {
     autoDensity: true,
     autoStart: false,
   });
+  if (disposed || !containerRef.value) {
+    pixiApp.destroy(false, { children: true });
+    pixiApp = null;
+    return;
+  }
   containerRef.value.appendChild(pixiApp.canvas);
   pixiContainer = new Container();
   pixiApp.stage.addChild(pixiContainer);
@@ -222,6 +234,7 @@ onMounted(async () => {
   });
 });
 onUnmounted(() => {
+  disposed = true;
   if (rafId !== null) cancelAnimationFrame(rafId);
   if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
   resizeObserver?.disconnect();

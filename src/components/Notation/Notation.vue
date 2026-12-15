@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
-import { Renderer } from "vexflow";
+import { loadVexFlow } from "./vexflow";
 import { formatSharpsFlats, readCssVar } from "@/helpers";
 import { debounce } from "@/helpers/debounce";
 import { createLogger } from "@/utils/logger";
@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<NotationProps>(), {
 });
 const { t } = useI18n();
 const containerRef = ref<HTMLElement | null>(null);
-let renderer: Renderer | null = null;
+let renderer: import("vexflow").Renderer | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let lastWidth = 0;
 const display = computed(() => mergeDisplayConfig(props.display));
@@ -124,14 +124,21 @@ function setupResizeObserver() {
   resizeObserver.observe(containerRef.value);
   lastWidth = containerRef.value.clientWidth;
 }
-onMounted(() => {
-  if (containerRef.value) {
-    renderer = new Renderer(
+onMounted(async () => {
+  if (!containerRef.value) return;
+  try {
+    const { Renderer: VexRenderer } = await loadVexFlow();
+    if (!containerRef.value) return;
+    renderer = new VexRenderer(
       containerRef.value as HTMLDivElement,
-      Renderer.Backends.SVG,
+      VexRenderer.Backends.SVG,
     );
     setupResizeObserver();
     requestAnimationFrame(renderNotation);
+  } catch (e) {
+    // 初始化被挪到 await 之后，异常不会再冒泡到 setup，
+    // 这里必须自己兜住，否则整块乐谱静默空白且只留一条未捕获 rejection
+    logger.error("[Notation] 初始化失败: " + String(e));
   }
 });
 watch(

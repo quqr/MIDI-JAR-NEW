@@ -10,16 +10,26 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }
 [dependencies]
-tauri = { version = "2.11.5", features = ["tray-icon"] }
+# tray-icon 是桌面专属 feature，放到 cfg(desktop) 段；移动端构建不带它。
+tauri = { version = "2.11.5", features = [] }
 tauri-plugin-dialog = "2.7.2"
+# shell 插件目前仅注册未使用（打开外部链接走 opener）；
+# 其权限清单在 target-specific 依赖下无法被 tauri-build 收集，故保持无条件声明。
 tauri-plugin-shell = "2.3.5"
 tauri-plugin-fs = "2.5.1"
 tauri-plugin-opener = "2.5.4"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
-midir = "=0.11.0"
 regex = "1.13.1"
 log = "0.4.33"
+# ---- 桌面专属依赖 ----
+# Cargo 的 target 匹配不认识 tauri 自定义的 cfg(desktop)，
+# 用 not(android/ios) 等价表达；midir 仅支持 Win/macOS/Linux，
+# 移动端由 midi/stub.rs 提供同名 API 的空实现。
+# vst3-host/cpal 只被 VST 宿主使用（移动端不支持 VST3）。
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2.11.5", features = ["tray-icon"] }
+midir = "=0.11.0"
 # cpal 0.18 起 Windows 上 COM 接口包在 `SendWrapper` 里，`cpal::Stream` 是 `Send`；
 # vst3-host 的默认 feature 把 `cpal::Stream` 藏进 `Box<dyn AudioStream>`（无 `Send`
 # bound），导致 `AudioHandle` 被判为 `!Send`。直接依赖同一版本，用

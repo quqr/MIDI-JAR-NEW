@@ -77,7 +77,7 @@
               icon="mdi-metronome"
             />
           </div>
-          <div>
+          <div v-if="!isMobilePlatform()">
             <ModuleCard
               to="/vst"
               :title="$t('nav.vst')"
@@ -99,6 +99,14 @@
               :title="$t('nav.abcNotation')"
               :description="$t('home.moduleDescriptions.abcNotation')"
               icon="mdi-file-music-outline"
+            />
+          </div>
+          <div>
+            <ModuleCard
+              to="/satb-workbench"
+              :title="$t('nav.satbWorkbench')"
+              :description="$t('home.moduleDescriptions.satbWorkbench')"
+              icon="mdi-music-clef-treble"
             />
           </div>
           <div>
@@ -126,6 +134,7 @@
 </template>
 <script setup lang="ts">
 import { useSettingsStore } from "@/stores";
+import { isMobilePlatform } from "@/utils/platform";
 import ModuleCard from "./components/ModuleCard.vue";
 const settingsStore = useSettingsStore();
 </script>

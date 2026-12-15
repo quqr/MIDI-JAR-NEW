@@ -1,15 +1,26 @@
 import { getChord } from "@tonaljs/chord";
 import { NOTE_NAMES, getKeySignature } from "@/helpers";
 import { chordNotesToMidi } from "@/components/PianoKeyboard/utils";
-import type { QuizDifficulty, QuizMode, QuizQuestion } from "@/types";
+import type {
+  ProgressionQuestion,
+  ProgressionStyle,
+  QuizDifficulty,
+  QuizMode,
+  RecognitionQuestion,
+} from "@/types";
 import {
   buildScrambledVoicing,
   nearestInRange,
   randomizeOrder,
 } from "./voicing";
 import { getDifficultyTypes, validatePresets } from "./difficulties";
+import {
+  chordsForTonic,
+  pickProgressionEntry,
+  pickTonic,
+} from "./progressions";
 export type Rng = () => number;
-const VALIDATED = validatePresets();
+const VALIDATED = validatePresets("recognition");
 const MIDI_FROM = 48;
 const MIDI_TO = 83;
 const PITCH_CLASSES = [
@@ -39,7 +50,9 @@ export function buildSymbol(root: string, type: string): string {
   try {
     const chord = getChord(type, root);
     if (chord.symbol) return chord.symbol;
-  } catch {}
+  } catch {
+    // tonal 无法解析该类型时，回退到「根音 + 类型」拼接
+  }
   return `${root}${type}`;
 }
 export function getChordNoteNames(root: string, type: string): string[] {
@@ -70,7 +83,7 @@ export function buildOptions(
   rng: Rng = Math.random,
 ): { options: string[]; correctIndex: number } {
   const correctSymbol = buildSymbol(root, type);
-  const types = getDifficultyTypes(difficulty);
+  const types = getDifficultyTypes("recognition", difficulty);
   const distractors = new Set<string>();
   const sameRootCount = 1 + randomInt(rng, 2); // 1–2
   for (let i = 0; i < sameRootCount && distractors.size < 3; i++) {
@@ -118,9 +131,9 @@ export function generateQuestion(
   settings: GenerateOptions,
   id: number,
   rng: Rng = Math.random,
-): QuizQuestion {
+): RecognitionQuestion {
   const root = pickRoot(rng);
-  const pool = getDifficultyTypes(settings.difficulty);
+  const pool = getDifficultyTypes("recognition", settings.difficulty);
   const type = pool.length ? pick(pool, rng) : pick(VALIDATED.all, rng);
   const symbol = buildSymbol(root, type);
   const { options, correctIndex } = buildOptions(
@@ -136,6 +149,7 @@ export function generateQuestion(
       ? buildScrambledVoicing(chordNotes, rng)
       : buildVisualMidi(chordNotes);
   return {
+    kind: "recognition",
     id,
     mode: settings.mode,
     symbol,
@@ -145,5 +159,41 @@ export function generateQuestion(
     visualMidi,
     playMidi,
     keySignature: getKeySignature("C"),
+  };
+}
+
+export interface ProgressionOptions {
+  difficulty: QuizDifficulty;
+  style: ProgressionStyle | "mix";
+  /** 是否把 12 小节长推进放入候选（默认 false） */
+  includeLong?: boolean;
+}
+
+/** 进行题：从曲库取一条，按难度决定调性 */
+export function generateProgressionQuestion(
+  settings: ProgressionOptions,
+  id: number,
+  rng: Rng = Math.random,
+): ProgressionQuestion | null {
+  const entry = pickProgressionEntry({
+    style: settings.style,
+    difficulty: settings.difficulty,
+    includeLong: settings.includeLong,
+    rng,
+  });
+  if (!entry) return null;
+  const tonic = pickTonic(settings.difficulty, rng);
+  const chords = chordsForTonic(entry, tonic);
+  if (!chords.length || chords.some((c) => c.targetPitchClasses.length === 0)) {
+    return null;
+  }
+  return {
+    kind: "progression",
+    id,
+    style: entry.style,
+    entryId: entry.id,
+    nameKey: entry.nameKey,
+    tonic,
+    chords,
   };
 }
