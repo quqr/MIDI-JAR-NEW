@@ -1,5 +1,10 @@
 import type { Container, Renderer } from "pixi.js";
-import type { KeyboardConfig, KeyLabel } from "../types";
+import type {
+  HighlightTone,
+  HighlightToneStyles,
+  KeyboardConfig,
+  KeyLabel,
+} from "../types";
 import { midiToNoteName } from "../constants";
 import {
   KeyboardLayoutCalculator,
@@ -22,7 +27,8 @@ export class KeyboardRenderer {
   private height = 0;
   private from = 21;
   private to = 108;
-  private activeNotes = new Set<number>();
+  private highlights = new Map<number, HighlightTone>();
+  private _toneStyles: HighlightToneStyles | null = null;
   private _cachedLayout: KeyboardLayout | null = null;
   private _midiToIndex = new Map<number, number>();
   private _staticCacheDirty = true;
@@ -135,22 +141,46 @@ export class KeyboardRenderer {
     const layout = this.getLayout();
     return KeyboardLayoutCalculator.xToMidi(x, layout, y);
   }
-  highlightNote(midi: number): void {
-    if (this.activeNotes.has(midi)) return;
-    this.activeNotes.add(midi);
+  highlightNote(midi: number, tone: HighlightTone = "active"): void {
+    if (this.highlights.get(midi) === tone) return;
+    this.highlights.set(midi, tone);
     this._highlightDirty = true;
   }
   clearHighlight(midi: number): void {
-    if (!this.activeNotes.delete(midi)) return;
+    if (!this.highlights.delete(midi)) return;
     this._highlightDirty = true;
   }
   clearAllHighlights(): void {
-    if (this.activeNotes.size === 0) return;
-    this.activeNotes.clear();
+    if (this.highlights.size === 0) return;
+    this.highlights.clear();
     this._highlightDirty = true;
   }
   getActiveNotes(): number[] {
-    return Array.from(this.activeNotes);
+    return Array.from(this.highlights.keys());
+  }
+  getHighlightTone(midi: number): HighlightTone | undefined {
+    return this.highlights.get(midi);
+  }
+  /** 语义高亮色：主色/绿/红/黄取自 daisyUI 变量，随主题切换 */
+  private _resolveToneStyles(colors: PianoThemeColors): HighlightToneStyles {
+    const success = readDaisyUiColor("--color-success") ?? "#36d399";
+    const error = readDaisyUiColor("--color-error") ?? "#f87272";
+    const warning = readDaisyUiColor("--color-warning") ?? "#fcb716";
+    return {
+      active: { fill: colors.pressedKeyColor, label: colors.pressedLabelColor },
+      correct: {
+        fill: success,
+        label: readDaisyUiColor("--color-success-content") ?? "#ffffff",
+      },
+      wrong: {
+        fill: error,
+        label: readDaisyUiColor("--color-error-content") ?? "#ffffff",
+      },
+      missing: {
+        fill: warning,
+        label: readDaisyUiColor("--color-warning-content") ?? "#1f2937",
+      },
+    };
   }
   getRangeText(): string {
     return `${midiToNoteName(this.from)} - ${midiToNoteName(this.to)}`;
@@ -175,6 +205,7 @@ export class KeyboardRenderer {
     }
     if (this._staticCacheDirty) {
       this._cachedColors = this._resolveColors(kb);
+      this._toneStyles = this._resolveToneStyles(this._cachedColors);
       const ctx: RenderContext = {
         layout,
         kb,
@@ -195,8 +226,8 @@ export class KeyboardRenderer {
       this._staticCacheDirty = false;
     }
     this.layerManager.setVisible(true);
-    if (this._highlightDirty && this._cachedColors) {
-      this.renderHighlightLayer(layout, kb, this._cachedColors);
+    if (this._highlightDirty && this._cachedColors && this._toneStyles) {
+      this.renderHighlightLayer(layout, kb, this._cachedColors, this._toneStyles);
       this._highlightDirty = false;
     }
   }
@@ -204,9 +235,10 @@ export class KeyboardRenderer {
     layout: KeyboardLayout,
     kb: KeyboardConfig,
     colors: PianoThemeColors,
+    toneStyles: HighlightToneStyles,
   ): void {
     this.layerManager.clearAllHighlights();
-    if (this.activeNotes.size === 0) return;
+    if (this.highlights.size === 0) return;
     const ctx: RenderContext = {
       layout,
       kb,
@@ -223,7 +255,8 @@ export class KeyboardRenderer {
       const texts = KeyGraphicsFactory.drawWhiteHighlight(
         whiteG,
         ctx,
-        this.activeNotes,
+        this.highlights,
+        toneStyles,
       );
       for (const t of texts) this.layerManager.addHighlightText("white", t);
     }
@@ -232,7 +265,8 @@ export class KeyboardRenderer {
       const texts = KeyGraphicsFactory.drawBlackHighlight(
         blackG,
         ctx,
-        this.activeNotes,
+        this.highlights,
+        toneStyles,
       );
       for (const t of texts) this.layerManager.addHighlightText("black", t);
     }
@@ -246,6 +280,7 @@ export class KeyboardRenderer {
   dispose(): void {
     this.layerManager.dispose();
     this._cachedColors = null;
+    this._toneStyles = null;
     this.container = null;
     this.renderer = null;
   }

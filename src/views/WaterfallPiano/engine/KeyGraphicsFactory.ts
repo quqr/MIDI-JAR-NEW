@@ -1,5 +1,10 @@
 import { Container, Graphics, Text, FillGradient } from "pixi.js";
-import type { KeyboardConfig, KeyLabel } from "../types";
+import type {
+  HighlightTone,
+  HighlightToneStyles,
+  KeyboardConfig,
+  KeyLabel,
+} from "../types";
 import type { KeyboardLayout } from "./KeyboardLayoutCalculator";
 import {
   KeyboardLayoutCalculator,
@@ -263,20 +268,23 @@ export class KeyGraphicsFactory {
   static drawWhiteHighlight(
     g: Graphics,
     ctx: RenderContext,
-    activeNotes: Set<number>,
+    highlights: ReadonlyMap<number, HighlightTone>,
+    toneStyles: HighlightToneStyles,
   ): Text[] {
     const texts: Text[] = [];
     const { layout, kb, colors, height } = ctx;
     const overlayAlpha = colors.pressedOverlayAlpha;
-    const pressedColor = colors.pressedKeyColor;
-    const pressedLabelColor = colors.pressedLabelColor;
     const effectiveLabel = ctx.effectiveLabel;
     const whiteMetrics = effectiveLabel
       ? KeyGraphicsFactory.whiteLabelMetrics(layout)
       : null;
     for (let i = 0; i < layout.whiteKeys.length; i++) {
       const midi = layout.whiteKeys[i];
-      if (!activeNotes.has(midi)) continue;
+      const tone = highlights.get(midi);
+      if (!tone) continue;
+      const style = toneStyles[tone];
+      const pressedColor = style.fill;
+      const pressedLabelColor = style.label;
       const x = i * layout.whiteKeyWidth;
       const w = layout.whiteKeyWidth;
       g.roundRect(x, 0, w, height, kb.keyCornerRadius);
@@ -318,20 +326,23 @@ export class KeyGraphicsFactory {
   static drawBlackHighlight(
     g: Graphics,
     ctx: RenderContext,
-    activeNotes: Set<number>,
+    highlights: ReadonlyMap<number, HighlightTone>,
+    toneStyles: HighlightToneStyles,
   ): Text[] {
     const texts: Text[] = [];
     const { layout, kb, colors, from, to, midiToX } = ctx;
     const overlayAlpha = colors.pressedOverlayAlpha;
-    const pressedColor = colors.pressedKeyColor;
-    const pressedLabelColor = colors.pressedLabelColor;
     const effectiveLabel = ctx.effectiveLabel;
     const blackMetrics = effectiveLabel
       ? KeyGraphicsFactory.blackLabelMetrics(layout)
       : null;
     for (let m = from; m <= to; m++) {
       if (!isBlackKey(m)) continue;
-      if (!activeNotes.has(m)) continue;
+      const tone = highlights.get(m);
+      if (!tone) continue;
+      const style = toneStyles[tone];
+      const pressedColor = style.fill;
+      const pressedLabelColor = style.label;
       const cx = midiToX(m);
       const bx = cx - layout.blackKeyWidth / 2;
       const bw = layout.blackKeyWidth;

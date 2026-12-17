@@ -13,6 +13,9 @@ vi.mock("@/components/PianoKeyboard", () => ({
       keyboard: { type: Object, default: () => ({}) },
       midi: { type: Array, default: () => [] },
       targets: { type: Array, default: () => [] },
+      correct: { type: Array, default: () => [] },
+      wrong: { type: Array, default: () => [] },
+      missing: { type: Array, default: () => [] },
       clickable: { type: Boolean, default: false },
       sustainMode: { type: Boolean, default: false },
     },
@@ -26,6 +29,9 @@ vi.mock("@/components/PianoKeyboard", () => ({
             class: "kb-stub",
             "data-midi": (props.midi as number[]).join(","),
             "data-targets": (props.targets as number[]).join(","),
+            "data-correct": (props.correct as number[]).join(","),
+            "data-wrong": (props.wrong as number[]).join(","),
+            "data-missing": (props.missing as number[]).join(","),
             "data-clickable": String(props.clickable),
           },
           keys.map((midi) =>
@@ -203,7 +209,17 @@ describe("AnswerPad 核心题型", () => {
     expect(payload.selectedPitchClasses).toEqual([]);
   });
 
-  it("已作答时用同一钢琴回放选中音级与漏选 targets，并显示规则卡", async () => {
+  it("作答中选中键仍用主题色，不提前泄露对错", async () => {
+    const wrapper = mountPad(NOTES);
+    await clickNote(wrapper, 60);
+    const kb = wrapper.find(".kb-stub");
+    expect(kb.attributes("data-midi")).toBe("60");
+    expect(kb.attributes("data-correct")).toBe("");
+    expect(kb.attributes("data-wrong")).toBe("");
+    expect(kb.attributes("data-missing")).toBe("");
+  });
+
+  it("已作答全对：选对的键标绿，不显示红/黄，并显示规则卡", async () => {
     const wrapper = mountPad(NOTES, {
       answered: true,
       result: {
@@ -219,29 +235,36 @@ describe("AnswerPad 核心题型", () => {
       },
     });
     await nextTick();
-    expect(wrapper.find(".kb-stub").attributes("data-midi")).toBe("48,52,55");
-    expect(wrapper.find(".kb-stub").attributes("data-targets")).toBe("");
+    const kb = wrapper.find(".kb-stub");
+    expect(kb.attributes("data-midi")).toBe("");
+    expect(kb.attributes("data-correct")).toBe("48,52,55");
+    expect(kb.attributes("data-wrong")).toBe("");
+    expect(kb.attributes("data-missing")).toBe("");
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
     expect(wrapper.text()).toContain(zh.quiz.drill.fast);
   });
 
-  it("答错回放时漏选音级标到 targets 上", async () => {
+  it("答错回放：选对绿、选错红、漏选黄", async () => {
     const wrapper = mountPad(NOTES, {
       answered: true,
       result: {
         points: 0,
         exact: false,
         elapsedMs: 3000,
-        wrongClicks: 0,
+        wrongClicks: 1,
         hintPlays: 0,
         chordsTotal: 1,
         chordsExact: 0,
-        selectedPitchClasses: [0],
+        selectedPitchClasses: [0, 2],
       },
     });
     await nextTick();
-    expect(wrapper.find(".kb-stub").attributes("data-midi")).toBe("48");
-    expect(wrapper.find(".kb-stub").attributes("data-targets")).toBe("52,55");
+    const kb = wrapper.find(".kb-stub");
+    expect(kb.attributes("data-midi")).toBe("");
+    expect(kb.attributes("data-correct")).toBe("48");
+    expect(kb.attributes("data-wrong")).toBe("50");
+    expect(kb.attributes("data-missing")).toBe("52,55");
+    expect(wrapper.text()).toContain(zh.quiz.drill.partial);
   });
 });
 
@@ -286,6 +309,8 @@ describe("AnswerPad 进行题复用同一答案页", () => {
     await buttonByText(wrapper, zh.quiz.progression.nextChord).trigger("click");
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(false);
     expect(wrapper.find(".kb-stub").attributes("data-clickable")).toBe("true");
+    expect(wrapper.find(".kb-stub").attributes("data-correct")).toBe("");
+    expect(wrapper.find(".kb-stub").attributes("data-midi")).toBe("");
 
     for (const midi of [67, 71, 62]) await clickNote(wrapper, midi);
     await buttonByText(wrapper, zh.quiz.drill.submit).trigger("click");
@@ -336,7 +361,9 @@ describe("AnswerPad 进行题复用同一答案页", () => {
     await nextTick();
     expect(wrapper.text()).toContain(zh.quiz.drill.exact);
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
-    expect(wrapper.find(".kb-stub").attributes("data-midi")).toBe("55,59,50");
+    expect(wrapper.find(".kb-stub").attributes("data-correct")).toBe("55,59,50");
+    expect(wrapper.find(".kb-stub").attributes("data-wrong")).toBe("");
+    expect(wrapper.find(".kb-stub").attributes("data-missing")).toBe("");
     expect(wrapper.text()).not.toContain(zh.quiz.progression.nextChord);
   });
 });

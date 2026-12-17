@@ -156,19 +156,26 @@ const judgedVerdict = computed<ChordVerdict | null>(
   () => verdicts.value[chordIndex.value] ?? null,
 );
 
-const missingMidis = computed(() => {
-  if (props.question.kind !== "progression") {
-    if (!props.answered) return [];
-    return drillVerdict.value.missing.map((pc) =>
-      midiForPitchClass(pc, props.keyboardRange),
-    );
-  }
-  if (phase.value !== "judged") return [];
-  const v = verdicts.value[chordIndex.value];
-  return (v?.missing ?? []).map((pc) =>
-    midiForPitchClass(pc, props.keyboardRange),
-  );
+/** 当前已判定的结果（核心题提交后 / 进行题当前和弦判定后），用于琴键绿红黄着色 */
+const coloredVerdict = computed<{ exact: boolean; missing: number[]; extra: number[] } | null>(() => {
+  if (drill.value) return props.answered ? drillVerdict.value : null;
+  if (phase.value !== "judged") return null;
+  return verdicts.value[chordIndex.value] ?? null;
 });
+const toMidis = (pcs: readonly number[]) =>
+  pcs.map((pc) => midiForPitchClass(pc, props.keyboardRange));
+/** 作答中仍用主题色高亮；判定后改用绿/红/黄，避免选中的主题色与对错色混在一起 */
+const activeMidis = computed(() =>
+  coloredVerdict.value ? [] : selectedMidis.value,
+);
+const correctMidis = computed(() => {
+  const v = coloredVerdict.value;
+  if (!v) return [];
+  const extra = new Set(v.extra);
+  return toMidis(selected.value.filter((pc) => !extra.has(pc)));
+});
+const wrongMidis = computed(() => toMidis(coloredVerdict.value?.extra ?? []));
+const missingMidis = computed(() => toMidis(coloredVerdict.value?.missing ?? []));
 
 interface FeedbackData {
   exact: boolean;
@@ -365,7 +372,7 @@ function chipClass(index: number): string {
   if (done) {
     return done.exact
       ? "border-success/40 bg-success/10 text-success"
-      : "border-base-content/20 bg-base-200 text-base-content/60";
+      : "border-error/40 bg-error/10 text-error";
   }
   if (props.answered) return "border-base-content/10 bg-base-200/60 opacity-60";
   return "border-base-content/10 bg-base-200/60";
@@ -429,8 +436,10 @@ function chipClass(index: number): string {
         <PianoKeyboard
           id="quiz-answer-keyboard"
           :keyboard="keyboard"
-          :midi="selectedMidis"
-          :targets="missingMidis"
+          :midi="activeMidis"
+          :correct="correctMidis"
+          :wrong="wrongMidis"
+          :missing="missingMidis"
           :clickable="!locked"
           :sustain-mode="false"
           @note-click="handleNoteClick"

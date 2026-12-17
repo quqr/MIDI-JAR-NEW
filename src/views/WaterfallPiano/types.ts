@@ -97,6 +97,13 @@ export interface EffectsConfig {
   backdropBlurEnabled: boolean;
   backdropBlurStrength: number; // 0-20，模糊强度
 }
+/** 键盘高亮语义：默认（主色）/ 正确（绿）/ 错误（红）/ 漏选（黄） */
+export type HighlightTone = "active" | "correct" | "wrong" | "missing";
+export interface HighlightToneStyle {
+  fill: string;
+  label: string;
+}
+export type HighlightToneStyles = Record<HighlightTone, HighlightToneStyle>;
 export interface KeyboardConfig {
   visible: boolean;
   range: KeyboardRange;

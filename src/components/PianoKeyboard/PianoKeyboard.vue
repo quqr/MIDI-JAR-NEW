@@ -19,6 +19,10 @@ interface Props {
   sustained?: number[];
   midi?: number[];
   targets?: number[] | null;
+  /** 作答结果着色：正确（绿）/ 错误（红）/ 漏选（黄） */
+  correct?: number[];
+  wrong?: number[];
+  missing?: number[];
   chord?: ChordLike;
   clickable?: boolean;
   sustainMode?: boolean;
@@ -50,6 +54,9 @@ const props = withDefaults(defineProps<Props>(), {
   sustained: () => [],
   midi: () => [],
   targets: null,
+  correct: () => [],
+  wrong: () => [],
+  missing: () => [],
   chord: undefined,
   clickable: false,
   sustainMode: false,
@@ -90,23 +97,28 @@ const sustainedNotes = new Set<number>();
 let lastActiveSnapshot = "";
 function applyHighlights(): void {
   if (!renderer) return;
+  const list = (notes?: number[] | null) => (notes ?? []).join(",");
   const current = [
-    ...props.played,
-    ...props.sustained,
-    ...props.midi,
-    ...(props.targets ?? []),
-    ...sustainedNotes,
-  ]
-    .sort((a, b) => a - b)
-    .join(",");
+    list(props.played),
+    list(props.sustained),
+    list(props.midi),
+    list(props.targets),
+    list(props.correct),
+    list(props.wrong),
+    list(props.missing),
+    [...sustainedNotes].sort((a, b) => a - b).join(","),
+  ].join("|");
   const chordKey = props.chord?.notes?.join(",") ?? "";
   const snapshot = `${current}|${chordKey}`;
   if (snapshot === lastActiveSnapshot) return;
   lastActiveSnapshot = snapshot;
   renderer.clearAllHighlights();
-  const highlight = (notes?: number[] | null) => {
+  const highlight = (
+    notes: number[] | null | undefined,
+    tone: "active" | "correct" | "wrong" | "missing" = "active",
+  ) => {
     if (!notes?.length) return;
-    for (const midi of notes) renderer!.highlightNote(midi);
+    for (const midi of notes) renderer!.highlightNote(midi, tone);
   };
   highlight(props.played);
   highlight(props.sustained);
@@ -129,6 +141,10 @@ function applyHighlights(): void {
   if (sustainedNotes.size > 0) {
     for (const midi of sustainedNotes) renderer.highlightNote(midi);
   }
+  // 语义着色放最后，覆盖同音的默认高亮
+  highlight(props.correct, "correct");
+  highlight(props.wrong, "wrong");
+  highlight(props.missing, "missing");
   renderer.render();
   pixiApp?.render();
 }
@@ -258,6 +274,9 @@ watchEffect(() => {
     props.sustained,
     props.midi,
     props.targets,
+    props.correct,
+    props.wrong,
+    props.missing,
     props.chord,
   ] as const;
   void _deps;

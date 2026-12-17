@@ -19,7 +19,7 @@ const { t } = useI18n();
 const hasThreshold = computed(() => props.fastMs !== undefined);
 
 const tone = computed(() => {
-  if (!props.exact) return "bg-base-200/60 border-base-content/10";
+  if (!props.exact) return "bg-error/10 border-error/30 text-error";
   if (!hasThreshold.value) {
     return "bg-success/10 border-success/30 text-success";
   }
@@ -59,7 +59,7 @@ const headline = computed(() => {
     </div>
     <div
       v-if="!exact"
-      class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/70"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-xs opacity-80"
     >
       <span v-if="missing.length">
         {{ t("quiz.drill.missing") }}:
