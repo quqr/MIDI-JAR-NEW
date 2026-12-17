@@ -1,8 +1,23 @@
 import { watch } from "vue";
 import type { Directive } from "vue";
-import { animate } from "animejs";
 import { useSettingsStore } from "@/stores/settings";
 import type { MagicSettings } from "@/types";
+type AnimeAnimate = typeof import("animejs").animate;
+let animateFn: AnimeAnimate | null = null;
+let animatePromise: Promise<AnimeAnimate | null> | null = null;
+/** animejs 首屏不加载：只在真正需要 hover/click 动效时按需拉取 */
+function loadAnimate(): Promise<AnimeAnimate | null> {
+  if (animateFn) return Promise.resolve(animateFn);
+  if (!animatePromise) {
+    animatePromise = import("animejs")
+      .then((mod) => {
+        animateFn = mod.animate;
+        return animateFn;
+      })
+      .catch(() => null);
+  }
+  return animatePromise;
+}
 const NARROW_MEDIA = "(max-width: 768px)";
 const HOVER_NONE_MEDIA = "(hover: none)";
 const REDUCED_MOTION_MEDIA = "(prefers-reduced-motion: reduce)";
@@ -23,7 +38,7 @@ interface MagicElementState {
   settingsStore: ReturnType<typeof useSettingsStore>;
   stopWatch: () => void;
   listeners: Array<[string, EventListener]>;
-  animations: Set<ReturnType<typeof animate>>;
+  animations: Set<{ pause(): void }>;
   ripples: Set<HTMLElement>;
   transformActive: boolean;
 }
@@ -51,15 +66,18 @@ function hoverEffectsAllowed(magic: MagicSettings): boolean {
 function runAnimation(
   state: MagicElementState,
   target: HTMLElement,
-  params: Parameters<typeof animate>[1],
+  params: Parameters<AnimeAnimate>[1],
 ): void {
-  const anim = animate(target, {
-    ...params,
-    onComplete: (self) => {
-      state.animations.delete(self);
-    },
+  void loadAnimate().then((animate) => {
+    if (!animate || states.get(target) !== state) return;
+    const anim = animate(target, {
+      ...params,
+      onComplete: (self) => {
+        state.animations.delete(self as unknown as { pause(): void });
+      },
+    });
+    state.animations.add(anim as unknown as { pause(): void });
   });
-  state.animations.add(anim);
 }
 function resetTransform(state: MagicElementState, el: HTMLElement): void {
   if (!state.transformActive) return;
@@ -164,18 +182,25 @@ function onClick(
   ripple.style.top = `${y - size / 2}px`;
   el.appendChild(ripple);
   state.ripples.add(ripple);
-  const anim = animate(ripple, {
-    scale: [0, 1],
-    opacity: [1, 0],
-    duration: magic.rippleDuration,
-    ease: "out(2)",
-    onComplete: (self) => {
-      state.animations.delete(self);
+  void loadAnimate().then((animate) => {
+    if (!animate || states.get(el) !== state) {
       ripple.remove();
       state.ripples.delete(ripple);
-    },
+      return;
+    }
+    const anim = animate(ripple, {
+      scale: [0, 1],
+      opacity: [1, 0],
+      duration: magic.rippleDuration,
+      ease: "out(2)",
+      onComplete: (self) => {
+        state.animations.delete(self as unknown as { pause(): void });
+        ripple.remove();
+        state.ripples.delete(ripple);
+      },
+    });
+    state.animations.add(anim as unknown as { pause(): void });
   });
-  state.animations.add(anim);
 }
 function applySettings(el: HTMLElement, state: MagicElementState): void {
   const magic = state.settingsStore.settings.magic;

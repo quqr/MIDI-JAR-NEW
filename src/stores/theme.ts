@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, ref, watchEffect } from "vue";
-import { loadFromStorage, saveToStorage } from "@/helpers";
+import { loadFromStorage, saveToStorage } from "@/helpers/storage";
 import { createLogger } from "@/utils/logger";
 const logger = createLogger("ThemeStore");
 const THEME_STORAGE_KEY = "midi-jar-theme";

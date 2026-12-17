@@ -14,7 +14,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
-import { Score3dEngine } from "../engine/Score3dEngine";
+import type { Score3dEngine } from "../engine/Score3dEngine";
 const emit = defineEmits<{
   (e: "ready", engine: Score3dEngine): void;
 }>();
@@ -22,12 +22,17 @@ const containerRef = ref<HTMLDivElement>();
 const canvasRef = ref<HTMLCanvasElement>();
 let engine: Score3dEngine | null = null;
 let resizeObserver: ResizeObserver | null = null;
-onMounted(() => {
-  if (!canvasRef.value || !containerRef.value) return;
-  engine = new Score3dEngine(canvasRef.value);
+let disposed = false;
+onMounted(async () => {
+  const canvas = canvasRef.value;
   const container = containerRef.value;
+  if (!canvas || !container) return;
+  // three.js 体积大：挂载后再按需加载引擎，避免阻塞路由 chunk
+  const { Score3dEngine } = await import("../engine/Score3dEngine");
+  if (disposed) return;
+  engine = new Score3dEngine(canvas);
   const doResize = () => {
-    if (!engine || !container) return;
+    if (!engine) return;
     const rect = container.getBoundingClientRect();
     engine.resize(Math.max(1, rect.width), Math.max(1, rect.height));
   };
@@ -38,6 +43,7 @@ onMounted(() => {
   emit("ready", engine);
 });
 onUnmounted(() => {
+  disposed = true;
   resizeObserver?.disconnect();
   resizeObserver = null;
   engine?.dispose();

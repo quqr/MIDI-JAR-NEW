@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
 import { useFilePicker } from "@/composables/useFilePicker";
@@ -8,7 +8,13 @@ import { Icon } from "@/components/Icon";
 import { extractNotes, exportMidiBytes, toArrayBuffer } from "./abcjsAdapter";
 import { countTunes, isLikelyTune, normalizeSource } from "./abcSource";
 import { midiToNoteName } from "@/helpers/note";
-import { MAX_ABC_LENGTH, ACCEPT_ABC, DEFAULT_ABC } from "./constants";
+import {
+  MAX_ABC_LENGTH,
+  ACCEPT_ABC,
+  DEFAULT_ABC,
+  RENDER_DEBOUNCE_MS,
+} from "./constants";
+import type { AbcParseResult } from "./types";
 import { useAbcPlayer } from "./composables/useAbcPlayer";
 import AbcEditor from "./components/AbcEditor.vue";
 import AbcPreview from "./components/AbcPreview.vue";
@@ -20,8 +26,47 @@ const player = useAbcPlayer();
 const source = ref(DEFAULT_ABC);
 const busy = ref(false);
 
-// 解析是纯计算但每次按键都跑 abcjs 会卡，故与渲染共用同一份防抖后的结果
-const parsed = computed(() => extractNotes(source.value));
+// abcjs 体积大，不再随首屏加载：先渲染编辑器，挂载后再异步解析（防抖与预览一致）
+const EMPTY_PARSE: AbcParseResult = {
+  notes: [],
+  bpm: 120,
+  meterNum: 4,
+  meterDen: 4,
+  warnings: [],
+};
+const parsed = ref<AbcParseResult>({ ...EMPTY_PARSE });
+const parsing = ref(true);
+let parseTimer: ReturnType<typeof setTimeout> | null = null;
+let parseToken = 0;
+
+async function parseNow(): Promise<void> {
+  const token = ++parseToken;
+  const src = source.value;
+  if (!src.trim()) {
+    parsed.value = { ...EMPTY_PARSE };
+    parsing.value = false;
+    return;
+  }
+  parsing.value = true;
+  const result = await extractNotes(src);
+  if (token !== parseToken) return;
+  parsed.value = result;
+  parsing.value = false;
+}
+
+function scheduleParse(): void {
+  if (parseTimer != null) clearTimeout(parseTimer);
+  parseTimer = setTimeout(() => {
+    parseTimer = null;
+    void parseNow();
+  }, RENDER_DEBOUNCE_MS);
+}
+
+onMounted(() => {
+  void parseNow();
+});
+watch(source, scheduleParse);
+
 const warnings = computed(() => parsed.value.warnings);
 const tuneCount = computed(() => countTunes(source.value));
 const hasNotes = computed(() => parsed.value.notes.length > 0);
@@ -87,7 +132,7 @@ async function onExportMidi(): Promise<void> {
   if (!hasNotes.value || busy.value) return;
   busy.value = true;
   try {
-    const bytes = exportMidiBytes(parsed.value, "score");
+    const bytes = await exportMidiBytes(parsed.value, "score");
     if (!bytes) return;
     await saveFile("score.mid", toArrayBuffer(bytes), "audio/midi");
   } finally {
@@ -172,10 +217,16 @@ async function onExportMidi(): Promise<void> {
                 : t("abcNotation.transport.exportMidi")
             }}
           </button>
-          <span v-if="!hasNotes && source.trim()" class="text-xs text-warning">
+          <span
+            v-if="!parsing && !hasNotes && source.trim()"
+            class="text-xs text-warning"
+          >
             {{ t("abcNotation.errors.noNotes") }}
           </span>
-          <span v-else-if="!hasTuneHeader" class="text-xs text-warning">
+          <span
+            v-else-if="!parsing && !hasTuneHeader"
+            class="text-xs text-warning"
+          >
             {{ t("abcNotation.errors.notATune") }}
           </span>
         </div>

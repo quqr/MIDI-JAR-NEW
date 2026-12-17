@@ -1,10 +1,12 @@
-import { debuggerLogger } from "@/views/Settings/Debugger/debugger-logger";
 import { isTauri } from "@/utils/tauri";
 export async function initRustLogListener(): Promise<void> {
   if (!isTauri()) {
     return;
   }
-  const { listen } = await import("@tauri-apps/api/event");
+  const [{ listen }, { debuggerLogger }] = await Promise.all([
+    import("@tauri-apps/api/event"),
+    import("@/views/Settings/Debugger/debugger-logger"),
+  ]);
   const unlisten = await listen<string>("rust:log", (event) => {
     try {
       const logData = JSON.parse(event.payload);

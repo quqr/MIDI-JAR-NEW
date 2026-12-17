@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { createLogger } from "@/utils/logger";
-import { loadFromStorage, saveToStorage, removeFromStorage } from "@/helpers";
+import { loadFromStorage, saveToStorage, removeFromStorage } from "@/helpers/storage";
 import { createMidiBackend } from "@/midi/backend";
 import type { UnlistenFn } from "@/midi/IMidiBackend";
 import type { MidiInput, MidiOutput, MidiRoute, MidiWire } from "@/types/midi";

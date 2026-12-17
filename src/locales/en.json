@@ -129,7 +129,8 @@
       "title": "Live Preview",
       "empty": "Enter ABC text to render the staff",
       "renderFailed": "Render failed — check the ABC syntax",
-      "noteCount": "{count} notes"
+      "noteCount": "{count} notes",
+      "loading": "Loading score renderer…"
     },
     "warnings": {
       "title": "Parse warnings ({count})"
@@ -1321,7 +1322,8 @@
       "loadFile": "Load MIDI File",
       "synthesiaOptions": "Synthesia Options",
       "record": "Record"
-    }
+    },
+    "loading": "Loading renderer…"
   },
   "advancedDebug": {
     "cache": {

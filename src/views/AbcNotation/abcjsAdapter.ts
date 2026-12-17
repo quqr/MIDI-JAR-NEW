@@ -1,5 +1,4 @@
-import { Midi } from "@tonejs/midi";
-import abcjs from "abcjs";
+import type { TuneObject } from "abcjs";
 import { createLogger } from "@/utils/logger";
 import { stripHtmlTags } from "./abcSource";
 import { buildTimeline } from "./abcTiming";
@@ -7,41 +6,48 @@ import type { AbcNote, AbcParseResult } from "./types";
 
 const logger = createLogger("AbcNotation");
 
-/**
- * 全项目唯一 `import abcjs` 处。
- *
- * abcjs 6.7.1 是 CommonJS only（package.json 无 `module` 字段），没有 ESM 产物；
- * 按需深路径 import 子模块不可行（未导出 exports map，深路径会绕过内部 require 图）。
- * 靠路由级懒加载 + vite manualChunks 把这~500KB 隔离在独立 chunk 里。
- */
+type AbcjsRuntime = typeof import("./abcjsRuntime");
+let abcjsPromise: Promise<AbcjsRuntime> | null = null;
+
+/** 按需加载 abcjs（失败后允许下次重试） */
+function loadAbcjs(): Promise<AbcjsRuntime> {
+  if (!abcjsPromise) {
+    abcjsPromise = import("./abcjsRuntime").catch((e: unknown) => {
+      abcjsPromise = null;
+      throw e;
+    });
+  }
+  return abcjsPromise;
+}
 
 function emptyResult(): AbcParseResult {
   return { notes: [], bpm: 120, meterNum: 4, meterDen: 4, warnings: [] };
 }
 
 /** abcjs 的警告消息含富文本标签，统一剥标签后返回 */
-function collectWarnings(tune: abcjs.TuneObject | undefined): string[] {
+function collectWarnings(tune: TuneObject | undefined): string[] {
   return (tune?.warnings ?? []).map(stripHtmlTags).filter((w) => w.length > 0);
 }
 
 /**
- * 渲染 ABC 到 DOM 容器。
+ * 渲染 ABC 到 DOM 容器（异步加载 abcjs）。
  *
  * 坑：`renderAbc` 的 Selector 参数传字符串时是**element ID 而非 CSS 选择器**，
  * 传 `"#abc"` 会静默返回 0 个 tune 且无任何报错。故本函数强制收 HTMLElement。
  *
  * 注意：语法错误不抛异常，仍会渲染出 tune，错误信息在 `tune.warnings` 里。
  */
-export function renderAbcTune(
+export async function renderAbcTune(
   el: HTMLElement,
   source: string,
   foregroundColor: string,
-): abcjs.TuneObject | null {
+): Promise<TuneObject | null> {
   if (!source.trim()) {
     el.replaceChildren();
     return null;
   }
   try {
+    const { default: abcjs } = await loadAbcjs();
     const tunes = abcjs.renderAbc(el, source, {
       responsive: "resize",
       paddingleft: 8,
@@ -52,7 +58,7 @@ export function renderAbcTune(
       foregroundColor,
       // 同步产出便于定位的 DOM class（默认是乱码式命名）
       add_classes: true,
-    }) as abcjs.TuneObject[];
+    }) as TuneObject[];
     return tunes?.[0] ?? null;
   } catch (e) {
     logger.error("[AbcNotation] renderAbc failed: " + String(e));
@@ -69,10 +75,11 @@ export function renderAbcTune(
  *
  * abcjs 的 `parseOnly` / `getMidiFile` 只处理第一首 tune，多曲文件的其余部分在此被忽略。
  */
-export function extractNotes(source: string): AbcParseResult {
+export async function extractNotes(source: string): Promise<AbcParseResult> {
   if (!source.trim()) return emptyResult();
   try {
-    const tune = (abcjs.parseOnly(source, {}) as abcjs.TuneObject[])?.[0];
+    const { default: abcjs } = await loadAbcjs();
+    const tune = (abcjs.parseOnly(source, {}) as TuneObject[])?.[0];
     if (!tune) return emptyResult();
 
     const warnings = collectWarnings(tune);
@@ -119,13 +126,15 @@ export function extractNotes(source: string): AbcParseResult {
  * 导致字节错位。实测 `C,,,,E`（C0 = MIDI 12）经该路径导出后只剩 1 个音高错误的音符。
  *
  * 改走 `@tonejs/midi` 写入（项目既有依赖，写 API 完整），顺带让导出可被jsdom 单测覆盖。
+ * `@tonejs/midi` 仅在导出时加载，同样不占页面首屏。
  */
-export function exportMidiBytes(
+export async function exportMidiBytes(
   result: AbcParseResult,
   title: string,
-): Uint8Array | null {
+): Promise<Uint8Array | null> {
   if (result.notes.length === 0) return null;
   try {
+    const { Midi } = await import("@tonejs/midi");
     const midi = new Midi();
     midi.header.name = title;
     midi.header.setTempo(result.bpm);

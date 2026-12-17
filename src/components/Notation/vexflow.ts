@@ -6,7 +6,7 @@
  * 路由级懒加载形同失效。因此改为：首次渲染前 `await loadVexFlow()`，
  * 之后的同步渲染路径统一走 `getVexFlow()` 读缓存。
  */
-export type VexFlowModule = typeof import("vexflow");
+export type VexFlowModule = typeof import("vexflow/bravura");
 
 let loaded: VexFlowModule | null = null;
 let pending: Promise<VexFlowModule> | null = null;
@@ -14,7 +14,7 @@ let pending: Promise<VexFlowModule> | null = null;
 export function loadVexFlow(): Promise<VexFlowModule> {
   if (loaded) return Promise.resolve(loaded);
   if (!pending) {
-    pending = import("vexflow")
+    pending = import("vexflow/bravura")
       .then((mod) => {
         loaded = mod;
         pending = null;

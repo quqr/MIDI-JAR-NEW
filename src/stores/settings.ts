@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, watch, computed } from "vue";
 import { Settings, defaultSettings } from "@/types";
-import { setValueByPath, mergeDeep } from "@/helpers";
+import { setValueByPath, mergeDeep } from "@/helpers/object";
 import { createPersisted } from "@/helpers/persist";
 import { isObject } from "@/helpers/object";
 import { createLogger } from "@/utils/logger";

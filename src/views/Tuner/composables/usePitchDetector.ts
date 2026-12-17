@@ -1,5 +1,4 @@
 import { ref, shallowRef, onUnmounted } from "vue";
-import * as Tone from "tone";
 import mcleod from "@audio/pitch-mcleod";
 import { frequencyToMidi } from "../utils/pitchMath";
 import type { PitchReading, PitchResult, TunerStatus } from "../types";
@@ -102,6 +101,7 @@ export function usePitchDetector() {
           autoGainControl: false,
         },
       });
+      const Tone = await import("tone");
       const ctx = Tone.getContext().rawContext as AudioContext;
       if (ctx.state === "suspended") await ctx.resume();
       source = ctx.createMediaStreamSource(stream);

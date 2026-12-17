@@ -1,11 +1,20 @@
 <template>
   <div class="relative w-full h-full min-h-0 bg-black overflow-hidden">
-    <WaterfallCanvas
-      ref="waterfallCanvasRef"
-      :settings="store.settings"
-      :mode="engine.mode.value"
-      @ready="engine.onEngineReady"
-    />
+    <Suspense>
+      <WaterfallCanvas
+        ref="waterfallCanvasRef"
+        :settings="store.settings"
+        :mode="engine.mode.value"
+        @ready="engine.onEngineReady"
+      />
+      <template #fallback>
+        <div
+          class="absolute inset-0 flex items-center justify-center bg-black text-sm text-white/60"
+        >
+          {{ t("WaterfallPiano.loading") }}
+        </div>
+      </template>
+    </Suspense>
 
     <Teleport defer to="#app-navbar-page-zone">
       <WaterfallNavbarControls
@@ -92,11 +101,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, watch, toRaw, onUnmounted } from "vue";
+import { defineAsyncComponent, ref, watch, toRaw, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import VideoExportOverlay from "@/components/common/VideoExportOverlay.vue";
-import WaterfallCanvas from "./components/WaterfallCanvas.vue";
+// 渲染引擎（pixi）体积大：异步组件让页面壳先渲染，引擎再按需加载
+const WaterfallCanvas = defineAsyncComponent(
+  () => import("./components/WaterfallCanvas.vue"),
+);
 import WaterfallNavbarControls from "./components/WaterfallNavbarControls.vue";
 import WaterfallSidePanel from "./components/WaterfallSidePanel.vue";
 import { useWaterfallPianoStore } from "./stores/WaterfallPiano";
@@ -110,7 +122,7 @@ const { t } = useI18n();
 const store = useWaterfallPianoStore();
 const stateMachine = new PlayerStateMachine();
 const ui = useWaterfallUi(stateMachine);
-const waterfallCanvasRef = ref<InstanceType<typeof WaterfallCanvas> | null>(
+const waterfallCanvasRef = ref<{ retryAudio?: () => Promise<void> } | null>(
   null,
 );
 let _getStrategy: () => PlaybackStrategy | null = () => null;
@@ -121,7 +133,7 @@ const engine = useWaterfallEngine({
   onEngineInit: () => _onEngineInit?.(),
 });
 async function ensureAudioReady(): Promise<void> {
-  await waterfallCanvasRef.value?.retryAudio();
+  await waterfallCanvasRef.value?.retryAudio?.();
 }
 const midi = useWaterfallMidi({
   stateMachine,

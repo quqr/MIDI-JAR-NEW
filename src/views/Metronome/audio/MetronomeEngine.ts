@@ -1,4 +1,3 @@
-import * as Tone from "tone";
 import {
   slotsPerBeatOf,
   type ClickKind,
@@ -43,6 +42,7 @@ export class MetronomeEngine {
   async start(): Promise<void> {
     if (this.statusValue !== "idle") return;
     this.statusValue = "starting";
+    const Tone = await import("tone");
     await Tone.start();
     const base = Tone.getContext().rawContext;
     const ctx = base as unknown as AudioContext;

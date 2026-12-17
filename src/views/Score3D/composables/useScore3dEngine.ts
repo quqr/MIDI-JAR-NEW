@@ -10,8 +10,7 @@ import {
   type TempoSegment,
 } from "@/views/ScoreScroll/utils/beatMap";
 import { useScore3dStore } from "../stores/Score3D";
-import { Score3dEngine } from "../engine/Score3dEngine";
-import { GlyphSceneStrategy } from "../engine/GlyphSceneStrategy";
+import type { Score3dEngine } from "../engine/Score3dEngine";
 import { buildScoreTempoMap } from "../engine/scoreModel";
 import { DEFAULT_GLOW_PARAMS } from "../constants";
 import type { StaffBand, TimeXPoint, VoiceEvent } from "../types";
@@ -83,16 +82,28 @@ export function useScore3dEngine(container: Ref<HTMLElement | undefined>) {
     () => score3dStore.backgroundColor,
     (color) => engineRef.value?.setBackground(color),
   );
+  let engineWaiters: Array<(engine: Score3dEngine | null) => void> = [];
+  function waitEngine(): Promise<Score3dEngine | null> {
+    if (engineRef.value) return Promise.resolve(engineRef.value);
+    return new Promise((resolve) => {
+      engineWaiters.push(resolve);
+    });
+  }
   function onEngineReady(engine: Score3dEngine): void {
     engineRef.value = engine;
     engine.frameCallback = () => currentTime.value;
     engine.setBackground(score3dStore.backgroundColor);
+    for (const resolve of engineWaiters) resolve(engine);
+    engineWaiters = [];
   }
   async function load(file: File): Promise<void> {
-    const engine = engineRef.value;
-    if (!engine || loading.value) return;
+    if (loading.value) return;
     error.value = null;
+    building.value = true;
     try {
+      // 引擎（three.js）按需加载：用户可能在引擎就绪前就选了文件，这里等待而不是丢弃
+      const engine = await waitEngine();
+      if (!engine) return;
       const buffer = await file.arrayBuffer();
       const result = await loadScore(buffer);
       if (!result) return;
@@ -126,6 +137,7 @@ export function useScore3dEngine(container: Ref<HTMLElement | undefined>) {
       for (const ev of voiceEvents) {
         ev.notes.sort((a, b) => a.y - b.y);
       }
+      const { GlyphSceneStrategy } = await import("../engine/GlyphSceneStrategy");
       const strategy = new GlyphSceneStrategy({
         prims: primitives.items,
         bands,
@@ -159,6 +171,8 @@ export function useScore3dEngine(container: Ref<HTMLElement | undefined>) {
   }
   onUnmounted(() => {
     stop();
+    for (const resolve of engineWaiters) resolve(null);
+    engineWaiters = [];
     engineRef.value?.dispose();
     engineRef.value = null;
   });

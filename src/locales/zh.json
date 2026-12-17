@@ -129,7 +129,8 @@
       "title": "实时预览",
       "empty": "输入 ABC 文本以生成五线谱",
       "renderFailed": "渲染失败，请检查 ABC 语法",
-      "noteCount": "{count} 个音符"
+      "noteCount": "{count} 个音符",
+      "loading": "正在加载乐谱渲染器…"
     },
     "warnings": {
       "title": "解析警告（{count} 条）"
@@ -1321,7 +1322,8 @@
       "loadFile": "加载 MIDI 文件",
       "synthesiaOptions": "瀑布选项",
       "record": "录制"
-    }
+    },
+    "loading": "正在加载渲染引擎…"
   },
   "advancedDebug": {
     "cache": {

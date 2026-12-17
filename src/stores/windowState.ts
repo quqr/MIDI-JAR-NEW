@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { WindowState, defaultWindowState } from "@/types";
 import { isTauri, getTauriAPI } from "@/utils/tauri";
-import { loadFromStorage, saveToStorage } from "@/helpers";
+import { loadFromStorage, saveToStorage } from "@/helpers/storage";
 const STORAGE_KEY = "midi-jar-window-state";
 function loadWindowState(): WindowState {
   return loadFromStorage<WindowState>({

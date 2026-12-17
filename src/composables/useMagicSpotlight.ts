@@ -1,5 +1,4 @@
 import { watch } from "vue";
-import { createAnimatable } from "animejs";
 import router from "@/router";
 import { useSettingsStore } from "@/stores/settings";
 import { hexToRgbChannels } from "@/directives/magic";
@@ -74,8 +73,10 @@ function handleDocumentLeave(): void {
   }
   spotAnim?.opacity(0);
 }
-function activate(): void {
+let activationToken = 0;
+async function activate(): Promise<void> {
   if (spotlightEl) return;
+  const token = ++activationToken;
   const settingsStore = useSettingsStore();
   const spot = document.createElement("div");
   spot.className = "magic-spotlight";
@@ -85,6 +86,9 @@ function activate(): void {
   );
   document.body.appendChild(spot);
   spotlightEl = spot;
+  // animejs 体积不小，仅在首页且特效开启时才加载，避免拖慢首屏
+  const { createAnimatable } = await import("animejs");
+  if (token !== activationToken || spotlightEl !== spot) return;
   spotAnim = createAnimatable(spot, {
     left: { unit: "px", duration: 100, ease: "out(2)" },
     top: { unit: "px", duration: 100, ease: "out(2)" },
@@ -99,6 +103,7 @@ function activate(): void {
   document.documentElement.addEventListener("mouseleave", handleDocumentLeave);
 }
 function deactivate(): void {
+  activationToken++;
   if (!spotlightEl) return;
   document.removeEventListener("mousemove", handleDocumentMove);
   document.documentElement.removeEventListener(
@@ -130,7 +135,7 @@ export function useMagicSpotlight(): void {
       !narrowMql.matches &&
       !hoverNoneMql.matches;
     if (shouldActivate) {
-      activate();
+      void activate();
       if (spotlightEl) {
         spotlightEl.style.setProperty(
           "--glow-color",

@@ -2,7 +2,6 @@
 import { onMounted, onUnmounted, ref, watch, computed, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useSettingsStore } from "@/stores/settings";
-import { createAnimatable } from "animejs";
 const route = useRoute();
 const settingsStore = useSettingsStore();
 const innerPointer = ref<HTMLElement>();
@@ -63,8 +62,19 @@ function resolveBorderRadiusPx(
   const px = parseFloat(br);
   return Number.isNaN(px) ? Math.min(rect.width, rect.height) / 2 : px;
 }
-function initAnimatables() {
+let animToken = 0;
+async function initAnimatables(): Promise<void> {
   if (innerAnim || !innerPointer.value || !outerPointer.value) return;
+  const token = ++animToken;
+  const { createAnimatable } = await import("animejs");
+  if (
+    token !== animToken ||
+    innerAnim ||
+    !innerPointer.value ||
+    !outerPointer.value
+  ) {
+    return;
+  }
   const oSize = cursorSettings.value.outerSize;
   innerAnim = createAnimatable(innerPointer.value, {
     x: 0,
@@ -163,7 +173,7 @@ async function registerListeners() {
   if (window.matchMedia("(pointer:fine)").matches) {
     document.body.style.cursor = "none";
     await nextTick();
-    initAnimatables();
+    void initAnimatables();
     document.body.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseover", handleMouseOver);
     window.addEventListener("mouseout", handleMouseOut);
@@ -172,6 +182,7 @@ async function registerListeners() {
   }
 }
 function unregisterListeners() {
+  animToken++;
   document.body.style.cursor = "default";
   document.body.removeEventListener("mousemove", handleMouseMove);
   window.removeEventListener("mouseover", handleMouseOver);

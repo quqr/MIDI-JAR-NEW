@@ -14,6 +14,8 @@ const props = defineProps<{ source: string }>();
 const target = ref<HTMLElement | null>(null);
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 const failed = ref(false);
+const loading = ref(true);
+let renderToken = 0;
 
 const isEmpty = computed(() => props.source.trim().length === 0);
 
@@ -22,14 +24,22 @@ const foreground = computed(() =>
   readCssVar("--color-base-content", "#000000"),
 );
 
-function render(): void {
+async function render(): Promise<void> {
   if (!target.value) return;
   if (isEmpty.value) {
+    renderToken++;
+    loading.value = false;
     target.value.replaceChildren();
     failed.value = false;
     return;
   }
-  const tune = renderAbcTune(target.value, props.source, foreground.value);
+  const token = ++renderToken;
+  const el = target.value;
+  const source = props.source;
+  loading.value = true;
+  const tune = await renderAbcTune(el, source, foreground.value);
+  if (token !== renderToken) return;
+  loading.value = false;
   // 语法错误不抛异常，仍会渲染出 tune，故这里只判「完全渲染不出来」
   failed.value = tune === null;
 }
@@ -38,14 +48,16 @@ function scheduleRender(): void {
   if (debounceTimer != null) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     debounceTimer = null;
-    render();
+    void render();
   }, RENDER_DEBOUNCE_MS);
 }
 
 watch(() => props.source, scheduleRender);
 watch(foreground, scheduleRender);
 
-onMounted(render);
+onMounted(() => {
+  void render();
+});
 </script>
 
 <template>
@@ -57,8 +69,14 @@ onMounted(render);
       <div v-if="isEmpty" class="py-8 text-center text-base-content/50">
         {{ t("abcNotation.preview.empty") }}
       </div>
-      <div v-else-if="failed" class="alert alert-warning">
+      <div
+        v-else-if="failed"
+        class="alert alert-warning"
+      >
         {{ t("abcNotation.preview.renderFailed") }}
+      </div>
+      <div v-else-if="loading" class="py-8 text-center text-base-content/50">
+        {{ t("abcNotation.preview.loading") }}
       </div>
       <div
         v-show="!failed"
