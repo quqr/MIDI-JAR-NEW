@@ -7,7 +7,9 @@ import type {
 } from "@/types";
 import QuestionDisplay from "./QuestionDisplay.vue";
 import AnswerOptions from "./AnswerOptions.vue";
-import ConstructionAnswer from "./ConstructionAnswer.vue";
+import NotesAnswer from "./NotesAnswer.vue";
+import OmitAnswer from "./OmitAnswer.vue";
+import AvoidAnswer from "./AvoidAnswer.vue";
 import ProgressionAnswer from "./ProgressionAnswer.vue";
 
 const props = defineProps<{
@@ -48,10 +50,31 @@ const emit = defineEmits<{
       />
     </template>
 
-    <ConstructionAnswer
-      v-else-if="question.kind === 'construction'"
+    <NotesAnswer
+      v-else-if="question.kind === 'notes'"
       :question="question"
-      :keyboard-range="keyboardRange"
+      :answered="answered"
+      :result="result"
+      :sound-enabled="soundEnabled"
+      :sound-ready="soundReady"
+      @submit="emit('submit', $event)"
+      @play="emit('play', $event)"
+    />
+
+    <OmitAnswer
+      v-else-if="question.kind === 'omit'"
+      :question="question"
+      :answered="answered"
+      :result="result"
+      :sound-enabled="soundEnabled"
+      :sound-ready="soundReady"
+      @submit="emit('submit', $event)"
+      @play="emit('play', $event)"
+    />
+
+    <AvoidAnswer
+      v-else-if="question.kind === 'avoid'"
+      :question="question"
       :answered="answered"
       :result="result"
       :sound-enabled="soundEnabled"

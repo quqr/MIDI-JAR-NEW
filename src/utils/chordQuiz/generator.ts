@@ -2,7 +2,6 @@ import { getChord } from "@tonaljs/chord";
 import { NOTE_NAMES, getKeySignature } from "@/helpers";
 import { chordNotesToMidi } from "@/components/PianoKeyboard/utils";
 import type {
-  ConstructionQuestion,
   ProgressionQuestion,
   ProgressionStyle,
   QuizDifficulty,
@@ -15,7 +14,6 @@ import {
   randomizeOrder,
 } from "./voicing";
 import { getDifficultyTypes, validatePresets } from "./difficulties";
-import { pitchClassesOf } from "./judge";
 import {
   chordsForTonic,
   pickProgressionEntry,
@@ -23,7 +21,6 @@ import {
 } from "./progressions";
 export type Rng = () => number;
 const VALIDATED = validatePresets("recognition");
-const VALIDATED_CONSTRUCTION = validatePresets("construction");
 const MIDI_FROM = 48;
 const MIDI_TO = 83;
 const PITCH_CLASSES = [
@@ -165,40 +162,11 @@ export function generateQuestion(
   };
 }
 
-export interface ConstructionOptions {
-  difficulty: QuizDifficulty;
-}
-
-/**
- * 构成题：给名称，用户在键盘上点选构成音。
- * 题目本身不携带 voicing——判定单位是音级集合，八度由用户自选。
- */
-export function generateConstructionQuestion(
-  settings: ConstructionOptions,
-  id: number,
-  rng: Rng = Math.random,
-): ConstructionQuestion {
-  const root = pickRoot(rng);
-  const pool = getDifficultyTypes("construction", settings.difficulty);
-  const type = pool.length
-    ? pick(pool, rng)
-    : pick(VALIDATED_CONSTRUCTION.all, rng);
-  const chordNotes = getChordNoteNames(root, type);
-  return {
-    kind: "construction",
-    id,
-    symbol: buildSymbol(root, type),
-    root,
-    chordType: type,
-    chordNotes,
-    targetPitchClasses: pitchClassesOf(chordNotes),
-    playMidi: buildPlayMidi(chordNotes),
-  };
-}
-
 export interface ProgressionOptions {
   difficulty: QuizDifficulty;
   style: ProgressionStyle | "mix";
+  /** 是否把 12 小节长推进放入候选（默认 false） */
+  includeLong?: boolean;
 }
 
 /** 进行题：从曲库取一条，按难度决定调性 */
@@ -210,6 +178,7 @@ export function generateProgressionQuestion(
   const entry = pickProgressionEntry({
     style: settings.style,
     difficulty: settings.difficulty,
+    includeLong: settings.includeLong,
     rng,
   });
   if (!entry) return null;

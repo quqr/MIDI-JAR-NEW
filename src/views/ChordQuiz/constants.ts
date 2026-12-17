@@ -1,13 +1,17 @@
 import type {
   KeyboardRange,
+  PracticeMode,
   ProgressionStyleChoice,
   QuizMode,
-  QuizQuestionType,
+  QuizQuestionCount,
 } from "@/types";
 
-export const QUESTION_TYPE_OPTIONS: readonly QuizQuestionType[] = [
+export const PRACTICE_MODE_OPTIONS: readonly PracticeMode[] = [
+  "smart",
+  "notes",
+  "omit",
+  "avoid",
   "recognition",
-  "construction",
   "progression",
 ] as const;
 
@@ -19,7 +23,12 @@ export const DISPLAY_OPTIONS = [
   "notation",
   "both",
 ] as const;
-export const QUESTION_COUNT_OPTIONS = [5, 10, 20] as const;
+export const QUESTION_COUNT_OPTIONS: readonly QuizQuestionCount[] = [
+  10,
+  20,
+  30,
+  "unlimited",
+] as const;
 export const RANGE_OPTIONS: readonly KeyboardRange[] = [
   "narrow",
   "medium",

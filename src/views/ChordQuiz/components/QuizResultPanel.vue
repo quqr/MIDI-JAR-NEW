@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { QuizStats } from "@/types";
+import type { GraduationResult, QuizStats } from "@/types";
+import { GRADUATION_PASS, GRADUATION_PER_DRILL } from "@/types";
+import type { DrillBreakdown } from "@/utils/chordQuiz/sessionHelpers";
 
 interface PerQuestionItem {
   index: number;
@@ -9,13 +12,16 @@ interface PerQuestionItem {
   points: number;
 }
 
-defineProps<{
+const props = defineProps<{
   accuracy: number;
   scorePct: number;
   stats: QuizStats;
   totalCount: number;
   avgTime: number;
   perQuestion: PerQuestionItem[];
+  drillBreakdown?: DrillBreakdown | null;
+  graduation?: GraduationResult | null;
+  isGraduation?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -25,6 +31,36 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const DRILLS = ["notes", "omit", "avoid"] as const;
+
+const drillRows = computed(() => {
+  const b = props.drillBreakdown;
+  if (!b) return [];
+  return DRILLS.filter((drill) => b[drill].total > 0).map((drill) => {
+    const slice = b[drill];
+    return {
+      drill,
+      total: slice.total,
+      answered: slice.answered,
+      exact: slice.exact,
+      fast: slice.fast,
+      avgMs: slice.answered
+        ? Math.round(slice.timeMs / slice.answered)
+        : 0,
+    };
+  });
+});
+
+const graduationPassed = computed(() => {
+  const g = props.graduation;
+  if (!g) return false;
+  return (
+    g.notes >= GRADUATION_PASS &&
+    g.omit >= GRADUATION_PASS &&
+    g.avoid >= GRADUATION_PASS
+  );
+});
 
 function barHeight(timing: number): string {
   const max = 5000;
@@ -138,6 +174,50 @@ function quizItemTip(item: PerQuestionItem): string {
     <p class="text-[11px] text-center text-base-content/45 leading-relaxed">
       {{ $t("quiz.accuracyHint") }}
     </p>
+
+    <div
+      v-if="drillRows.length"
+      class="rounded-xl bg-base-200/40 border border-base-content/5 px-4 py-3 space-y-2"
+    >
+      <div
+        v-for="row in drillRows"
+        :key="row.drill"
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs"
+      >
+        <span class="font-medium text-base-content/75">
+          {{ $t(`quiz.type.${row.drill}`) }}
+        </span>
+        <span class="tabular-nums text-base-content/65">
+          {{ $t("quiz.drill.fastCount", { fast: row.fast, total: row.total }) }}
+          · {{ $t("quiz.drill.exactCount", { exact: row.exact, total: row.answered }) }}
+          · {{ row.avgMs }}ms
+        </span>
+      </div>
+    </div>
+
+    <div
+      v-if="isGraduation && graduation"
+      class="rounded-xl border px-4 py-3 text-sm"
+      :class="
+        graduationPassed
+          ? 'bg-success/10 border-success/30 text-success'
+          : 'bg-warning/10 border-warning/30 text-warning'
+      "
+      role="status"
+    >
+      <p class="font-semibold">
+        {{ graduationPassed ? $t("quiz.graduation.pass") : $t("quiz.graduation.fail") }}
+      </p>
+      <p class="text-xs mt-1 tabular-nums text-base-content/70">
+        {{ $t("quiz.graduation.detail", {
+          notes: graduation.notes,
+          omit: graduation.omit,
+          avoid: graduation.avoid,
+          per: GRADUATION_PER_DRILL,
+          pass: GRADUATION_PASS,
+        }) }}
+      </p>
+    </div>
 
     <div
       v-if="perQuestion.length"

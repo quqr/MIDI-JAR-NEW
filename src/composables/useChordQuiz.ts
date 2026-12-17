@@ -3,40 +3,68 @@ import { useVstAudio } from "./useVstAudio";
 import { useVstStore } from "@/stores/vst";
 import { quizSettingsPersisted as persisted } from "@/utils/chordQuiz/settings";
 import {
-  generateConstructionQuestion,
   generateProgressionQuestion,
   generateQuestion,
 } from "@/utils/chordQuiz/generator";
+import {
+  createPickerState,
+  pickDrillSpec,
+  siblingTypes,
+} from "@/utils/chordQuiz/picker";
+import {
+  saveGraduation,
+  summarizeMastery,
+  weakestConcepts,
+  quizProgressPersisted,
+  type MasterySummary,
+  type WeakConcept,
+} from "@/utils/chordQuiz/progress";
+import {
+  buildDrillQuestion,
+  computeDrillBreakdown,
+  emptyStats,
+  graduationFromBreakdown,
+  isDrillMode,
+  isDrillQuestion,
+  recordConceptAnswer,
+  type DrillBreakdown,
+  type DrillSlice,
+  type ScheduledItem,
+} from "@/utils/chordQuiz/sessionHelpers";
+import { DrillScheduler } from "@/utils/chordQuiz/sessionScheduler";
+import { ALL_CATALOG_TYPES } from "@/utils/chordQuiz/catalog";
 import type {
   AnswerResult,
+  DrillKind,
+  GraduationResult,
+  PracticeMode,
   QuizMode,
+  QuizProgress,
   QuizQuestion,
   QuizSettings,
   QuizStats,
 } from "@/types";
+import { GRADUATION_PER_DRILL } from "@/types";
 
-function emptyStats(): QuizStats {
-  return {
-    total: 0,
-    correct: 0,
-    points: 0,
-    streak: 0,
-    bestStreak: 0,
-    timings: [],
-    correctSequence: [],
-    hintPlays: 0,
-  };
-}
+export type { DrillBreakdown, DrillSlice };
 
 export function useChordQuiz() {
   const settings = ref<QuizSettings>(persisted.load().value);
+  const progress = ref<QuizProgress>(quizProgressPersisted.load().value);
   const questions = ref<QuizQuestion[]>([]);
   const questionIndex = ref(0);
   const answers = ref<Array<AnswerResult | null>>([]);
   const answerTimes = ref<Array<number | null>>([]);
   const stats = ref<QuizStats>(emptyStats());
   const sessionDone = ref(false);
+  const sessionMode = ref<PracticeMode>(settings.value.mode);
+  const sessionUnlimited = ref(false);
+  const sessionGraduation = ref(false);
   let questionStart = 0;
+  let nextId = 0;
+  let pickerState = createPickerState();
+  const scheduler = new DrillScheduler();
+  let sessionBalanceCount = 20;
 
   const vstAudio = useVstAudio();
   const vstStore = useVstStore();
@@ -53,43 +81,115 @@ export function useChordQuiz() {
     return modes[Math.floor(Math.random() * modes.length)] ?? "visual";
   }
 
-  function buildFromSettings(id: number): QuizQuestion | null {
-    const { questionType, difficulty } = settings.value;
-    if (questionType === "construction") {
-      return generateConstructionQuestion({ difficulty }, id);
+  function buildNextQuestion(
+    slotIndex: number,
+    forceDrill?: DrillKind,
+  ): QuizQuestion | null {
+    if (isDrillMode(sessionMode.value)) {
+      if (!forceDrill && sessionUnlimited.value) {
+        const queued = scheduler.takeQueued(slotIndex);
+        if (queued) {
+          const q = buildDrillQuestion(
+            settings.value.difficulty,
+            queued,
+            nextId++,
+          );
+          if (q) return q;
+        }
+      }
+      const mode =
+        sessionMode.value === "smart"
+          ? "smart"
+          : (sessionMode.value as "notes" | "omit" | "avoid");
+      const spec = pickDrillSpec({
+        mode,
+        difficulty: settings.value.difficulty,
+        poolDifficulty: sessionGraduation.value ? "all" : undefined,
+        progress: progress.value,
+        state: pickerState,
+        adaptive: settings.value.adaptivePractice,
+        questionCount: sessionBalanceCount,
+        forceDrill,
+        now: Date.now(),
+        rng: Math.random,
+      });
+      if (!spec) return null;
+      return buildDrillQuestion(settings.value.difficulty, spec, nextId++);
     }
-    if (questionType === "progression") {
+    if (sessionMode.value === "progression") {
       return generateProgressionQuestion(
-        { difficulty, style: settings.value.progressionStyle },
-        id,
+        {
+          difficulty: settings.value.difficulty,
+          style: settings.value.progressionStyle,
+          includeLong: settings.value.includeLongProgressions,
+        },
+        nextId++,
       );
     }
     const modes = settings.value.modes.length
       ? settings.value.modes
       : (["visual"] as QuizMode[]);
-    return generateQuestion({ difficulty, mode: pickMode(modes) }, id);
+    return generateQuestion(
+      { difficulty: settings.value.difficulty, mode: pickMode(modes) },
+      nextId++,
+    );
   }
 
-  function buildQuestions(count: number): QuizQuestion[] {
-    const list: QuizQuestion[] = [];
-    let attempts = 0;
-    while (list.length < count && attempts < count * 5) {
-      attempts++;
-      const q = buildFromSettings(list.length);
-      if (q) list.push(q);
-    }
-    return list;
+  function resetSessionState(
+    mode: PracticeMode,
+    unlimited: boolean,
+    graduation: boolean,
+  ): void {
+    sessionMode.value = mode;
+    sessionUnlimited.value = unlimited;
+    sessionGraduation.value = graduation;
+    nextId = 0;
+    pickerState = createPickerState();
+    scheduler.reset();
+    stats.value = emptyStats();
+    sessionDone.value = false;
+    questionIndex.value = 0;
   }
 
+  /** 开始一轮普通练习（或识别/进行） */
   function startSession(overrides?: Partial<QuizSettings>) {
     if (overrides) settings.value = { ...settings.value, ...overrides };
-    const list = buildQuestions(settings.value.questionCount);
+    const mode = settings.value.mode;
+    const unlimited = isDrillMode(mode) && settings.value.questionCount === "unlimited";
+    const rawCount = settings.value.questionCount;
+    const count =
+      rawCount === "unlimited" && !isDrillMode(mode) ? 20 : rawCount;
+    resetSessionState(mode, unlimited, false);
+    const list: QuizQuestion[] = [];
+    const target = unlimited ? 1 : (count as number);
+    sessionBalanceCount = unlimited ? 20 : (target as number);
+    for (let i = 0; i < target; i++) {
+      const q = buildNextQuestion(list.length);
+      if (!q) break;
+      list.push(q);
+    }
     questions.value = list;
     answers.value = new Array<AnswerResult | null>(list.length).fill(null);
     answerTimes.value = new Array<number | null>(list.length).fill(null);
-    questionIndex.value = 0;
-    stats.value = emptyStats();
-    sessionDone.value = false;
+    questionStart = Date.now();
+  }
+
+  /** 毕业自测：全目录随机，notes/omit/avoid 各 20 题，不插回炉与易混题 */
+  function startGraduation() {
+    resetSessionState("smart", false, true);
+    const list: QuizQuestion[] = [];
+    const drills: DrillKind[] = ["notes", "omit", "avoid"];
+    sessionBalanceCount = GRADUATION_PER_DRILL * drills.length;
+    for (const drill of drills) {
+      for (let i = 0; i < GRADUATION_PER_DRILL; i++) {
+        const q = buildNextQuestion(list.length, drill);
+        if (!q) break;
+        list.push(q);
+      }
+    }
+    questions.value = list;
+    answers.value = new Array<AnswerResult | null>(list.length).fill(null);
+    answerTimes.value = new Array<number | null>(list.length).fill(null);
     questionStart = Date.now();
   }
 
@@ -109,9 +209,39 @@ export function useChordQuiz() {
     return goTo(questionIndex.value - 1);
   }
 
+  function completeSession(): void {
+    sessionDone.value = true;
+    if (sessionGraduation.value) {
+      const live = graduationLive.value;
+      if (live) {
+        saveGraduation(progress.value, {
+          at: Date.now(),
+          notes: live.notes,
+          omit: live.omit,
+          avoid: live.avoid,
+        });
+        quizProgressPersisted.save(progress.value);
+      }
+    }
+  }
+
   function next(): boolean {
+    if (!questions.value.length) return false;
     if (questionIndex.value + 1 >= questions.value.length) {
-      sessionDone.value = true;
+      if (sessionUnlimited.value) {
+        const q = buildNextQuestion(questions.value.length);
+        if (!q) {
+          completeSession();
+          return false;
+        }
+        questions.value.push(q);
+        answers.value.push(null);
+        answerTimes.value.push(null);
+        questionIndex.value += 1;
+        questionStart = Date.now();
+        return true;
+      }
+      completeSession();
       return false;
     }
     questionIndex.value += 1;
@@ -119,26 +249,90 @@ export function useChordQuiz() {
     return true;
   }
 
+  /** 仅不限题量模式使用：提前结束并查看成绩 */
+  function finish(): void {
+    if (!sessionDone.value) completeSession();
+  }
+
+  const scheduleContext = {
+    unlimited: false,
+    length: 0,
+    isAnswered: (index: number): boolean =>
+      answers.value[index] !== null && answers.value[index] !== undefined,
+    build: (item: ScheduledItem) =>
+      buildDrillQuestion(settings.value.difficulty, item, nextId++),
+    apply: (target: number, question: QuizQuestion): void => {
+      questions.value[target] = question;
+      answers.value[target] = null;
+      answerTimes.value[target] = null;
+    },
+  };
+
   /** 提交一题的结果并结算统计 */
   function submitAnswer(result: AnswerResult) {
     if (answered.value || !questions.value.length) return;
     const index = questionIndex.value;
-    answers.value[index] = result;
+    const question = questions.value[index];
     const elapsed = Date.now() - questionStart;
+    const stored: AnswerResult = { ...result, elapsedMs: elapsed };
+    if (question && isDrillQuestion(question)) {
+      stored.fast = result.exact && elapsed <= question.fastMs;
+    }
+    answers.value[index] = stored;
     answerTimes.value[index] = elapsed;
 
     const s = stats.value;
     s.total += 1;
-    s.points = Math.round((s.points + result.points) * 100) / 100;
-    s.hintPlays += result.hintPlays;
+    s.points = Math.round((s.points + stored.points) * 100) / 100;
+    s.hintPlays += stored.hintPlays;
     s.timings.push(elapsed);
-    s.correctSequence.push(result.exact);
-    if (result.exact) {
+    s.correctSequence.push(stored.exact);
+    if (stored.exact) {
       s.correct += 1;
       s.streak += 1;
       s.bestStreak = Math.max(s.bestStreak, s.streak);
     } else {
       s.streak = 0;
+    }
+
+    if (question && isDrillQuestion(question)) {
+      recordConceptAnswer(progress.value, question, stored, elapsed);
+      quizProgressPersisted.save(progress.value);
+      if (!sessionGraduation.value) {
+        scheduleContext.unlimited = sessionUnlimited.value;
+        scheduleContext.length = questions.value.length;
+        if (!stored.exact) {
+          scheduler.schedule(
+            "requeue",
+            {
+              drill: question.kind,
+              root: question.root,
+              chordType: question.chordType,
+              variant: question.kind === "omit" ? question.variant : undefined,
+            },
+            index,
+            [2, 3],
+            scheduleContext,
+          );
+        }
+        if (
+          question.kind === "notes" &&
+          (!stored.exact || Math.random() < 0.35)
+        ) {
+          const siblings = siblingTypes(question.chordType);
+          if (siblings.length) {
+            const sibling =
+              siblings[Math.floor(Math.random() * siblings.length)]!;
+            scheduler.schedule(
+              "contrast",
+              { drill: "notes", root: question.root, chordType: sibling },
+              index,
+              [2, 3],
+              scheduleContext,
+            );
+          }
+        }
+      }
     }
   }
 
@@ -171,6 +365,8 @@ export function useChordQuiz() {
       stats.value = emptyStats();
       sessionDone.value = false;
       questionStart = Date.now();
+    } else if (sessionGraduation.value) {
+      startGraduation();
     } else {
       startSession();
     }
@@ -192,7 +388,7 @@ export function useChordQuiz() {
     () => questions.value[questionIndex.value] ?? null,
   );
   const answered = computed(() => isAnswered(questionIndex.value));
-  /** 仅识别题有意义；构成/进行题由各自组件维护选择态 */
+  /** 仅识别题有意义；其余题型由各自组件维护选择态 */
   const selectedIndex = computed(() => {
     const current = questions.value[questionIndex.value];
     const answer = answers.value[questionIndex.value];
@@ -216,8 +412,25 @@ export function useChordQuiz() {
     return Math.round(timings.reduce((a, b) => a + b, 0) / timings.length);
   });
 
+  const drillBreakdown = computed<DrillBreakdown>(() =>
+    computeDrillBreakdown(questions.value, answers.value),
+  );
+  const graduationLive = computed<GraduationResult | null>(() =>
+    sessionGraduation.value
+      ? graduationFromBreakdown(drillBreakdown.value)
+      : null,
+  );
+
+  const mastery = computed<MasterySummary>(() =>
+    summarizeMastery(progress.value, ALL_CATALOG_TYPES.length),
+  );
+  const weakest = computed<WeakConcept[]>(() =>
+    weakestConcepts(progress.value, 5),
+  );
+
   return {
     settings,
+    progress,
     questions,
     questionIndex,
     answers,
@@ -226,17 +439,26 @@ export function useChordQuiz() {
     selectedIndex,
     stats,
     sessionDone,
+    sessionMode,
+    sessionUnlimited,
+    sessionGraduation,
+    graduationLive,
     currentQuestion,
     totalCount,
     accuracy,
     scorePct,
     avgTime,
+    drillBreakdown,
+    mastery,
+    weakest,
     startSession,
+    startGraduation,
     selectAnswer,
     submitAnswer,
     goTo,
     prev,
     next,
+    finish,
     isAnswered,
     restart,
     playNotes,

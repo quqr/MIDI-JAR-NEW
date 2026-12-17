@@ -6,194 +6,25 @@ import type {
 } from "@/types";
 import { pitchClassesOf } from "./judge";
 import { nearestInRange } from "./voicing";
+import { POP_PROGRESSIONS } from "./progressions/pop";
+import { CLASSICAL_PROGRESSIONS } from "./progressions/classical";
+import { JAZZ_PROGRESSIONS } from "./progressions/jazz";
+import { BLUES_PROGRESSIONS } from "./progressions/blues";
+import { PROGRESSION_STYLES } from "./progressions/types";
+import type { ProgressionEntry } from "./progressions/types";
 
-export const PROGRESSION_STYLES: readonly ProgressionStyle[] = [
-  "pop",
-  "classical",
-  "jazz",
-  "blues",
-] as const;
-
-export interface ProgressionEntry {
-  id: string;
-  style: ProgressionStyle;
-  /** i18n 键：quiz.progression.names.<nameKey> */
-  nameKey: string;
-  /** 罗马数字，与 chords 一一对应 */
-  roman: string[];
-  /** C 调原型，完整和弦符号 */
-  chords: string[];
-}
+export { PROGRESSION_STYLES };
+export type { ProgressionEntry };
 
 /**
- * 曲库只存一份 C 调原型——风格原型优先，不为难度维护变体。
- * 见 ADR 0028。
+ * 曲库只存一份 C 调原型——风格原型优先，条目自带 level / long。
+ * 共 60 条（流行 16 / 古典 15 / 爵士 17 / Blues 12），按风格拆分在 progressions/ 下。
  */
 export const PROGRESSION_LIBRARY: readonly ProgressionEntry[] = [
-  {
-    id: "pop-1564",
-    style: "pop",
-    nameKey: "pop1564",
-    roman: ["I", "V", "vi", "IV"],
-    chords: ["C", "G", "Am", "F"],
-  },
-  {
-    id: "pop-6415",
-    style: "pop",
-    nameKey: "pop6415",
-    roman: ["vi", "IV", "I", "V"],
-    chords: ["Am", "F", "C", "G"],
-  },
-  {
-    id: "pop-1645",
-    style: "pop",
-    nameKey: "pop1645",
-    roman: ["I", "vi", "IV", "V"],
-    chords: ["C", "Am", "F", "G"],
-  },
-  {
-    id: "pop-4536",
-    style: "pop",
-    nameKey: "pop4536",
-    roman: ["IV", "V", "iii", "vi"],
-    chords: ["F", "G", "Em", "Am"],
-  },
-  {
-    id: "classical-ii-v-i",
-    style: "classical",
-    nameKey: "classicalIivI",
-    roman: ["ii", "V", "I"],
-    chords: ["Dm", "G", "C"],
-  },
-  {
-    id: "classical-i-iv-v-i",
-    style: "classical",
-    nameKey: "classicalIivVi",
-    roman: ["I", "IV", "V", "I"],
-    chords: ["C", "F", "G", "C"],
-  },
-  {
-    id: "classical-vi-ii-v-i",
-    style: "classical",
-    nameKey: "classicalViiiVi",
-    roman: ["vi", "ii", "V", "I"],
-    chords: ["Am", "Dm", "G", "C"],
-  },
-  {
-    id: "classical-canon",
-    style: "classical",
-    nameKey: "classicalCanon",
-    roman: ["I", "V", "vi", "iii", "IV", "I", "IV", "V"],
-    chords: ["C", "G", "Am", "Em", "F", "C", "F", "G"],
-  },
-  {
-    id: "jazz-ii-v-i",
-    style: "jazz",
-    nameKey: "jazzIivI",
-    roman: ["ii7", "V7", "Imaj7"],
-    chords: ["Dm7", "G7", "CM7"],
-  },
-  {
-    id: "jazz-ii-v-i-vi",
-    style: "jazz",
-    nameKey: "jazzIivIvi",
-    roman: ["ii7", "V7", "Imaj7", "vi7"],
-    chords: ["Dm7", "G7", "CM7", "Am7"],
-  },
-  {
-    id: "jazz-iii-vi-ii-v",
-    style: "jazz",
-    nameKey: "jazzIiiViiV",
-    roman: ["iii7", "VI7", "ii7", "V7"],
-    chords: ["Em7", "A7", "Dm7", "G7"],
-  },
-  {
-    id: "jazz-turnaround",
-    style: "jazz",
-    nameKey: "jazzTurnaround",
-    roman: ["Imaj7", "vi7", "ii7", "V7"],
-    chords: ["CM7", "Am7", "Dm7", "G7"],
-  },
-  {
-    id: "blues-4-bar",
-    style: "blues",
-    nameKey: "blues4Bar",
-    roman: ["I7", "IV7", "I7", "V7"],
-    chords: ["C7", "F7", "C7", "G7"],
-  },
-  {
-    id: "blues-8-bar",
-    style: "blues",
-    nameKey: "blues8Bar",
-    roman: ["I7", "IV7", "I7", "I7", "IV7", "IV7", "I7", "V7"],
-    chords: ["C7", "F7", "C7", "C7", "F7", "F7", "C7", "G7"],
-  },
-  {
-    id: "blues-12-bar",
-    style: "blues",
-    nameKey: "blues12Bar",
-    roman: [
-      "I7",
-      "IV7",
-      "I7",
-      "I7",
-      "IV7",
-      "IV7",
-      "I7",
-      "I7",
-      "V7",
-      "IV7",
-      "I7",
-      "V7",
-    ],
-    chords: [
-      "C7",
-      "F7",
-      "C7",
-      "C7",
-      "F7",
-      "F7",
-      "C7",
-      "C7",
-      "G7",
-      "F7",
-      "C7",
-      "G7",
-    ],
-  },
-  {
-    id: "blues-minor-12-bar",
-    style: "blues",
-    nameKey: "bluesMinor12Bar",
-    roman: [
-      "i7",
-      "iv7",
-      "i7",
-      "i7",
-      "iv7",
-      "iv7",
-      "i7",
-      "i7",
-      "V7",
-      "iv7",
-      "i7",
-      "V7",
-    ],
-    chords: [
-      "Cm7",
-      "Fm7",
-      "Cm7",
-      "Cm7",
-      "Fm7",
-      "Fm7",
-      "Cm7",
-      "Cm7",
-      "G7",
-      "Fm7",
-      "Cm7",
-      "G7",
-    ],
-  },
+  ...POP_PROGRESSIONS,
+  ...CLASSICAL_PROGRESSIONS,
+  ...JAZZ_PROGRESSIONS,
+  ...BLUES_PROGRESSIONS,
 ];
 
 const ALL_KEYS = [
@@ -211,38 +42,39 @@ const ALL_KEYS = [
   "B",
 ] as const;
 
+/** 升号调：G/D/A/E/B/F#/C#；其余按降号拼写（C 调原样返回） */
+const SHARP_TONICS = new Set(["G", "D", "A", "E", "B", "F#", "C#"]);
+
 export interface ProgressionDifficultyConfig {
   keys: readonly string[];
-  /** 条目长度上限 */
-  maxChords: number;
-  /** 偏好的长度下限：该风格存在长条目时优先取长的，否则退回全部候选 */
-  preferMinChords?: number;
 }
 
 /**
- * 难度只控调性与条目长度——和弦品质由风格决定。见 ADR 0028。
- * `preferMinChords` 是偏好而非硬过滤：流行与爵士没有 6 和弦以上的条目，
- * 硬过滤会让「专家 + 流行」变成空池。
+ * 难度只控调性；条目本身带 level（1 入门 / 2 进阶 / 3 专家），
+ * 抽题时取 level <= 档位。12 小节长题默认不进池。
  */
 export const PROGRESSION_DIFFICULTY: Record<
   QuizDifficulty,
   ProgressionDifficultyConfig
 > = {
-  easy: { keys: ["C"], maxChords: 4 },
-  intermediate: {
-    keys: ["C", "G", "F", "D", "Bb"],
-    maxChords: 4,
-  },
-  expert: { keys: ALL_KEYS, maxChords: 12, preferMinChords: 6 },
+  easy: { keys: ["C"] },
+  intermediate: { keys: ["C", "G", "F", "D", "Bb"] },
+  expert: { keys: ALL_KEYS },
+};
+
+const DIFFICULTY_RANK: Record<QuizDifficulty, number> = {
+  easy: 1,
+  intermediate: 2,
+  expert: 3,
 };
 
 const chromaticCache = new Map<string, string[]>();
 
-/** 目标调下的 12 个音名拼写（决定用升号还是降号） */
+/** 目标调下的 12 个音名拼写（升号调用升号，其余用降号） */
 function chromaticNames(tonic: string): string[] {
   const cached = chromaticCache.get(tonic);
   if (cached) return cached;
-  const sharps = tonic.includes("#");
+  const sharps = SHARP_TONICS.has(tonic) || tonic.includes("#");
   const names = Range.chromatic(["C4", "B4"], {
     sharps,
     pitchClass: true,
@@ -283,38 +115,38 @@ export function chordsForTonic(
   });
 }
 
-export interface PickProgressionOptions {
+export interface CandidateOptions {
+  /** 是否包含 12 小节长题（默认 false） */
+  includeLong?: boolean;
+}
+
+export interface PickProgressionOptions extends CandidateOptions {
   style: ProgressionStyle | "mix";
   difficulty: QuizDifficulty;
   rng?: () => number;
 }
 
-/** 按风格与难度筛出候选条目 */
+/** 按风格、难度与是否包含长题筛出候选条目 */
 export function candidatesFor(
   style: ProgressionStyle | "mix",
   difficulty: QuizDifficulty,
+  options: CandidateOptions = {},
 ): ProgressionEntry[] {
-  const { maxChords, preferMinChords } = PROGRESSION_DIFFICULTY[difficulty];
-  const base = PROGRESSION_LIBRARY.filter(
+  const includeLong = options.includeLong ?? false;
+  const rank = DIFFICULTY_RANK[difficulty];
+  return PROGRESSION_LIBRARY.filter(
     (entry) =>
       (style === "mix" || entry.style === style) &&
-      entry.chords.length >= 3 &&
-      entry.chords.length <= maxChords,
+      entry.level <= rank &&
+      (includeLong || !entry.long),
   );
-  if (preferMinChords) {
-    const preferred = base.filter(
-      (entry) => entry.chords.length >= preferMinChords,
-    );
-    if (preferred.length) return preferred;
-  }
-  return base;
 }
 
 export function pickProgressionEntry(
   options: PickProgressionOptions,
 ): ProgressionEntry | null {
-  const { style, difficulty, rng = Math.random } = options;
-  const pool = candidatesFor(style, difficulty);
+  const { style, difficulty, rng = Math.random, includeLong } = options;
+  const pool = candidatesFor(style, difficulty, { includeLong });
   if (!pool.length) return null;
   return pool[Math.floor(rng() * pool.length)] ?? null;
 }

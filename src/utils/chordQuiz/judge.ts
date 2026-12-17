@@ -62,6 +62,26 @@ export function judgeSelection(
   };
 }
 
+/** 核心练习题型（构成音/省略/避免）的二元判定：集合完全相等才算对 */
+export function judgeDrillSelection(
+  target: readonly number[],
+  selected: readonly number[],
+): { missing: number[]; extra: number[]; exact: boolean } {
+  const targetSet = new Set(target);
+  const selectedSet = new Set(selected);
+  const missing = [...targetSet]
+    .filter((pc) => !selectedSet.has(pc))
+    .sort((a, b) => a - b);
+  const extra = [...selectedSet]
+    .filter((pc) => !targetSet.has(pc))
+    .sort((a, b) => a - b);
+  return {
+    missing,
+    extra,
+    exact: missing.length === 0 && extra.length === 0,
+  };
+}
+
 /** 把一串音名转成升序去重的音级集合 */
 export function pitchClassesOf(notes: readonly string[]): number[] {
   const set = new Set<number>();
