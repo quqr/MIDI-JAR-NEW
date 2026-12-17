@@ -109,6 +109,17 @@ describe("chordsForTonic", () => {
     }
   });
 
+  it("每个和弦都能反查目录规则键（root / chordType 非空）", () => {
+    for (const tonic of PROGRESSION_DIFFICULTY.expert.keys) {
+      for (const entry of PROGRESSION_LIBRARY) {
+        for (const chord of chordsForTonic(entry, tonic)) {
+          expect(chord.root, `${tonic}:${chord.symbol}`).toBeTruthy();
+          expect(chord.chordType, `${tonic}:${chord.symbol}`).toBeTruthy();
+        }
+      }
+    }
+  });
+
   it("罗马数字原样保留", () => {
     const entry = PROGRESSION_LIBRARY.find((e) => e.id === "blues-12-bar");
     const chords = chordsForTonic(entry!, "E");

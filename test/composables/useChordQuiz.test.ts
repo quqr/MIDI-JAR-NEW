@@ -79,10 +79,9 @@ describe("useChordQuiz 出题", () => {
       const q = asDrill(raw);
       if (q.kind !== "omit") throw new Error("应为省略题");
       expect(["omit", "keep"]).toContain(q.variant);
-      expect(q.options.length).toBeGreaterThan(0);
       expect(q.fastMs).toBeGreaterThan(1500);
       for (const answerPc of q.answerPitchClasses) {
-        expect(q.options.map((o) => o.pc)).toContain(answerPc);
+        expect(q.targetPitchClasses).toContain(answerPc);
       }
     }
     quiz.startSession({ mode: "avoid", difficulty: "easy", questionCount: 10 });
@@ -110,19 +109,16 @@ describe("useChordQuiz 出题", () => {
     }
   });
 
-  it("识别题选中正确项记为全对", () => {
+  it("notes 题面设置随会话写入 settings", () => {
     const quiz = useChordQuiz();
     quiz.startSession({
-      mode: "recognition",
-      modes: ["visual"],
+      mode: "notes",
+      difficulty: "easy",
+      notesDisplay: "aural",
       questionCount: 10,
     });
-    const q = quiz.questions.value[0];
-    if (!q || q.kind !== "recognition") throw new Error("题型不符");
-    quiz.selectAnswer(q.correctIndex);
-    expect(quiz.answered.value).toBe(true);
-    expect(quiz.stats.value.correct).toBe(1);
-    expect(quiz.selectedIndex.value).toBe(q.correctIndex);
+    expect(quiz.settings.value.notesDisplay).toBe("aural");
+    expect(quiz.questions.value.every((q) => q.kind === "notes")).toBe(true);
   });
 });
 

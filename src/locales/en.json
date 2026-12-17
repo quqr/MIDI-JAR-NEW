@@ -371,8 +371,6 @@
   "quiz": {
     "subtitle": "Recognition · notes · omission · avoidance drills",
     "difficultyLabel": "Difficulty",
-    "modeLabel": "Mode",
-    "displayLabel": "Display",
     "countLabel": "Questions",
     "keyboardRange": {
       "label": "Keyboard Range",
@@ -389,18 +387,6 @@
       "intermediate": "Intermediate",
       "expert": "Expert"
     },
-    "mode": {
-      "visual": "Visual",
-      "scrambled": "Scrambled",
-      "aural": "Aural",
-      "mix": "Mix"
-    },
-    "display": {
-      "keyboard": "Keyboard",
-      "notation": "Staff",
-      "both": "Both",
-      "auto": "Auto"
-    },
     "start": "Start Quiz",
     "next": "Next",
     "prev": "Previous",
@@ -408,7 +394,6 @@
     "startHint": "Pick a mode and press Start; adaptive practice schedules questions around your mastery",
     "play": "Play",
     "replay": "Replay",
-    "correctAnswer": "Correct answer",
     "score": "Score",
     "bestStreak": "Best Streak",
     "avgTime": "Avg Time",
@@ -425,7 +410,6 @@
     "soundUnavailable": "No instrument loaded or sound is off, cannot play",
     "typeLabel": "Mode",
     "type": {
-      "recognition": "Recognition",
       "progression": "Progression",
       "smart": "Smart",
       "notes": "Notes",
@@ -433,7 +417,6 @@
       "avoid": "Avoid"
     },
     "difficultyHint": {
-      "recognition": "Graded by chord type complexity",
       "progression": "Graded by key and entry level (1–3)",
       "smart": "Mixes the three core drills, weighted by mastery",
       "notes": "Graded by note count (3 / 4 / 5–6)",
@@ -447,21 +430,8 @@
     "hintPlays": "Hint plays",
     "accuracyHint": "Exact rate counts only fully correct questions; total score deducts each missing note, extra note and wrong click. They answer different questions.",
     "composition": {
-      "instruction": "Click every note of the chord on the keyboard",
-      "selectedCount": "{count} selected · {total} needed",
-      "submit": "Submit",
       "playChord": "Play chord",
-      "exact": "All correct",
-      "partial": "Not exact",
-      "pointsLabel": "Score",
-      "wrongClicks": "{count} wrong clicks",
-      "hints": "{count} hints",
-      "missingLabel": "Missing",
-      "extraLabel": "Extra",
-      "pitchStripLabel": "Twelve pitch-class feedback",
-      "legendOk": "Correct",
-      "legendExtra": "Extra",
-      "legendMissing": "Missing"
+      "hints": "{count} hints"
     },
     "progression": {
       "styleLabel": "Style",
@@ -473,8 +443,6 @@
         "blues": "Blues"
       },
       "nextChord": "Next chord",
-      "done": "Done",
-      "summary": "{exact}/{total} chords exact, score {points}",
       "names": {
         "pop1564": "I–V–vi–IV",
         "pop6415": "vi–IV–I–V",
@@ -561,7 +529,9 @@
       "missing": "Missing",
       "extra": "Extra",
       "fastCount": "Fast {fast}/{total}",
-      "exactCount": "Exact {exact}/{total}"
+      "exactCount": "Exact {exact}/{total}",
+      "auralPrompt": "Play the chord, then click all its chord tones on the piano",
+      "exact": "Exact"
     },
     "rules": {
       "keepLabel": "Keep",
@@ -645,6 +615,11 @@
       "fail": "Graduation test not passed",
       "passLine": "Pass {pass}/{per} within the time limit",
       "detail": "Notes {notes}/{per} · Omit {omit}/{per} · Avoid {avoid}/{per}"
+    },
+    "notesDisplay": {
+      "label": "Notes prompt",
+      "name": "Show name",
+      "aural": "Listen only"
     }
   },
   "chordIntervals": {

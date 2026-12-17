@@ -1,12 +1,11 @@
 import { createPersisted } from "@/helpers/persist";
 import { isObject } from "@/helpers/object";
 import type {
-  DisplayMode,
   KeyboardRange,
+  NotesDisplay,
   PracticeMode,
   ProgressionStyleChoice,
   QuizDifficulty,
-  QuizMode,
   QuizQuestionCount,
   QuizSettings,
 } from "@/types";
@@ -29,11 +28,10 @@ const PRACTICE_MODES: PracticeMode[] = [
   "notes",
   "omit",
   "avoid",
-  "recognition",
   "progression",
 ];
 const DIFFICULTIES: QuizDifficulty[] = ["easy", "intermediate", "expert"];
-const DISPLAYS: DisplayMode[] = ["keyboard", "notation", "both", "auto"];
+const NOTES_DISPLAYS: NotesDisplay[] = ["name", "aural"];
 const RANGES: KeyboardRange[] = ["narrow", "medium", "wide"];
 const STYLES: ProgressionStyleChoice[] = [
   "mix",
@@ -42,7 +40,6 @@ const STYLES: ProgressionStyleChoice[] = [
   "jazz",
   "blues",
 ];
-const MODES: QuizMode[] = ["visual", "scrambled", "aural"];
 
 function oneOf<T extends string>(value: unknown, pool: T[], fallback: T): T {
   return pool.includes(value as T) ? (value as T) : fallback;
@@ -52,51 +49,51 @@ function isValidCount(n: unknown): n is QuizQuestionCount {
   return QUIZ_QUESTION_COUNTS.includes(n as QuizQuestionCount);
 }
 
-/** 旧版 questionType → 新版 mode */
-export function migrateQuestionType(value: unknown): PracticeMode | undefined {
-  if (typeof value !== "string") return undefined;
-  if (value === "construction") return "notes";
-  if (value === "recognition" || value === "progression") return value;
-  if (PRACTICE_MODES.includes(value as PracticeMode)) return value as PracticeMode;
-  return undefined;
-}
-
 /** 旧版题量 5 → 10（新版可选 10/20/30/unlimited） */
-export function migrateQuestionCount(value: unknown): QuizQuestionCount | undefined {
+export function migrateQuestionCount(
+  value: unknown,
+): QuizQuestionCount | undefined {
   if (isValidCount(value)) return value;
   if (value === 5) return 10;
   return undefined;
 }
 
 /**
+ * 旧版 questionType / 已移除的 recognition 模式 → 新版 mode。
+ * recognition 落为 notes 且题面给「仅听辨」，保留原有听辨习惯。
+ */
+export function migrateLegacyMode(
+  value: unknown,
+): { mode: PracticeMode; aural?: true } | undefined {
+  if (typeof value !== "string") return undefined;
+  if (value === "construction") return { mode: "notes" };
+  if (value === "recognition") return { mode: "notes", aural: true };
+  if (PRACTICE_MODES.includes(value as PracticeMode)) {
+    return { mode: value as PracticeMode };
+  }
+  return undefined;
+}
+
+/**
  * 逐字段校验后补默认值。
- * 兼容旧版裸对象（questionType / questionCount=5）与信封 v1 数据：
- * 优先读新字段 mode，缺失时由 questionType 迁移。
+ * 兼容旧版裸对象（questionType / recognition / questionCount=5）与信封数据：
+ * 优先读新字段 mode，缺失时由旧字段迁移。
  */
 export function sanitizeQuizSettings(data: unknown): QuizSettings {
   const d = DEFAULT_QUIZ_SETTINGS;
   const fallbackRange = defaultKeyboardRange();
-  if (!isObject(data))
-    return { ...d, modes: [...d.modes], keyboardRange: fallbackRange };
-  const modes = Array.isArray(data.modes)
-    ? (data.modes as unknown[]).filter((m): m is QuizMode =>
-        MODES.includes(m as QuizMode),
-      )
-    : [];
-  const modePool: PracticeMode[] = PRACTICE_MODES.includes(
-    data.mode as PracticeMode,
-  )
-    ? [data.mode as PracticeMode]
-    : [];
-  const legacyMode = migrateQuestionType(data.questionType);
-  const mode = modePool[0] ?? legacyMode ?? d.mode;
-  const count =
-    migrateQuestionCount(data.questionCount) ?? d.questionCount;
+  if (!isObject(data)) return { ...d, keyboardRange: fallbackRange };
+  const legacy =
+    migrateLegacyMode(data.mode) ?? migrateLegacyMode(data.questionType);
+  const mode = legacy?.mode ?? d.mode;
+  const count = migrateQuestionCount(data.questionCount) ?? d.questionCount;
+  const notesDisplay = legacy?.aural
+    ? "aural"
+    : oneOf(data.notesDisplay, NOTES_DISPLAYS, d.notesDisplay);
   return {
     mode,
     difficulty: oneOf(data.difficulty, DIFFICULTIES, d.difficulty),
-    modes: modes.length ? modes : [...d.modes],
-    display: oneOf(data.display, DISPLAYS, d.display),
+    notesDisplay,
     keyboardRange: oneOf(data.keyboardRange, RANGES, fallbackRange),
     questionCount: count,
     progressionStyle: oneOf(data.progressionStyle, STYLES, d.progressionStyle),
@@ -113,24 +110,37 @@ export function sanitizeQuizSettings(data: unknown): QuizSettings {
 
 export const quizSettingsPersisted = createPersisted<QuizSettings>({
   key: QUIZ_SETTINGS_KEY,
-  version: 2,
+  version: 3,
   defaults: () => ({
     ...DEFAULT_QUIZ_SETTINGS,
-    modes: [...DEFAULT_QUIZ_SETTINGS.modes],
     keyboardRange: defaultKeyboardRange(),
   }),
   // 旧格式是裸对象，没有 {v,data} 信封；字段校验由 merge 承担
   readLegacy: (raw) => (isObject(raw) ? { data: raw, version: 1 } : null),
-  // v1 → v2：questionType → mode，questionCount 5 → 10，新增两个开关由 sanitize 补默认
   migrations: {
+    // v1 → v2：questionType → mode，questionCount 5 → 10
     1: (data) => {
       if (!isObject(data)) return data;
-      const mode = migrateQuestionType(data.mode) ?? migrateQuestionType(data.questionType);
-      const count = migrateQuestionCount(data.questionCount);
       const next: Record<string, unknown> = { ...data };
-      if (mode) next.mode = mode;
+      const legacy = migrateLegacyMode(data.questionType);
+      if (legacy) next.mode = legacy.aural ? "recognition" : legacy.mode;
+      const count = migrateQuestionCount(data.questionCount);
       if (count !== undefined) next.questionCount = count;
       delete next.questionType;
+      return next;
+    },
+    // v2 → v3：移除识别题，recognition → notes + 仅听辨；删掉仅识别题使用的字段
+    2: (data) => {
+      if (!isObject(data)) return data;
+      const next: Record<string, unknown> = { ...data };
+      const legacy =
+        typeof data.mode === "string" ? migrateLegacyMode(data.mode) : undefined;
+      if (legacy?.aural) {
+        next.mode = "notes";
+        next.notesDisplay = "aural";
+      }
+      delete next.modes;
+      delete next.display;
       return next;
     },
   },

@@ -1,4 +1,5 @@
 import { CHORD_CATALOG, getCatalogEntry } from "./catalog";
+import { pitchClassOf } from "@/components/PianoKeyboard/utils";
 
 /** 音级 → 半音偏移（相对根音） */
 export const DEGREE_SEMITONE: Record<string, number> = {
@@ -111,6 +112,33 @@ export function pitchClassesForDegrees(
     set.add(((rootPc + semi) % 12 + 12) % 12);
   }
   return [...set].sort((a, b) => a - b);
+}
+
+/**
+ * 依据根音与实际音名反查目录里的和弦类型键（进行题规则卡用）。
+ * 只按音级集合（相对根音的半音集合）匹配，同名异写（如 maj7/M7）归一到目录键。
+ */
+export function findChordTypeByNotes(
+  root: string,
+  notes: readonly string[],
+): string {
+  const rootPc = pitchClassOf(root);
+  if (rootPc === null || notes.length === 0) return "";
+  const offsets = new Set<number>();
+  for (const note of notes) {
+    const pc = pitchClassOf(note);
+    if (pc === null) continue;
+    offsets.add((((pc - rootPc) % 12) + 12) % 12);
+  }
+  const key = [...offsets].sort((a, b) => a - b).join(",");
+  for (const entry of CHORD_CATALOG) {
+    const rel = pitchClassesForDegrees(rootPc, entry.degrees)
+      .map((pc) => (((pc - rootPc) % 12) + 12) % 12)
+      .sort((a, b) => a - b)
+      .join(",");
+    if (rel === key) return entry.type;
+  }
+  return "";
 }
 
 /** 解析某类型的完整规则（含目录里的 degrees 与派生的 rootOmittable） */

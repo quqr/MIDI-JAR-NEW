@@ -16,10 +16,11 @@ describe("sanitizeQuizSettings", () => {
     expect(sanitizeQuizSettings("x")).toEqual(DEFAULT_QUIZ_SETTINGS);
   });
 
-  it("缺 mode / progressionStyle 时补默认值", () => {
+  it("缺 mode / notesDisplay / progressionStyle 时补默认值", () => {
     const v = sanitizeQuizSettings({ difficulty: "expert" });
     expect(v.difficulty).toBe("expert");
     expect(v.mode).toBe("smart");
+    expect(v.notesDisplay).toBe("name");
     expect(v.progressionStyle).toBe("mix");
     expect(v.includeLongProgressions).toBe(false);
     expect(v.adaptivePractice).toBe(true);
@@ -31,7 +32,7 @@ describe("sanitizeQuizSettings", () => {
       mode: "nope",
       questionType: "nope",
       difficulty: "hard",
-      display: "x",
+      notesDisplay: "x",
       keyboardRange: "xl",
       questionCount: 7,
       includeLongProgressions: "yes",
@@ -39,23 +40,29 @@ describe("sanitizeQuizSettings", () => {
     });
     expect(v.mode).toBe("smart");
     expect(v.difficulty).toBe("easy");
-    expect(v.display).toBe("auto");
+    expect(v.notesDisplay).toBe("name");
     expect(v.keyboardRange).toBe("medium");
     expect(v.questionCount).toBe(20);
     expect(v.includeLongProgressions).toBe(false);
     expect(v.adaptivePractice).toBe(true);
   });
 
-  it("旧 questionType 迁移：construction → notes，其余保留", () => {
+  it("旧 questionType 迁移：construction → notes；recognition → notes + 仅听辨", () => {
     expect(sanitizeQuizSettings({ questionType: "construction" }).mode).toBe(
       "notes",
     );
-    expect(sanitizeQuizSettings({ questionType: "progression" }).mode).toBe(
-      "progression",
-    );
-    expect(sanitizeQuizSettings({ questionType: "recognition" }).mode).toBe(
-      "recognition",
-    );
+    expect(
+      sanitizeQuizSettings({ questionType: "progression" }).mode,
+    ).toBe("progression");
+    const rec = sanitizeQuizSettings({ questionType: "recognition" });
+    expect(rec.mode).toBe("notes");
+    expect(rec.notesDisplay).toBe("aural");
+  });
+
+  it("旧 recognition 模式迁移为 notes + 仅听辨", () => {
+    const v = sanitizeQuizSettings({ mode: "recognition" });
+    expect(v.mode).toBe("notes");
+    expect(v.notesDisplay).toBe("aural");
   });
 
   it("新字段 mode 优先于旧 questionType", () => {
@@ -69,19 +76,20 @@ describe("sanitizeQuizSettings", () => {
   it("旧题量 5 迁移为 10，其余合法值保留，非法回落 20", () => {
     expect(sanitizeQuizSettings({ questionCount: 5 }).questionCount).toBe(10);
     expect(sanitizeQuizSettings({ questionCount: 30 }).questionCount).toBe(30);
-    expect(sanitizeQuizSettings({ questionCount: "unlimited" }).questionCount).toBe(
-      "unlimited",
-    );
+    expect(
+      sanitizeQuizSettings({ questionCount: "unlimited" }).questionCount,
+    ).toBe("unlimited");
     expect(sanitizeQuizSettings({ questionCount: 40 }).questionCount).toBe(20);
   });
 
-  it("非法 modes 被过滤，全部非法时回落默认", () => {
-    expect(sanitizeQuizSettings({ modes: ["aural", "bogus"] }).modes).toEqual([
-      "aural",
-    ]);
-    expect(sanitizeQuizSettings({ modes: ["bogus"] }).modes).toEqual([
-      "visual",
-    ]);
+  it("已移除的 modes / display 字段被丢弃", () => {
+    const v = sanitizeQuizSettings({
+      mode: "notes",
+      modes: ["aural"],
+      display: "notation",
+    });
+    expect("modes" in v).toBe(false);
+    expect("display" in v).toBe(false);
   });
 });
 
@@ -92,7 +100,7 @@ describe("quizSettingsPersisted", () => {
     expect(value).toEqual(DEFAULT_QUIZ_SETTINGS);
   });
 
-  it("旧版裸对象保留既有偏好，并迁移 questionType / 题量", () => {
+  it("旧版裸对象保留既有偏好，并迁移 questionType / 题量 / 移除旧字段", () => {
     localStorage.setItem(
       QUIZ_SETTINGS_KEY,
       JSON.stringify({
@@ -107,19 +115,22 @@ describe("quizSettingsPersisted", () => {
     const { value, source } = quizSettingsPersisted.load();
     expect(source).toBe("migrated");
     expect(value.mode).toBe("notes");
+    expect(value.notesDisplay).toBe("name");
     expect(value.difficulty).toBe("intermediate");
-    expect(value.modes).toEqual(["scrambled", "aural"]);
-    expect(value.display).toBe("notation");
+    expect("modes" in value).toBe(false);
+    expect("display" in value).toBe(false);
     expect(value.keyboardRange).toBe("narrow");
     expect(value.questionCount).toBe(10);
     expect(value.progressionStyle).toBe("mix");
     expect(value.adaptivePractice).toBe(true);
-    // 迁移后回写为 v2 信封，且不再保留 questionType
+    // 迁移后回写为 v3 信封，且不再保留 questionType / modes / display
     const raw = JSON.parse(
       localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}",
     ) as { v?: number; data?: Record<string, unknown> };
-    expect(raw.v).toBe(2);
+    expect(raw.v).toBe(3);
     expect(raw.data?.questionType).toBeUndefined();
+    expect(raw.data?.modes).toBeUndefined();
+    expect(raw.data?.display).toBeUndefined();
     expect(raw.data?.mode).toBe("notes");
   });
 
@@ -144,10 +155,39 @@ describe("quizSettingsPersisted", () => {
     expect(value.difficulty).toBe("expert");
   });
 
-  it("写入后可读回（信封 v2）", () => {
+  it("v2 信封中的 recognition 模式迁移为 notes + 仅听辨", () => {
+    localStorage.setItem(
+      QUIZ_SETTINGS_KEY,
+      JSON.stringify({
+        v: 2,
+        data: {
+          mode: "recognition",
+          difficulty: "easy",
+          modes: ["visual"],
+          display: "auto",
+          keyboardRange: "wide",
+          questionCount: 20,
+        },
+      }),
+    );
+    const { value, source } = quizSettingsPersisted.load();
+    expect(source).toBe("migrated");
+    expect(value.mode).toBe("notes");
+    expect(value.notesDisplay).toBe("aural");
+    expect(value.keyboardRange).toBe("wide");
+    const raw = JSON.parse(
+      localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}",
+    ) as { v?: number; data?: Record<string, unknown> };
+    expect(raw.v).toBe(3);
+    expect(raw.data?.modes).toBeUndefined();
+    expect(raw.data?.display).toBeUndefined();
+  });
+
+  it("写入后可读回（信封 v3）", () => {
     quizSettingsPersisted.save({
       ...DEFAULT_QUIZ_SETTINGS,
       mode: "progression",
+      notesDisplay: "aural",
       progressionStyle: "jazz",
       includeLongProgressions: true,
       adaptivePractice: false,
@@ -156,10 +196,11 @@ describe("quizSettingsPersisted", () => {
     const raw = JSON.parse(
       localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}",
     ) as Record<string, unknown>;
-    expect(raw.v).toBe(2);
+    expect(raw.v).toBe(3);
     const { value, source } = quizSettingsPersisted.load();
     expect(source).toBe("stored");
     expect(value.mode).toBe("progression");
+    expect(value.notesDisplay).toBe("aural");
     expect(value.progressionStyle).toBe("jazz");
     expect(value.includeLongProgressions).toBe(true);
     expect(value.adaptivePractice).toBe(false);

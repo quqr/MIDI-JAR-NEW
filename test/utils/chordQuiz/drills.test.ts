@@ -97,8 +97,6 @@ describe("generateOmitQuestion", () => {
     )!;
     expect(q.kind).toBe("omit");
     expect(q.variant).toBe("omit");
-    expect(q.options.map((o) => o.pc)).toEqual([4, 7]);
-    expect(q.options.map((o) => o.degree)).toEqual(["3", "5"]);
     expect(q.answerPitchClasses).toEqual([7]);
     expect(q.fastMs).toBe(omitFastMs(2));
   });
@@ -132,7 +130,6 @@ describe("generateOmitQuestion", () => {
       { difficulty: "easy", root: "C", chordType: "5", variant: "omit" },
       0,
     )!;
-    expect(q.options.map((o) => o.pc)).toEqual([7]);
     expect(q.answerPitchClasses).toEqual([]);
   });
 });

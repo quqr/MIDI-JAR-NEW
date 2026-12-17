@@ -3,12 +3,12 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   AnswerResult,
-  DisplayMode,
   KeyboardRange,
+  NotesDisplay,
   QuizQuestion,
   QuizStats,
 } from "@/types";
-import AnswerArea from "./AnswerArea.vue";
+import AnswerPad from "./AnswerPad.vue";
 
 const props = defineProps<{
   question: QuizQuestion;
@@ -17,9 +17,8 @@ const props = defineProps<{
   answeredCount: number;
   stats: QuizStats;
   answered: boolean;
-  selectedIndex: number;
-  displayMode: DisplayMode;
   keyboardRange: KeyboardRange;
+  notesDisplay: NotesDisplay;
   soundEnabled: boolean;
   soundReady: boolean;
   result: AnswerResult | null;
@@ -27,7 +26,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  select: [index: number];
   submit: [result: AnswerResult];
   play: [midis: number[]];
   prev: [];
@@ -42,16 +40,10 @@ const nextLabel = computed(() =>
   isLast.value && !props.unlimited ? t("quiz.showResult") : t("quiz.next"),
 );
 
-const badgeText = computed(() =>
-  props.question.kind === "recognition"
-    ? t(`quiz.mode.${props.question.mode}`)
-    : t(`quiz.type.${props.question.kind}`),
-);
+const badgeText = computed(() => t(`quiz.type.${props.question.kind}`));
 
-/** 核心练习/进行题必须先提交，避免「下一题」被误当成「下一个和弦」 */
-const canAdvance = computed(
-  () => props.question.kind === "recognition" || props.answered,
-);
+/** 作答页统一：所有题型都必须先提交，才能进入下一题 */
+const canAdvance = computed(() => props.answered);
 </script>
 
 <template>
@@ -80,53 +72,17 @@ const canAdvance = computed(
       </div>
     </div>
 
-    <AnswerArea
+    <AnswerPad
       :question="question"
-      :display-mode="displayMode"
       :keyboard-range="keyboardRange"
+      :notes-display="notesDisplay"
       :sound-enabled="soundEnabled"
       :sound-ready="soundReady"
       :answered="answered"
-      :selected-index="selectedIndex"
       :result="result"
-      @select="emit('select', $event)"
       @submit="emit('submit', $event)"
       @play="emit('play', $event)"
     />
-
-    <div
-      v-if="answered && question.kind === 'recognition'"
-      class="flex items-center justify-center gap-2 text-sm"
-      role="status"
-    >
-      <span
-        class="badge gap-1 border py-2"
-        :class="
-          selectedIndex === question.correctIndex
-            ? 'badge-soft bg-success/15 border-success/30 text-success'
-            : 'badge-soft bg-error/15 border-error/30 text-error'
-        "
-      >
-        <svg
-          class="w-3.5 h-3.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <polyline
-            v-if="selectedIndex === question.correctIndex"
-            points="20 6 9 17 4 12"
-          />
-          <path v-else d="M18 6l-12 12M6 6l12 12" />
-        </svg>
-        {{ $t("quiz.correctAnswer") }}:
-        <span class="font-mono font-bold">{{ question.symbol }}</span>
-      </span>
-    </div>
 
     <div class="flex items-center justify-between gap-3 pt-1">
       <button

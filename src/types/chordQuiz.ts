@@ -1,25 +1,20 @@
-import type { KeySignatureConfig } from "@/helpers";
-
 /** 练习模式：测验的一级分类 */
 export type PracticeMode =
   | "smart"
   | "notes"
   | "omit"
   | "avoid"
-  | "recognition"
   | "progression";
 
 /** 需要速度门槛的核心练习题型 */
 export type DrillKind = "notes" | "omit" | "avoid";
 
-/** 出题模式：仅属于识别题 */
-export type QuizMode = "visual" | "scrambled" | "aural";
-
 export type QuizDifficulty = "easy" | "intermediate" | "expert";
 
 export type KeyboardRange = "narrow" | "medium" | "wide";
 
-export type DisplayMode = "keyboard" | "notation" | "both" | "auto";
+/** notes 题的题面：显示和弦名 / 仅听辨（隐藏名称） */
+export type NotesDisplay = "name" | "aural";
 
 /** 进行练习的风格 */
 export type ProgressionStyle = "pop" | "classical" | "jazz" | "blues";
@@ -31,8 +26,8 @@ export type QuizQuestionCount = 10 | 20 | 30 | "unlimited";
 export interface QuizSettings {
   mode: PracticeMode;
   difficulty: QuizDifficulty;
-  modes: QuizMode[];
-  display: DisplayMode;
+  /** notes 题的题面（显示名称 / 仅听辨） */
+  notesDisplay: NotesDisplay;
   keyboardRange: KeyboardRange;
   questionCount: QuizQuestionCount;
   progressionStyle: ProgressionStyleChoice;
@@ -40,20 +35,6 @@ export interface QuizSettings {
   includeLongProgressions: boolean;
   /** 自适应加权抽题；关闭后退化为均匀随机 */
   adaptivePractice: boolean;
-}
-
-/** 识别题：四选一 */
-export interface RecognitionQuestion {
-  kind: "recognition";
-  id: number;
-  mode: QuizMode;
-  symbol: string;
-  options: string[];
-  correctIndex: number;
-  chordNotes: string[];
-  visualMidi: number[];
-  playMidi: number[];
-  keySignature: KeySignatureConfig;
 }
 
 /** 构成音速答：给名称，点出全部构成音 */
@@ -71,13 +52,6 @@ export interface NotesQuestion {
   fastMs: number;
 }
 
-/** 省略题的选项按钮（非根音构成音） */
-export interface PitchOption {
-  pc: number;
-  name: string;
-  degree?: string;
-}
-
 /** 省略/必留题：有贝斯弹根音时，哪些音可省 / 最少必留哪些音 */
 export interface OmitQuestion {
   kind: "omit";
@@ -90,8 +64,6 @@ export interface OmitQuestion {
   playMidi: number[];
   fastMs: number;
   variant: "omit" | "keep";
-  /** 全部非根音构成音（作答选项） */
-  options: PitchOption[];
   answerPitchClasses: number[];
 }
 
@@ -114,6 +86,10 @@ export type DrillQuestion = NotesQuestion | OmitQuestion | AvoidQuestion;
 /** 进行中的单个和弦 */
 export interface ProgressionChord {
   symbol: string;
+  /** 根音音名（由和弦符号解析） */
+  root: string;
+  /** 对应 CHORD_CATALOG 的类型键；无法匹配时为空串 */
+  chordType: string;
   roman: string;
   chordNotes: string[];
   targetPitchClasses: number[];
@@ -132,10 +108,7 @@ export interface ProgressionQuestion {
   chords: ProgressionChord[];
 }
 
-export type QuizQuestion =
-  | RecognitionQuestion
-  | DrillQuestion
-  | ProgressionQuestion;
+export type QuizQuestion = DrillQuestion | ProgressionQuestion;
 
 /** 单题作答结果 */
 export interface AnswerResult {
@@ -147,14 +120,14 @@ export interface AnswerResult {
   wrongClicks: number;
   /** 整和弦播放次数（提示） */
   hintPlays: number;
-  /** 需要作答的单位数：识别/构成/省略/避免=1，进行=和弦数 */
+  /** 需要作答的单位数：notes/omit/avoid=1，进行=和弦数 */
   chordsTotal: number;
   /** 其中精确的个数 */
   chordsExact: number;
   /** 作答时选中的音级（用于回看） */
   selectedPitchClasses?: number[];
-  /** 作答时选中的选项序号（仅识别题，用于回看） */
-  selectedOptionIndex?: number;
+  /** 进行题每个和弦的选中音级（按和弦顺序，用于回看） */
+  selectedChordPitchClasses?: number[][];
   /** 实际用时（由会话结算写入） */
   elapsedMs?: number;
   /** 是否在流畅度阈值内答对（仅核心练习题型） */
@@ -230,8 +203,7 @@ export const GRADUATION_PASS = 18;
 export const DEFAULT_QUIZ_SETTINGS: QuizSettings = {
   mode: "smart",
   difficulty: "easy",
-  modes: ["visual"],
-  display: "auto",
+  notesDisplay: "name",
   keyboardRange: "medium",
   questionCount: 20,
   progressionStyle: "mix",

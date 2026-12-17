@@ -4,8 +4,8 @@ import { useRouter } from "vue-router";
 import { useChordQuiz } from "@/composables/useChordQuiz";
 import { useVstStore } from "@/stores/vst";
 import type {
-  DisplayMode,
   KeyboardRange,
+  NotesDisplay,
   PracticeMode,
   ProgressionStyleChoice,
   QuizDifficulty,
@@ -15,7 +15,6 @@ import QuizSetupPanel from "./components/QuizSetupPanel.vue";
 import QuizOverview from "./components/QuizOverview.vue";
 import QuizSessionPanel from "./components/QuizSessionPanel.vue";
 import QuizResultPanel from "./components/QuizResultPanel.vue";
-import { modeOf, resolveModes, type QuizModeChoice } from "./constants";
 
 const router = useRouter();
 const vstStore = useVstStore();
@@ -28,7 +27,6 @@ const {
   questionIndex,
   answers,
   answered,
-  selectedIndex,
   stats,
   sessionDone,
   sessionUnlimited,
@@ -45,8 +43,7 @@ const {
 
 const practiceMode = ref<PracticeMode>(settings.value.mode);
 const difficulty = ref<QuizDifficulty>(settings.value.difficulty);
-const quizMode = ref<QuizModeChoice>(modeOf(settings.value.modes));
-const display = ref<DisplayMode>(settings.value.display);
+const notesDisplay = ref<NotesDisplay>(settings.value.notesDisplay);
 const questionCount = ref<QuizQuestionCount>(settings.value.questionCount);
 const keyboardRange = ref<KeyboardRange>(
   settings.value.keyboardRange ?? "medium",
@@ -60,8 +57,7 @@ const adaptivePractice = ref(settings.value.adaptivePractice);
 watch(settings, (value) => {
   practiceMode.value = value.mode;
   difficulty.value = value.difficulty;
-  quizMode.value = modeOf(value.modes);
-  display.value = value.display;
+  notesDisplay.value = value.notesDisplay;
   keyboardRange.value = value.keyboardRange ?? "medium";
   questionCount.value = value.questionCount;
   progressionStyle.value = value.progressionStyle ?? "mix";
@@ -74,9 +70,6 @@ const sessionActive = computed(
 );
 const answeredCount = computed(
   () => answers.value.filter((a) => a !== null).length,
-);
-const settingsDisplay = computed(() =>
-  sessionActive.value ? settings.value.display : display.value,
 );
 const soundEnabled = computed(() => vstStore.soundEnabled);
 const soundReady = computed(() => vstStore.canSound);
@@ -111,8 +104,7 @@ function start(): void {
   quiz.startSession({
     mode: practiceMode.value,
     difficulty: difficulty.value,
-    modes: resolveModes(quizMode.value),
-    display: display.value,
+    notesDisplay: notesDisplay.value,
     keyboardRange: keyboardRange.value,
     questionCount: questionCount.value,
     progressionStyle: progressionStyle.value,
@@ -169,8 +161,7 @@ function restart(sameQuestions: boolean): void {
       <QuizSetupPanel
         :practice-mode="practiceMode"
         :difficulty="difficulty"
-        :quiz-mode="quizMode"
-        :display="display"
+        :notes-display="notesDisplay"
         :question-count="questionCount"
         :keyboard-range="keyboardRange"
         :progression-style="progressionStyle"
@@ -179,8 +170,7 @@ function restart(sameQuestions: boolean): void {
         :session-active="sessionActive"
         @update:practice-mode="practiceMode = $event"
         @update:difficulty="difficulty = $event"
-        @update:quiz-mode="quizMode = $event"
-        @update:display="display = $event"
+        @update:notes-display="notesDisplay = $event"
         @update:question-count="questionCount = $event"
         @update:keyboard-range="keyboardRange = $event"
         @update:progression-style="progressionStyle = $event"
@@ -223,14 +213,12 @@ function restart(sameQuestions: boolean): void {
           :answered-count="answeredCount"
           :stats="stats"
           :answered="answered"
-          :selected-index="selectedIndex"
-          :display-mode="settingsDisplay"
           :keyboard-range="keyboardRange"
+          :notes-display="notesDisplay"
           :sound-enabled="soundEnabled"
           :sound-ready="soundReady"
           :result="currentResult"
           :unlimited="sessionUnlimited"
-          @select="quiz.selectAnswer($event)"
           @submit="quiz.submitAnswer($event)"
           @play="quiz.playNotes($event)"
           @prev="quiz.prev()"

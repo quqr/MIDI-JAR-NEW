@@ -5,6 +5,7 @@ import type {
   QuizDifficulty,
 } from "@/types";
 import { pitchClassesOf } from "./judge";
+import { findChordTypeByNotes } from "./chordRules";
 import { nearestInRange } from "./voicing";
 import { POP_PROGRESSIONS } from "./progressions/pop";
 import { CLASSICAL_PROGRESSIONS } from "./progressions/classical";
@@ -105,8 +106,11 @@ export function chordsForTonic(
     const symbol = transposeSymbol(base, tonic);
     const chord = Chord.get(symbol);
     const notes = chord.notes ?? [];
+    const root = chord.tonic || tonic;
     return {
       symbol,
+      root,
+      chordType: findChordTypeByNotes(root, notes),
       roman: entry.roman[index] ?? "",
       chordNotes: notes,
       targetPitchClasses: pitchClassesOf(notes),

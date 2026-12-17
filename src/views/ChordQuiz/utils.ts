@@ -8,7 +8,7 @@ export interface RangeMidi {
   toName: string;
 }
 
-/** 与 QuestionDisplay 里的 KEYBOARD_RANGES 保持一致，另给出 midi 边界 */
+/** 与练习页答题钢琴（AnswerPad）的 KEYBOARD_RANGES 保持一致，另给出 midi 边界 */
 export const RANGE_MIDI: Record<KeyboardRange, RangeMidi> = {
   narrow: { from: 60, to: 72, fromName: "C4", toName: "C5" },
   medium: { from: 48, to: 72, fromName: "C3", toName: "C5" },

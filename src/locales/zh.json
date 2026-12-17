@@ -371,8 +371,6 @@
   "quiz": {
     "subtitle": "和弦听辨 · 构成 · 省略 · 避免",
     "difficultyLabel": "难度",
-    "modeLabel": "模式",
-    "displayLabel": "展示方式",
     "countLabel": "题数",
     "keyboardRange": {
       "label": "键盘音域",
@@ -389,18 +387,6 @@
       "intermediate": "进阶",
       "expert": "专家"
     },
-    "mode": {
-      "visual": "视觉",
-      "scrambled": "音符乱序",
-      "aural": "听觉",
-      "mix": "混合"
-    },
-    "display": {
-      "keyboard": "键盘",
-      "notation": "五线谱",
-      "both": "两者",
-      "auto": "自动"
-    },
     "start": "开始答题",
     "next": "下一题",
     "prev": "上一题",
@@ -408,7 +394,6 @@
     "startHint": "选好模式后点击「开始答题」，日常练习会按掌握情况自动安排题目",
     "play": "播放",
     "replay": "重播",
-    "correctAnswer": "正确答案",
     "score": "得分",
     "bestStreak": "最佳连击",
     "avgTime": "平均用时",
@@ -425,7 +410,6 @@
     "soundUnavailable": "音色未就绪或声音已关闭，无法播放",
     "typeLabel": "练习模式",
     "type": {
-      "recognition": "识别",
       "progression": "进行",
       "smart": "智能",
       "notes": "构成音",
@@ -433,7 +417,6 @@
       "avoid": "避免音"
     },
     "difficultyHint": {
-      "recognition": "按和弦类型的复杂度分档",
       "progression": "按调性与条目长度分档（level 1–3）",
       "smart": "混合三种核心题型，按掌握情况自动分配",
       "notes": "按构成音数量分档（3 / 4 / 5–6 音）",
@@ -447,21 +430,8 @@
     "hintPlays": "提示播放",
     "accuracyHint": "全对率只统计完全正确的题；总得分按每个漏音、多余音与错点扣减，两者回答的是不同问题。",
     "composition": {
-      "instruction": "在键盘上点选该和弦的全部构成音",
-      "selectedCount": "已选 {count} 个音 · 需要 {total} 个",
-      "submit": "提交",
       "playChord": "播放和弦",
-      "exact": "全对",
-      "partial": "未全对",
-      "pointsLabel": "得分",
-      "wrongClicks": "错点 {count} 次",
-      "hints": "提示 {count} 次",
-      "missingLabel": "漏了",
-      "extraLabel": "多余",
-      "pitchStripLabel": "十二音级反馈",
-      "legendOk": "已选对",
-      "legendExtra": "多余",
-      "legendMissing": "漏选"
+      "hints": "提示 {count} 次"
     },
     "progression": {
       "styleLabel": "风格",
@@ -473,8 +443,6 @@
         "blues": "Blues"
       },
       "nextChord": "下一个和弦",
-      "done": "完成",
-      "summary": "本进行 {exact}/{total} 个和弦全对，得分 {points}",
       "names": {
         "pop1564": "1-5-6-4 万能和弦",
         "pop6415": "6-4-1-5 王道进行",
@@ -561,7 +529,9 @@
       "missing": "漏选",
       "extra": "多选",
       "fastCount": "快速正确 {fast}/{total}",
-      "exactCount": "全对 {exact}/{total}"
+      "exactCount": "全对 {exact}/{total}",
+      "auralPrompt": "播放和弦，在钢琴上点出全部构成音",
+      "exact": "全对"
     },
     "rules": {
       "keepLabel": "必留",
@@ -645,6 +615,11 @@
       "fail": "未通过毕业自测",
       "passLine": "达标 {pass}/{per} 且全部在阈值内",
       "detail": "构成 {notes}/{per} · 省略 {omit}/{per} · 避免 {avoid}/{per}"
+    },
+    "notesDisplay": {
+      "label": "notes 题面",
+      "name": "显示名称",
+      "aural": "仅听辨"
     }
   },
   "chordIntervals": {

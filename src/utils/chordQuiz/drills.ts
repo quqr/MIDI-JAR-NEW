@@ -1,9 +1,7 @@
-import { NOTE_NAMES } from "@/helpers";
 import type {
   AvoidQuestion,
   NotesQuestion,
   OmitQuestion,
-  PitchOption,
   QuizDifficulty,
 } from "@/types";
 import {
@@ -13,7 +11,7 @@ import {
 } from "./catalog";
 import { pitchClassOf } from "@/components/PianoKeyboard/utils";
 import { pitchClassesOf } from "./judge";
-import { DEGREE_SEMITONE, pitchClassesForDegrees, resolveChordRule, type ResolvedChordRule } from "./chordRules";
+import { pitchClassesForDegrees, resolveChordRule, type ResolvedChordRule } from "./chordRules";
 import { getDifficultyTypes } from "./difficulties";
 import { buildPlayMidi, buildSymbol, getChordNoteNames, pickRoot, type Rng } from "./generator";
 
@@ -133,12 +131,6 @@ export function generateOmitQuestion(
   const core = pickCore(options, rng);
   if (!core) return null;
   const variant = options.variant ?? (rng() < 0.5 ? "omit" : "keep");
-  const choices: PitchOption[] = core.entry.degrees
-    .filter((degree) => degree !== "1")
-    .map((degree) => {
-      const pc = (((core.rootPc + (DEGREE_SEMITONE[degree] ?? 0)) % 12) + 12) % 12;
-      return { pc, name: NOTE_NAMES[pc] ?? "C", degree };
-    });
   const answerDegrees = variant === "omit" ? core.rule.omit : core.rule.keep;
   return {
     kind: "omit",
@@ -149,9 +141,8 @@ export function generateOmitQuestion(
     chordNotes: core.chordNotes,
     targetPitchClasses: core.targetPitchClasses,
     playMidi: core.playMidi,
-    fastMs: omitFastMs(choices.length),
+    fastMs: omitFastMs(core.entry.degrees.length - 1),
     variant,
-    options: choices,
     answerPitchClasses: pitchClassesForDegrees(core.rootPc, answerDegrees),
   };
 }

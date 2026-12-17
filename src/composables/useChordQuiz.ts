@@ -2,10 +2,7 @@ import { computed, ref, watch } from "vue";
 import { useVstAudio } from "./useVstAudio";
 import { useVstStore } from "@/stores/vst";
 import { quizSettingsPersisted as persisted } from "@/utils/chordQuiz/settings";
-import {
-  generateProgressionQuestion,
-  generateQuestion,
-} from "@/utils/chordQuiz/generator";
+import { generateProgressionQuestion } from "@/utils/chordQuiz/generator";
 import {
   createPickerState,
   pickDrillSpec,
@@ -38,7 +35,6 @@ import type {
   DrillKind,
   GraduationResult,
   PracticeMode,
-  QuizMode,
   QuizProgress,
   QuizQuestion,
   QuizSettings,
@@ -77,10 +73,6 @@ export function useChordQuiz() {
     { deep: true },
   );
 
-  function pickMode(modes: readonly QuizMode[]): QuizMode {
-    return modes[Math.floor(Math.random() * modes.length)] ?? "visual";
-  }
-
   function buildNextQuestion(
     slotIndex: number,
     forceDrill?: DrillKind,
@@ -116,21 +108,12 @@ export function useChordQuiz() {
       if (!spec) return null;
       return buildDrillQuestion(settings.value.difficulty, spec, nextId++);
     }
-    if (sessionMode.value === "progression") {
-      return generateProgressionQuestion(
-        {
-          difficulty: settings.value.difficulty,
-          style: settings.value.progressionStyle,
-          includeLong: settings.value.includeLongProgressions,
-        },
-        nextId++,
-      );
-    }
-    const modes = settings.value.modes.length
-      ? settings.value.modes
-      : (["visual"] as QuizMode[]);
-    return generateQuestion(
-      { difficulty: settings.value.difficulty, mode: pickMode(modes) },
+    return generateProgressionQuestion(
+      {
+        difficulty: settings.value.difficulty,
+        style: settings.value.progressionStyle,
+        includeLong: settings.value.includeLongProgressions,
+      },
       nextId++,
     );
   }
@@ -336,23 +319,6 @@ export function useChordQuiz() {
     }
   }
 
-  /** 识别题：选项序号即结果 */
-  function selectAnswer(index: number) {
-    if (answered.value || !questions.value.length) return;
-    const current = questions.value[questionIndex.value];
-    if (!current || current.kind !== "recognition") return;
-    const exact = index === current.correctIndex;
-    submitAnswer({
-      points: exact ? 1 : 0,
-      exact,
-      wrongClicks: 0,
-      hintPlays: 0,
-      chordsTotal: 1,
-      chordsExact: exact ? 1 : 0,
-      selectedOptionIndex: index,
-    });
-  }
-
   function restart(sameQuestions: boolean) {
     if (sameQuestions && questions.value.length) {
       answers.value = new Array<AnswerResult | null>(
@@ -388,13 +354,6 @@ export function useChordQuiz() {
     () => questions.value[questionIndex.value] ?? null,
   );
   const answered = computed(() => isAnswered(questionIndex.value));
-  /** 仅识别题有意义；其余题型由各自组件维护选择态 */
-  const selectedIndex = computed(() => {
-    const current = questions.value[questionIndex.value];
-    const answer = answers.value[questionIndex.value];
-    if (!current || current.kind !== "recognition" || !answer) return -1;
-    return answer.selectedOptionIndex ?? -1;
-  });
   const totalCount = computed(() => questions.value.length);
   const accuracy = computed(() =>
     stats.value.total > 0
@@ -436,7 +395,6 @@ export function useChordQuiz() {
     answers,
     answerTimes,
     answered,
-    selectedIndex,
     stats,
     sessionDone,
     sessionMode,
@@ -453,7 +411,6 @@ export function useChordQuiz() {
     weakest,
     startSession,
     startGraduation,
-    selectAnswer,
     submitAnswer,
     goTo,
     prev,
