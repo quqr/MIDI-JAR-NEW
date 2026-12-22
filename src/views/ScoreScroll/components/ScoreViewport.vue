@@ -137,7 +137,7 @@ const canvasEl = ref<HTMLCanvasElement>();
 const osmdEl = ref<HTMLElement>();
 const ZOOM_MIN = 0.01;
 const ZOOM_MAX = 50;
-const ZOOM_STEP_FACTOR = 1;
+const ZOOM_STEP_FACTOR = 1.2;
 function clampZoom(v: number): number {
   return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
 }
