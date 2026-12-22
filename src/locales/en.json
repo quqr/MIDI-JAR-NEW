@@ -1327,7 +1327,7 @@
       "cacheStorage": "CacheStorage",
       "total": "Total",
       "clearAll": "Clear all caches",
-      "note": "After clearing caches, cached data will need to be re-fetched. Your settings and theme are kept."
+      "note": "Clears local data except settings and theme, and removes this project's CacheStorage; affected data will be regenerated."
     }
   },
   "score3d": {

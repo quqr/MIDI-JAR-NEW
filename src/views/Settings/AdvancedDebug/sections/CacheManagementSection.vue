@@ -14,7 +14,18 @@ const { t } = useI18n();
 const isClearing = ref(false);
 const localStorageSize = ref(0);
 const cacheStorageSize = ref(0);
+const PRESERVED_LOCAL_STORAGE_KEYS = [
+  "midi-jar-settings",
+  "midi-jar-theme",
+] as const;
+const PROJECT_CACHE_MARKER = "midi-jar";
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
+function isPreservedKey(key: string): boolean {
+  return PRESERVED_LOCAL_STORAGE_KEYS.some((preserved) => preserved === key);
+}
+function isProjectCache(name: string): boolean {
+  return name.includes(PROJECT_CACHE_MARKER);
+}
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -26,7 +37,7 @@ function getLocalStorageSize(): number {
   let total = 0;
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key) {
+    if (key && !isPreservedKey(key)) {
       const value = localStorage.getItem(key);
       if (value) {
         total += key.length + value.length;
@@ -38,7 +49,7 @@ function getLocalStorageSize(): number {
 async function getCacheStorageSize(): Promise<number> {
   try {
     let totalSize = 0;
-    const cacheNames = await caches.keys();
+    const cacheNames = (await caches.keys()).filter(isProjectCache);
     for (const name of cacheNames) {
       const cache = await caches.open(name);
       const requests = await cache.keys();
@@ -52,14 +63,14 @@ async function getCacheStorageSize(): Promise<number> {
     }
     return totalSize;
   } catch {
+    // 浏览器不支持 CacheStorage 或读取失败时按 0 展示
     return 0;
   }
 }
 async function clearAllCaches(): Promise<void> {
   try {
-    const keysToPreserve = ["midi-jar-settings", "midi-jar-theme"];
     const preserved: Record<string, string> = {};
-    for (const key of keysToPreserve) {
+    for (const key of PRESERVED_LOCAL_STORAGE_KEYS) {
       const value = localStorage.getItem(key);
       if (value) {
         preserved[key] = value;
@@ -69,15 +80,19 @@ async function clearAllCaches(): Promise<void> {
     for (const [key, value] of Object.entries(preserved)) {
       localStorage.setItem(key, value);
     }
-  } catch {}
+  } catch {
+    // 存储不可用时忽略清理失败，下面继续尝试清理 CacheStorage
+  }
   try {
     const cacheNames = await caches.keys();
     for (const name of cacheNames) {
-      if (name.includes("midi-jar")) {
+      if (isProjectCache(name)) {
         await caches.delete(name);
       }
     }
-  } catch {}
+  } catch {
+    // CacheStorage 不可用时忽略
+  }
 }
 async function refreshSizes() {
   localStorageSize.value = getLocalStorageSize();
