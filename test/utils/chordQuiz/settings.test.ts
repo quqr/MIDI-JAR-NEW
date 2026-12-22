@@ -22,6 +22,8 @@ describe("sanitizeQuizSettings", () => {
     expect(v.mode).toBe("smart");
     expect(v.notesDisplay).toBe("name");
     expect(v.progressionStyle).toBe("mix");
+    expect(v.showPiano).toBe(true);
+    expect(v.showIntervals).toBe(false);
     expect(v.includeLongProgressions).toBe(false);
     expect(v.adaptivePractice).toBe(true);
     expect(v.questionCount).toBe(20);
@@ -35,6 +37,8 @@ describe("sanitizeQuizSettings", () => {
       notesDisplay: "x",
       keyboardRange: "xl",
       questionCount: 7,
+      showPiano: "no",
+      showIntervals: 1,
       includeLongProgressions: "yes",
       adaptivePractice: 0,
     });
@@ -43,17 +47,29 @@ describe("sanitizeQuizSettings", () => {
     expect(v.notesDisplay).toBe("name");
     expect(v.keyboardRange).toBe("medium");
     expect(v.questionCount).toBe(20);
+    expect(v.showPiano).toBe(true);
+    expect(v.showIntervals).toBe(false);
     expect(v.includeLongProgressions).toBe(false);
     expect(v.adaptivePractice).toBe(true);
+  });
+
+  it("showPiano=false 被保留", () => {
+    expect(sanitizeQuizSettings({ showPiano: false }).showPiano).toBe(false);
+  });
+
+  it("showIntervals=true 被保留", () => {
+    expect(sanitizeQuizSettings({ showIntervals: true }).showIntervals).toBe(
+      true,
+    );
   });
 
   it("旧 questionType 迁移：construction → notes；recognition → notes + 仅听辨", () => {
     expect(sanitizeQuizSettings({ questionType: "construction" }).mode).toBe(
       "notes",
     );
-    expect(
-      sanitizeQuizSettings({ questionType: "progression" }).mode,
-    ).toBe("progression");
+    expect(sanitizeQuizSettings({ questionType: "progression" }).mode).toBe(
+      "progression",
+    );
     const rec = sanitizeQuizSettings({ questionType: "recognition" });
     expect(rec.mode).toBe("notes");
     expect(rec.notesDisplay).toBe("aural");
@@ -117,6 +133,7 @@ describe("quizSettingsPersisted", () => {
     expect(value.mode).toBe("notes");
     expect(value.notesDisplay).toBe("name");
     expect(value.difficulty).toBe("intermediate");
+    expect(value.showPiano).toBe(true);
     expect("modes" in value).toBe(false);
     expect("display" in value).toBe(false);
     expect(value.keyboardRange).toBe("narrow");
@@ -124,9 +141,10 @@ describe("quizSettingsPersisted", () => {
     expect(value.progressionStyle).toBe("mix");
     expect(value.adaptivePractice).toBe(true);
     // 迁移后回写为 v3 信封，且不再保留 questionType / modes / display
-    const raw = JSON.parse(
-      localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}",
-    ) as { v?: number; data?: Record<string, unknown> };
+    const raw = JSON.parse(localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}") as {
+      v?: number;
+      data?: Record<string, unknown>;
+    };
     expect(raw.v).toBe(3);
     expect(raw.data?.questionType).toBeUndefined();
     expect(raw.data?.modes).toBeUndefined();
@@ -175,9 +193,10 @@ describe("quizSettingsPersisted", () => {
     expect(value.mode).toBe("notes");
     expect(value.notesDisplay).toBe("aural");
     expect(value.keyboardRange).toBe("wide");
-    const raw = JSON.parse(
-      localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}",
-    ) as { v?: number; data?: Record<string, unknown> };
+    const raw = JSON.parse(localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}") as {
+      v?: number;
+      data?: Record<string, unknown>;
+    };
     expect(raw.v).toBe(3);
     expect(raw.data?.modes).toBeUndefined();
     expect(raw.data?.display).toBeUndefined();
@@ -188,6 +207,8 @@ describe("quizSettingsPersisted", () => {
       ...DEFAULT_QUIZ_SETTINGS,
       mode: "progression",
       notesDisplay: "aural",
+      showPiano: false,
+      showIntervals: true,
       progressionStyle: "jazz",
       includeLongProgressions: true,
       adaptivePractice: false,
@@ -201,6 +222,8 @@ describe("quizSettingsPersisted", () => {
     expect(source).toBe("stored");
     expect(value.mode).toBe("progression");
     expect(value.notesDisplay).toBe("aural");
+    expect(value.showPiano).toBe(false);
+    expect(value.showIntervals).toBe(true);
     expect(value.progressionStyle).toBe("jazz");
     expect(value.includeLongProgressions).toBe(true);
     expect(value.adaptivePractice).toBe(false);

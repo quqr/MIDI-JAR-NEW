@@ -95,6 +95,12 @@ export function sanitizeQuizSettings(data: unknown): QuizSettings {
     difficulty: oneOf(data.difficulty, DIFFICULTIES, d.difficulty),
     notesDisplay,
     keyboardRange: oneOf(data.keyboardRange, RANGES, fallbackRange),
+    showPiano:
+      typeof data.showPiano === "boolean" ? data.showPiano : d.showPiano,
+    showIntervals:
+      typeof data.showIntervals === "boolean"
+        ? data.showIntervals
+        : d.showIntervals,
     questionCount: count,
     progressionStyle: oneOf(data.progressionStyle, STYLES, d.progressionStyle),
     includeLongProgressions:
@@ -134,7 +140,9 @@ export const quizSettingsPersisted = createPersisted<QuizSettings>({
       if (!isObject(data)) return data;
       const next: Record<string, unknown> = { ...data };
       const legacy =
-        typeof data.mode === "string" ? migrateLegacyMode(data.mode) : undefined;
+        typeof data.mode === "string"
+          ? migrateLegacyMode(data.mode)
+          : undefined;
       if (legacy?.aural) {
         next.mode = "notes";
         next.notesDisplay = "aural";

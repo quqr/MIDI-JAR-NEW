@@ -53,6 +53,8 @@ const progressionStyle = ref<ProgressionStyleChoice>(
 );
 const includeLongProgressions = ref(settings.value.includeLongProgressions);
 const adaptivePractice = ref(settings.value.adaptivePractice);
+const showPiano = ref(settings.value.showPiano ?? true);
+const showIntervals = ref(settings.value.showIntervals ?? false);
 
 watch(settings, (value) => {
   practiceMode.value = value.mode;
@@ -63,6 +65,8 @@ watch(settings, (value) => {
   progressionStyle.value = value.progressionStyle ?? "mix";
   includeLongProgressions.value = value.includeLongProgressions;
   adaptivePractice.value = value.adaptivePractice;
+  showPiano.value = value.showPiano ?? true;
+  showIntervals.value = value.showIntervals ?? false;
 });
 
 const sessionActive = computed(
@@ -110,7 +114,23 @@ function start(): void {
     progressionStyle: progressionStyle.value,
     includeLongProgressions: includeLongProgressions.value,
     adaptivePractice: adaptivePractice.value,
+    showPiano: showPiano.value,
+    showIntervals: showIntervals.value,
   });
+}
+
+function updateShowPiano(value: boolean): void {
+  showPiano.value = value;
+  if (quiz.settings.value.showPiano !== value) {
+    quiz.settings.value = { ...quiz.settings.value, showPiano: value };
+  }
+}
+
+function updateShowIntervals(value: boolean): void {
+  showIntervals.value = value;
+  if (quiz.settings.value.showIntervals !== value) {
+    quiz.settings.value = { ...quiz.settings.value, showIntervals: value };
+  }
 }
 
 function startGraduation(): void {
@@ -164,6 +184,8 @@ function restart(sameQuestions: boolean): void {
         :notes-display="notesDisplay"
         :question-count="questionCount"
         :keyboard-range="keyboardRange"
+        :show-piano="showPiano"
+        :show-intervals="showIntervals"
         :progression-style="progressionStyle"
         :include-long-progressions="includeLongProgressions"
         :adaptive-practice="adaptivePractice"
@@ -173,6 +195,8 @@ function restart(sameQuestions: boolean): void {
         @update:notes-display="notesDisplay = $event"
         @update:question-count="questionCount = $event"
         @update:keyboard-range="keyboardRange = $event"
+        @update:show-piano="updateShowPiano"
+        @update:show-intervals="updateShowIntervals"
         @update:progression-style="progressionStyle = $event"
         @update:include-long-progressions="includeLongProgressions = $event"
         @update:adaptive-practice="adaptivePractice = $event"
@@ -214,6 +238,8 @@ function restart(sameQuestions: boolean): void {
           :stats="stats"
           :answered="answered"
           :keyboard-range="keyboardRange"
+          :show-piano="showPiano"
+          :show-intervals="showIntervals"
           :notes-display="notesDisplay"
           :sound-enabled="soundEnabled"
           :sound-ready="soundReady"
@@ -221,6 +247,8 @@ function restart(sameQuestions: boolean): void {
           :unlimited="sessionUnlimited"
           @submit="quiz.submitAnswer($event)"
           @play="quiz.playNotes($event)"
+          @update:show-piano="updateShowPiano"
+          @update:show-intervals="updateShowIntervals"
           @prev="quiz.prev()"
           @next="quiz.next()"
         />

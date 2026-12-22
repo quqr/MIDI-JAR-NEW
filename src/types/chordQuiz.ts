@@ -1,10 +1,5 @@
 /** 练习模式：测验的一级分类 */
-export type PracticeMode =
-  | "smart"
-  | "notes"
-  | "omit"
-  | "avoid"
-  | "progression";
+export type PracticeMode = "smart" | "notes" | "omit" | "avoid" | "progression";
 
 /** 需要速度门槛的核心练习题型 */
 export type DrillKind = "notes" | "omit" | "avoid";
@@ -29,6 +24,10 @@ export interface QuizSettings {
   /** notes 题的题面（显示名称 / 仅听辨） */
   notesDisplay: NotesDisplay;
   keyboardRange: KeyboardRange;
+  /** 是否显示钢琴键盘；关闭后改用 12 音级按钮作答 */
+  showPiano: boolean;
+  /** 是否在答题区实时显示相对根音的音程 */
+  showIntervals: boolean;
   questionCount: QuizQuestionCount;
   progressionStyle: ProgressionStyleChoice;
   /** 是否把 12 小节长进行放进抽题池 */
@@ -205,6 +204,8 @@ export const DEFAULT_QUIZ_SETTINGS: QuizSettings = {
   difficulty: "easy",
   notesDisplay: "name",
   keyboardRange: "medium",
+  showPiano: true,
+  showIntervals: false,
   questionCount: 20,
   progressionStyle: "mix",
   includeLongProgressions: false,

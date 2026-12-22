@@ -18,6 +18,8 @@ const props = defineProps<{
   stats: QuizStats;
   answered: boolean;
   keyboardRange: KeyboardRange;
+  showPiano: boolean;
+  showIntervals: boolean;
   notesDisplay: NotesDisplay;
   soundEnabled: boolean;
   soundReady: boolean;
@@ -28,6 +30,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   submit: [result: AnswerResult];
   play: [midis: number[]];
+  "update:showPiano": [value: boolean];
+  "update:showIntervals": [value: boolean];
   prev: [];
   next: [];
 }>();
@@ -75,6 +79,8 @@ const canAdvance = computed(() => props.answered);
     <AnswerPad
       :question="question"
       :keyboard-range="keyboardRange"
+      :show-piano="showPiano"
+      :show-intervals="showIntervals"
       :notes-display="notesDisplay"
       :sound-enabled="soundEnabled"
       :sound-ready="soundReady"
@@ -82,6 +88,8 @@ const canAdvance = computed(() => props.answered);
       :result="result"
       @submit="emit('submit', $event)"
       @play="emit('play', $event)"
+      @update:show-piano="emit('update:showPiano', $event)"
+      @update:show-intervals="emit('update:showIntervals', $event)"
     />
 
     <div class="flex items-center justify-between gap-3 pt-1">

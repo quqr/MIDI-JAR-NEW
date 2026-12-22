@@ -1,147 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
-import { mount, type VueWrapper } from "@vue/test-utils";
-import { createPinia, setActivePinia } from "pinia";
-import { createI18n } from "vue-i18n";
+import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import zh from "@/locales/zh.json";
-
-vi.mock("@/components/PianoKeyboard", () => ({
-  PianoKeyboard: defineComponent({
-    name: "PianoKeyboardStub",
-    props: {
-      id: { type: String, default: "" },
-      keyboard: { type: Object, default: () => ({}) },
-      midi: { type: Array, default: () => [] },
-      targets: { type: Array, default: () => [] },
-      correct: { type: Array, default: () => [] },
-      wrong: { type: Array, default: () => [] },
-      missing: { type: Array, default: () => [] },
-      clickable: { type: Boolean, default: false },
-      sustainMode: { type: Boolean, default: false },
-    },
-    emits: ["noteClick"],
-    setup(props, { emit }) {
-      const keys = Array.from({ length: 25 }, (_, i) => 48 + i);
-      return () =>
-        h(
-          "div",
-          {
-            class: "kb-stub",
-            "data-midi": (props.midi as number[]).join(","),
-            "data-targets": (props.targets as number[]).join(","),
-            "data-correct": (props.correct as number[]).join(","),
-            "data-wrong": (props.wrong as number[]).join(","),
-            "data-missing": (props.missing as number[]).join(","),
-            "data-clickable": String(props.clickable),
-          },
-          keys.map((midi) =>
-            h("button", {
-              key: midi,
-              class: `note-${midi}`,
-              disabled: !props.clickable,
-              onClick: () => emit("noteClick", midi),
-            }),
-          ),
-        );
-    },
-  }),
-}));
-
-const { default: AnswerPad } =
-  await import("@/views/ChordQuiz/components/AnswerPad.vue");
-
+import ChordName from "@/components/ChordName/ChordName.vue";
+import type { AnswerResult } from "@/types";
 import {
   generateAvoidQuestion,
   generateNotesQuestion,
   generateOmitQuestion,
 } from "@/utils/chordQuiz/drills";
-import type {
-  AnswerResult,
-  NotesDisplay,
-  ProgressionQuestion,
-  QuizQuestion,
-} from "@/types";
-
-function makeI18n() {
-  return createI18n({
-    legacy: false,
-    locale: "zh",
-    messages: { zh },
-  });
-}
-
-beforeEach(() => {
-  setActivePinia(createPinia());
-});
-
-interface MountOptions {
-  answered?: boolean;
-  result?: AnswerResult | null;
-  notesDisplay?: NotesDisplay;
-  soundEnabled?: boolean;
-  soundReady?: boolean;
-}
-
-function mountPad(question: QuizQuestion, options: MountOptions = {}) {
-  return mount(AnswerPad, {
-    props: {
-      question,
-      keyboardRange: "medium" as const,
-      notesDisplay: options.notesDisplay ?? "name",
-      answered: options.answered ?? false,
-      result: options.result ?? null,
-      soundEnabled: options.soundEnabled ?? false,
-      soundReady: options.soundReady ?? false,
-    },
-    global: { plugins: [makeI18n()] },
-  });
-}
-
-function clickNote(wrapper: VueWrapper, midi: number) {
-  return wrapper.find(`.note-${midi}`).trigger("click");
-}
-
-function buttonByText(wrapper: VueWrapper, text: string) {
-  const found = wrapper
-    .findAll("button")
-    .find((b) => b.text().includes(text));
-  if (!found) throw new Error(`未找到按钮: ${text}`);
-  return found;
-}
-
-const NOTES = generateNotesQuestion(
-  { difficulty: "easy", root: "C", chordType: "M" },
-  1,
-)!;
-
-const PROGRESSION: ProgressionQuestion = {
-  kind: "progression",
-  id: 10,
-  style: "pop",
-  entryId: "test",
-  nameKey: "pop1564",
-  tonic: "C",
-  chords: [
-    {
-      symbol: "C",
-      root: "C",
-      chordType: "M",
-      roman: "I",
-      chordNotes: ["C", "E", "G"],
-      targetPitchClasses: [0, 4, 7],
-      playMidi: [60, 64, 67],
-    },
-    {
-      symbol: "G",
-      root: "G",
-      chordType: "M",
-      roman: "V",
-      chordNotes: ["G", "B", "D"],
-      targetPitchClasses: [7, 11, 2],
-      playMidi: [67, 71, 74],
-    },
-  ],
-};
+import {
+  NOTES,
+  PROGRESSION,
+  buttonByText,
+  clickNote,
+  mountPad,
+} from "./answerPadHarness";
 
 describe("AnswerPad 核心题型", () => {
   it("notes：钢琴点全部构成音提交 exact", async () => {
@@ -180,6 +53,18 @@ describe("AnswerPad 核心题型", () => {
     const payload = (wrapper.emitted("submit") as AnswerResult[][])[0]![0];
     expect(payload.exact).toBe(false);
     expect(payload.selectedPitchClasses).toEqual([]);
+  });
+
+  it("题面与进行 chips 用 ChordName 渲染（BmMaj7 不显示成 Bm/ma7）", async () => {
+    const q = generateNotesQuestion(
+      { difficulty: "intermediate", root: "B", chordType: "mMaj7" },
+      50,
+    )!;
+    const wrapper = mountPad(q);
+    expect(wrapper.find(".text-accent").text()).toBe("BmMaj7");
+    expect(wrapper.html()).not.toContain("m/ma7");
+    const prog = mountPad(PROGRESSION);
+    expect(prog.findAllComponents(ChordName).length).toBeGreaterThanOrEqual(2);
   });
 
   it("omit：全键可点，点根音计错并判 extra", async () => {
@@ -361,7 +246,9 @@ describe("AnswerPad 进行题复用同一答案页", () => {
     await nextTick();
     expect(wrapper.text()).toContain(zh.quiz.drill.exact);
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
-    expect(wrapper.find(".kb-stub").attributes("data-correct")).toBe("55,59,50");
+    expect(wrapper.find(".kb-stub").attributes("data-correct")).toBe(
+      "55,59,50",
+    );
     expect(wrapper.find(".kb-stub").attributes("data-wrong")).toBe("");
     expect(wrapper.find(".kb-stub").attributes("data-missing")).toBe("");
     expect(wrapper.text()).not.toContain(zh.quiz.progression.nextChord);

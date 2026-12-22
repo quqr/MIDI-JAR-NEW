@@ -9,7 +9,8 @@ import {
   resolveChordRule,
 } from "@/utils/chordQuiz/chordRules";
 import { pitchClassOf } from "@/components/PianoKeyboard/utils";
-import { getChordNoteNames } from "@/utils/chordQuiz/generator";
+import ChordName from "@/components/ChordName/ChordName.vue";
+import { buildSymbol, getChordNoteNames } from "@/utils/chordQuiz/generator";
 import { pcName } from "../utils";
 
 const props = withDefaults(
@@ -27,7 +28,9 @@ const { t } = useI18n();
 const entry = computed(() => getCatalogEntry(props.chordType));
 const rule = computed(() => resolveChordRule(props.chordType));
 const rootPc = computed(() => pitchClassOf(props.root) ?? 0);
-const noteNames = computed(() => getChordNoteNames(props.root, props.chordType));
+const noteNames = computed(() =>
+  getChordNoteNames(props.root, props.chordType),
+);
 
 interface DegreeItem {
   degree: string;
@@ -87,6 +90,7 @@ function roleClass(role: DegreeItem["role"]): string {
     :data-rule-type="chordType"
   >
     <div class="flex flex-wrap items-center gap-1.5">
+      <ChordName :chord="buildSymbol(root, chordType)" size="sm" />
       <span class="font-semibold text-base-content/80">
         {{ t(`quiz.catalog.${entry.nameKey}`) }}
       </span>
@@ -100,10 +104,7 @@ function roleClass(role: DegreeItem["role"]): string {
       >
         <span class="font-bold">{{ item.note }}</span>
         <span class="text-[10px] opacity-70">{{ item.pretty }}</span>
-        <span
-          v-if="item.role !== 'root'"
-          class="text-[10px] opacity-80"
-        >
+        <span v-if="item.role !== 'root'" class="text-[10px] opacity-80">
           · {{ t(`quiz.rules.role.${item.role}`) }}
         </span>
       </span>
@@ -133,13 +134,9 @@ function roleClass(role: DegreeItem["role"]): string {
     <div
       v-if="showAvoid"
       class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
-      :class="
-        avoidNotes.length ? 'text-warning' : 'text-base-content/55'
-      "
+      :class="avoidNotes.length ? 'text-warning' : 'text-base-content/55'"
     >
-      <span class="font-medium">
-        {{ t("quiz.rules.avoidLabel") }}:
-      </span>
+      <span class="font-medium"> {{ t("quiz.rules.avoidLabel") }}: </span>
       <template v-if="avoidNotes.length">
         <span
           v-for="item in avoidNotes"

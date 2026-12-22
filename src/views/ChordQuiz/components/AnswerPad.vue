@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { PianoKeyboard } from "@/components/PianoKeyboard";
 import { useSettingsStore } from "@/stores";
 import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
 import {
@@ -20,22 +19,32 @@ import type {
   QuizQuestion,
 } from "@/types";
 import { RANGE_MIDI, midiForPitchClass, midiToPc } from "../utils";
+import ChordName from "@/components/ChordName/ChordName.vue";
+import AnswerInput from "./AnswerInput.vue";
 import DrillFeedback from "./DrillFeedback.vue";
+import ProgressionChips from "./ProgressionChips.vue";
 import RuleSummary from "./RuleSummary.vue";
 
-const props = defineProps<{
-  question: QuizQuestion;
-  keyboardRange: KeyboardRange;
-  notesDisplay: NotesDisplay;
-  answered: boolean;
-  result: AnswerResult | null;
-  soundEnabled: boolean;
-  soundReady: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    question: QuizQuestion;
+    keyboardRange: KeyboardRange;
+    notesDisplay: NotesDisplay;
+    answered: boolean;
+    result: AnswerResult | null;
+    soundEnabled: boolean;
+    soundReady: boolean;
+    showPiano?: boolean;
+    showIntervals?: boolean;
+  }>(),
+  { showPiano: true, showIntervals: false },
+);
 
 const emit = defineEmits<{
   submit: [result: AnswerResult];
   play: [midis: number[]];
+  "update:showPiano": [value: boolean];
+  "update:showIntervals": [value: boolean];
 }>();
 
 const { t } = useI18n();
@@ -62,6 +71,7 @@ const wrongClicks = ref(0);
 const hintPlays = ref(0);
 
 const canPlay = computed(() => props.soundEnabled && props.soundReady);
+const pianoVisible = computed(() => props.showPiano);
 const keyboard = computed(
   () =>
     ({
@@ -94,7 +104,8 @@ const auralFallback = computed(() => isAural.value && !canPlay.value);
 
 const answerSet = computed<number[]>(() => {
   const q = drill.value;
-  if (q) return q.kind === "notes" ? q.targetPitchClasses : q.answerPitchClasses;
+  if (q)
+    return q.kind === "notes" ? q.targetPitchClasses : q.answerPitchClasses;
   return currentChord.value?.targetPitchClasses ?? [];
 });
 const playMidi = computed(() =>
@@ -119,7 +130,11 @@ const prompt = computed(() => {
   }
   if (q.kind === "notes") {
     return isAural.value && canPlay.value && !props.answered
-      ? t("quiz.drill.auralPrompt")
+      ? t(
+          pianoVisible.value
+            ? "quiz.drill.auralPrompt"
+            : "quiz.drill.auralPromptButtons",
+        )
       : t("quiz.drill.notesInstruction");
   }
   if (q.kind === "omit") {
@@ -157,7 +172,11 @@ const judgedVerdict = computed<ChordVerdict | null>(
 );
 
 /** 当前已判定的结果（核心题提交后 / 进行题当前和弦判定后），用于琴键绿红黄着色 */
-const coloredVerdict = computed<{ exact: boolean; missing: number[]; extra: number[] } | null>(() => {
+const coloredVerdict = computed<{
+  exact: boolean;
+  missing: number[];
+  extra: number[];
+} | null>(() => {
   if (drill.value) return props.answered ? drillVerdict.value : null;
   if (phase.value !== "judged") return null;
   return verdicts.value[chordIndex.value] ?? null;
@@ -175,7 +194,9 @@ const correctMidis = computed(() => {
   return toMidis(selected.value.filter((pc) => !extra.has(pc)));
 });
 const wrongMidis = computed(() => toMidis(coloredVerdict.value?.extra ?? []));
-const missingMidis = computed(() => toMidis(coloredVerdict.value?.missing ?? []));
+const missingMidis = computed(() =>
+  toMidis(coloredVerdict.value?.missing ?? []),
+);
 
 interface FeedbackData {
   exact: boolean;
@@ -363,88 +384,54 @@ function nextChord(): void {
   chordWrongClicks.value = 0;
   phase.value = "selecting";
 }
-
-function chipClass(index: number): string {
-  const done = verdicts.value[index];
-  if (index === chordIndex.value && phase.value === "selecting" && !props.answered) {
-    return "border-primary bg-primary/10 text-primary";
-  }
-  if (done) {
-    return done.exact
-      ? "border-success/40 bg-success/10 text-success"
-      : "border-error/40 bg-error/10 text-error";
-  }
-  if (props.answered) return "border-base-content/10 bg-base-200/60 opacity-60";
-  return "border-base-content/10 bg-base-200/60";
-}
 </script>
 
 <template>
   <div class="w-full flex flex-col items-center gap-3">
-    <div
+    <ProgressionChips
       v-if="progression"
-      class="w-full flex flex-col items-center gap-2"
-    >
-      <div class="w-full flex flex-wrap items-center justify-center gap-1.5">
-        <span
-          v-for="(chord, index) in progression.chords"
-          :key="`${chord.symbol}-${index}`"
-          class="rounded-lg border px-2 py-1 text-xs font-mono leading-none"
-          :class="chipClass(index)"
-          :title="chord.roman"
-        >
-          <span class="opacity-60">{{ chord.roman }}</span>
-          <span class="mx-1 font-semibold">{{ chord.symbol }}</span>
-        </span>
-      </div>
-      <div
-        class="flex flex-wrap items-center justify-center gap-2 text-xs text-base-content/60"
-      >
-        <span class="badge badge-ghost badge-sm">
-          {{ $t(`quiz.progression.styles.${progression.style}`) }}
-        </span>
-        <span v-if="progression.nameKey" class="badge badge-ghost badge-sm">
-          {{ $t(`quiz.progression.names.${progression.nameKey}`) }}
-        </span>
-        <span class="tabular-nums">
-          {{ chordIndex + 1 }} / {{ progression.chords.length }}
-        </span>
-      </div>
-    </div>
+      :progression="progression"
+      :chord-index="chordIndex"
+      :phase="phase"
+      :answered="answered"
+      :verdicts="verdicts"
+    />
 
     <div class="w-full bg-base-200/60 rounded-2xl px-3 py-3 space-y-3">
       <div class="text-center space-y-1">
         <p
-          class="text-2xl font-bold font-mono tracking-wide leading-none"
-          :class="hideSymbol ? 'text-base-content/40' : ''"
+          v-if="hideSymbol"
+          class="text-2xl font-bold font-mono leading-none text-base-content/40"
         >
-          {{ hideSymbol ? "?" : symbol }}
+          ?
         </p>
+        <ChordName v-else :chord="symbol" size="2xl" class="justify-center" />
         <span v-if="badgeText" class="badge badge-sm" :class="badgeClass">
           {{ badgeText }}
         </span>
         <p class="text-xs text-base-content/60 pt-1">{{ prompt }}</p>
-        <p
-          v-if="auralFallback"
-          class="text-xs text-warning"
-          role="status"
-        >
+        <p v-if="auralFallback" class="text-xs text-warning" role="status">
           {{ $t("quiz.soundUnavailable") }}
         </p>
       </div>
-      <div class="w-full h-40 overflow-hidden">
-        <PianoKeyboard
-          id="quiz-answer-keyboard"
-          :keyboard="keyboard"
-          :midi="activeMidis"
-          :correct="correctMidis"
-          :wrong="wrongMidis"
-          :missing="missingMidis"
-          :clickable="!locked"
-          :sustain-mode="false"
-          @note-click="handleNoteClick"
-        />
-      </div>
+      <AnswerInput
+        :show-piano="pianoVisible"
+        :show-intervals="showIntervals"
+        :keyboard="keyboard"
+        :keyboard-range="keyboardRange"
+        :active="activeMidis"
+        :correct="correctMidis"
+        :wrong="wrongMidis"
+        :missing="missingMidis"
+        :root="ruleRoot"
+        :selected-pitch-classes="selected"
+        :target-pitch-classes="answerSet"
+        :revealed="showRule"
+        :clickable="!locked"
+        @note-click="handleNoteClick"
+        @update:show-piano="emit('update:showPiano', $event)"
+        @update:show-intervals="emit('update:showIntervals', $event)"
+      />
     </div>
 
     <div class="flex items-center gap-3 flex-wrap justify-center">

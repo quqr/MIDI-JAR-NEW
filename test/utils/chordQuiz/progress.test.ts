@@ -303,6 +303,10 @@ describe("掌握概览与薄弱项", () => {
       "avoid:M",
     ]);
     expect(weakestConcepts(p, 2)).toHaveLength(2);
+    const notesItem = all.find((i) => i.drill === "notes" && i.label === "C:M");
+    expect(notesItem).toMatchObject({ root: "C", chordType: "M" });
+    const omitItem = all.find((i) => i.drill === "omit");
+    expect(omitItem).toMatchObject({ root: "", chordType: "M" });
   });
 
   it("saveGraduation 写入结果并更新时间", () => {

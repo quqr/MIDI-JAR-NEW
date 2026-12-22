@@ -382,6 +382,21 @@
       "mediumShort": "中",
       "wideShort": "宽"
     },
+    "answerInput": {
+      "hidePiano": "关闭钢琴",
+      "showPiano": "显示钢琴",
+      "pitchStripLabel": "用 12 音级按钮作答",
+      "pitchFallbackHint": "已关闭钢琴，改用 12 音级按钮作答",
+      "intervalsLabel": "实时音程（相对当前和弦根音）",
+      "showIntervals": "显示音程",
+      "hideIntervals": "隐藏音程",
+      "states": {
+        "active": "已选",
+        "correct": "选对",
+        "wrong": "选错",
+        "missing": "漏选"
+      }
+    },
     "difficulty": {
       "easy": "入门",
       "intermediate": "进阶",
@@ -510,7 +525,9 @@
     "finish": "结束本轮",
     "switches": {
       "adaptive": "自适应抽题（按掌握情况加权）",
-      "includeLong": "包含 12 小节长进行"
+      "includeLong": "包含 12 小节长进行",
+      "hidePiano": "关闭钢琴（改用 12 音级按钮）",
+      "showIntervals": "实时显示音程（相对根音）"
     },
     "drill": {
       "notesInstruction": "点出该和弦的全部构成音（不限于一个八度）",
@@ -531,6 +548,7 @@
       "fastCount": "快速正确 {fast}/{total}",
       "exactCount": "全对 {exact}/{total}",
       "auralPrompt": "播放和弦，在钢琴上点出全部构成音",
+      "auralPromptButtons": "播放和弦，在音级按钮上点出全部构成音",
       "exact": "全对"
     },
     "rules": {

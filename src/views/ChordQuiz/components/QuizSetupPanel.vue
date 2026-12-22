@@ -26,6 +26,8 @@ const props = defineProps<{
   notesDisplay: NotesDisplay;
   questionCount: QuizQuestionCount;
   keyboardRange: KeyboardRange;
+  showPiano: boolean;
+  showIntervals: boolean;
   progressionStyle: ProgressionStyleChoice;
   includeLongProgressions: boolean;
   adaptivePractice: boolean;
@@ -38,6 +40,8 @@ const emit = defineEmits<{
   "update:notesDisplay": [value: NotesDisplay];
   "update:questionCount": [value: QuizQuestionCount];
   "update:keyboardRange": [value: KeyboardRange];
+  "update:showPiano": [value: boolean];
+  "update:showIntervals": [value: boolean];
   "update:progressionStyle": [value: ProgressionStyleChoice];
   "update:includeLongProgressions": [value: boolean];
   "update:adaptivePractice": [value: boolean];
@@ -118,11 +122,19 @@ function setStyle(index: RangeSliderValue): void {
 }
 function onToggle(
   event: Event,
-  key: "includeLongProgressions" | "adaptivePractice",
+  key:
+    | "includeLongProgressions"
+    | "adaptivePractice"
+    | "showPiano"
+    | "showIntervals",
 ): void {
   const checked = (event.target as HTMLInputElement).checked;
   if (key === "includeLongProgressions") {
     emit("update:includeLongProgressions", checked);
+  } else if (key === "showPiano") {
+    emit("update:showPiano", !checked);
+  } else if (key === "showIntervals") {
+    emit("update:showIntervals", checked);
   } else {
     emit("update:adaptivePractice", checked);
   }
@@ -222,10 +234,31 @@ function onToggle(
       </fieldset>
     </div>
 
-    <div
-      v-if="isDrill || isProgression"
-      class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2"
-    >
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          class="toggle toggle-sm toggle-primary"
+          :checked="!showPiano"
+          :disabled="sessionActive"
+          @change="onToggle($event, 'showPiano')"
+        />
+        <span class="text-xs text-base-content/70">
+          {{ $t("quiz.switches.hidePiano") }}
+        </span>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          class="toggle toggle-sm toggle-primary"
+          :checked="showIntervals"
+          :disabled="sessionActive"
+          @change="onToggle($event, 'showIntervals')"
+        />
+        <span class="text-xs text-base-content/70">
+          {{ $t("quiz.switches.showIntervals") }}
+        </span>
+      </label>
       <label v-if="isDrill" class="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
@@ -258,7 +291,7 @@ function onToggle(
     <div
       class="mt-4 pt-4 border-t border-base-content/10 flex flex-wrap items-center justify-between gap-3"
     >
-      <div>
+      <div v-if="showPiano">
         <div class="flex items-center gap-1.5">
           <span class="text-xs font-medium text-base-content/70">
             {{ $t("quiz.keyboardRange.label") }}
@@ -281,6 +314,9 @@ function onToggle(
           </button>
         </div>
       </div>
+      <p v-else class="text-xs text-base-content/60">
+        {{ $t("quiz.answerInput.pitchFallbackHint") }}
+      </p>
       <button
         v-if="!sessionActive"
         type="button"

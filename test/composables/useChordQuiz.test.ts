@@ -120,6 +120,19 @@ describe("useChordQuiz 出题", () => {
     expect(quiz.settings.value.notesDisplay).toBe("aural");
     expect(quiz.questions.value.every((q) => q.kind === "notes")).toBe(true);
   });
+
+  it("关闭钢琴与实时音程设置随会话写入 settings", () => {
+    const quiz = useChordQuiz();
+    quiz.startSession({
+      mode: "notes",
+      difficulty: "easy",
+      showPiano: false,
+      showIntervals: true,
+      questionCount: 10,
+    });
+    expect(quiz.settings.value.showPiano).toBe(false);
+    expect(quiz.settings.value.showIntervals).toBe(true);
+  });
 });
 
 describe("useChordQuiz 结算", () => {
@@ -141,7 +154,13 @@ describe("useChordQuiz 结算", () => {
 
     quiz.next();
     quiz.submitAnswer(
-      result({ points: 0.67, exact: false, wrongClicks: 2, hintPlays: 1, chordsExact: 0 }),
+      result({
+        points: 0.67,
+        exact: false,
+        wrongClicks: 2,
+        hintPlays: 1,
+        chordsExact: 0,
+      }),
     );
     expect(quiz.stats.value.total).toBe(2);
     expect(quiz.stats.value.correct).toBe(1);
@@ -200,7 +219,14 @@ describe("useChordQuiz 进度与回炉", () => {
     const q0 = asDrill(quiz.questions.value[0]);
     const key = `${q0.root}:${q0.chordType}`;
 
-    quiz.submitAnswer(result({ points: 0, exact: false, chordsExact: 0, selectedPitchClasses: [] }));
+    quiz.submitAnswer(
+      result({
+        points: 0,
+        exact: false,
+        chordsExact: 0,
+        selectedPitchClasses: [],
+      }),
+    );
     const stat = quiz.progress.value.byChord[key]!;
     expect(stat.attempts).toBe(1);
     expect(stat.box).toBe(0);
@@ -245,7 +271,11 @@ describe("useChordQuiz 进度与回炉", () => {
 
   it("不限题量：懒出题并可提前结束", () => {
     const quiz = useChordQuiz();
-    quiz.startSession({ mode: "notes", difficulty: "easy", questionCount: "unlimited" });
+    quiz.startSession({
+      mode: "notes",
+      difficulty: "easy",
+      questionCount: "unlimited",
+    });
     expect(quiz.sessionUnlimited.value).toBe(true);
     expect(quiz.questions.value).toHaveLength(1);
     expect(quiz.next()).toBe(true);
@@ -285,9 +315,7 @@ describe("useChordQuiz 毕业自测", () => {
 
     for (let i = 0; i < 60; i++) {
       const q = asDrill(quiz.currentQuestion.value);
-      quiz.submitAnswer(
-        result({ selectedPitchClasses: [...answerKeyOf(q)] }),
-      );
+      quiz.submitAnswer(result({ selectedPitchClasses: [...answerKeyOf(q)] }));
       if (i < 59) expect(quiz.next()).toBe(true);
       else quiz.next();
     }

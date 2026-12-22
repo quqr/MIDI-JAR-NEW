@@ -382,6 +382,21 @@
       "mediumShort": "Med",
       "wideShort": "Wide"
     },
+    "answerInput": {
+      "hidePiano": "Turn off piano",
+      "showPiano": "Show piano",
+      "pitchStripLabel": "Answer with 12 pitch-class buttons",
+      "pitchFallbackHint": "Piano is off; answer with the 12 pitch-class buttons",
+      "intervalsLabel": "Live intervals (relative to the chord root)",
+      "showIntervals": "Show intervals",
+      "hideIntervals": "Hide intervals",
+      "states": {
+        "active": "Selected",
+        "correct": "Correct",
+        "wrong": "Wrong",
+        "missing": "Missing"
+      }
+    },
     "difficulty": {
       "easy": "Easy",
       "intermediate": "Intermediate",
@@ -510,7 +525,9 @@
     "finish": "Finish round",
     "switches": {
       "adaptive": "Adaptive picking (weighted by mastery)",
-      "includeLong": "Include 12-bar progressions"
+      "includeLong": "Include 12-bar progressions",
+      "hidePiano": "Turn off piano (use 12 pitch-class buttons)",
+      "showIntervals": "Live intervals (relative to root)"
     },
     "drill": {
       "notesInstruction": "Click every chord tone (any octave)",
@@ -531,6 +548,7 @@
       "fastCount": "Fast {fast}/{total}",
       "exactCount": "Exact {exact}/{total}",
       "auralPrompt": "Play the chord, then click all its chord tones on the piano",
+      "auralPromptButtons": "Play the chord, then click all its chord tones on the pitch buttons",
       "exact": "Exact"
     },
     "rules": {

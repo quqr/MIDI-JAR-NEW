@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import ChordName from "@/components/ChordName/ChordName.vue";
 import type { GraduationResult } from "@/types";
 import { GRADUATION_PASS, GRADUATION_PER_DRILL } from "@/types";
-import type {
-  MasterySummary,
-  WeakConcept,
-} from "@/utils/chordQuiz/progress";
+import { getCatalogEntry } from "@/utils/chordQuiz/catalog";
+import type { MasterySummary, WeakConcept } from "@/utils/chordQuiz/progress";
 
 const props = defineProps<{
   mastery: MasterySummary;
@@ -35,6 +35,12 @@ const graduationRows = computed(() => {
 const graduated = computed(
   () => !!props.graduation && graduationRows.value.every((row) => row.passed),
 );
+
+const { t } = useI18n();
+function typeLabel(chordType: string): string {
+  const entry = getCatalogEntry(chordType);
+  return entry ? t(`quiz.catalog.${entry.nameKey}`) : chordType;
+}
 </script>
 
 <template>
@@ -78,7 +84,11 @@ const graduated = computed(
           :max="mastery[drill].total"
         ></progress>
         <p class="text-[11px] text-base-content/50 tabular-nums">
-          {{ $t("quiz.overview.comfortable", { count: mastery[drill].comfortable }) }}
+          {{
+            $t("quiz.overview.comfortable", {
+              count: mastery[drill].comfortable,
+            })
+          }}
         </p>
       </div>
     </div>
@@ -107,10 +117,17 @@ const graduated = computed(
           class="inline-flex items-center gap-1 font-mono tabular-nums"
           :class="row.passed ? 'text-success' : 'text-error'"
         >
-          {{ $t(`quiz.type.${row.drill}`) }} {{ row.score }}/{{ GRADUATION_PER_DRILL }}
+          {{ $t(`quiz.type.${row.drill}`) }} {{ row.score }}/{{
+            GRADUATION_PER_DRILL
+          }}
         </span>
         <span class="text-base-content/45">
-          {{ $t("quiz.graduation.passLine", { pass: GRADUATION_PASS, per: GRADUATION_PER_DRILL }) }}
+          {{
+            $t("quiz.graduation.passLine", {
+              pass: GRADUATION_PASS,
+              per: GRADUATION_PER_DRILL,
+            })
+          }}
         </span>
       </template>
     </div>
@@ -134,11 +151,20 @@ const graduated = computed(
           <span class="text-[10px] text-base-content/55">
             {{ $t(`quiz.type.${item.drill}`) }}
           </span>
-          <span class="font-mono">{{ item.label }}</span>
+          <ChordName
+            v-if="item.root && item.chordType"
+            :chord="`${item.root}${item.chordType}`"
+            size="sm"
+          />
+          <span v-else class="text-[10px] font-semibold">
+            {{ typeLabel(item.chordType) }}
+          </span>
         </span>
       </div>
       <p v-else class="text-[11px] text-base-content/45">
-        {{ hasProgress ? $t("quiz.overview.allClear") : $t("quiz.overview.empty") }}
+        {{
+          hasProgress ? $t("quiz.overview.allClear") : $t("quiz.overview.empty")
+        }}
       </p>
     </div>
   </section>

@@ -344,6 +344,9 @@ export interface WeakConcept {
   drill: DrillKind;
   conceptKey: string;
   label: string;
+  /** notes 为根音，omit/avoid 为空串 */
+  root: string;
+  chordType: string;
   box: ConceptBox;
   attempts: number;
   exacts: number;
@@ -356,10 +359,13 @@ export function weakestConcepts(
 ): WeakConcept[] {
   const items: WeakConcept[] = [];
   for (const [key, stat] of Object.entries(progress.byChord)) {
+    const sep = key.indexOf(":");
     items.push({
       drill: "notes",
       conceptKey: key,
       label: key,
+      root: sep > 0 ? key.slice(0, sep) : "",
+      chordType: sep > 0 ? key.slice(sep + 1) : key,
       box: stat.box,
       attempts: stat.attempts,
       exacts: stat.exacts,
@@ -371,6 +377,8 @@ export function weakestConcepts(
       drill,
       conceptKey: key,
       label: key.slice(key.indexOf(":") + 1),
+      root: "",
+      chordType: key.slice(key.indexOf(":") + 1),
       box: stat.box,
       attempts: stat.attempts,
       exacts: stat.exacts,
