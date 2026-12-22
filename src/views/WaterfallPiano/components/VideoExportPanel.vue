@@ -1,104 +1,124 @@
 <template>
   <div class="flex flex-col gap-2">
-    <p v-if="!hasContent" class="text-sm text-base-content/60">
-      {{ t("videoExport.noContent") }}
-    </p>
+    <div
+      v-if="!webCodecsSupported"
+      class="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning"
+    >
+      {{ t("videoExport.unsupported") }}
+    </div>
     <template v-else>
+      <p v-if="!hasContent" class="text-sm text-base-content/60">
+        {{ t("videoExport.noContent") }}
+      </p>
+      <SettingsSelect
+        v-if="supportedCodecOptions.length > 0"
+        :model-value="codec"
+        :label="t('videoExport.codec')"
+        :options="supportedCodecOptions"
+        :disabled="isExporting"
+        @update:model-value="(v) => (codec = v as VideoCodecValue)"
+      />
+      <p v-else-if="codecProbeDone" class="text-sm text-error">
+        {{ t("videoExport.noCodec") }}
+      </p>
       <div
-        v-if="!webCodecsSupported"
-        class="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning"
+        v-if="
+          lastBlock?.code === 'codec-unsupported' &&
+          lastBlock.supportedCodecs &&
+          lastBlock.supportedCodecs.length > 0
+        "
+        class="rounded-lg bg-warning/10 px-3 py-2 text-xs space-y-1.5"
+        role="group"
+        :aria-label="t('videoExport.availableCodecs')"
       >
-        {{ t("videoExport.unsupported") }}
-      </div>
-      <template v-else>
-        <SettingsSelect
-          v-if="supportedCodecOptions.length > 0"
-          :model-value="codec"
-          :label="t('videoExport.codec')"
-          :options="supportedCodecOptions"
-          :disabled="isExporting"
-          @update:model-value="(v) => (codec = v as VideoCodecValue)"
-        />
-        <p v-else-if="codecProbeDone" class="text-sm text-error">
-          {{ t("videoExport.noCodec") }}
-        </p>
-        <SettingsSelect
-          :model-value="shortSide"
-          :label="t('videoExport.resolution')"
-          :options="resolutionOptions"
-          :disabled="isExporting"
-          @update:model-value="(v) => (shortSide = Number(v))"
-        />
-        <SettingsSelect
-          :model-value="fps"
-          :label="t('videoExport.fps')"
-          :options="fpsOptions"
-          :disabled="isExporting"
-          @update:model-value="(v) => (fps = Number(v))"
-        />
-
-        <div
-          v-if="encodingMode"
-          class="flex items-center gap-2 text-sm text-base-content/70"
-        >
-          <span>{{ t("videoExport.encodingMode") }}</span>
-          <span
-            class="badge badge-sm"
-            :class="encodingMode === 'gpu' ? 'badge-success' : 'badge-warning'"
+        <span class="block text-base-content/70">
+          {{ t("videoExport.availableCodecs") }}
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            v-for="alt in lastBlock.supportedCodecs"
+            :key="alt"
+            type="button"
+            class="btn btn-xs btn-outline"
+            @click="pickCodec(alt)"
           >
-            {{
-              encodingMode === "gpu"
-                ? t("videoExport.gpu")
-                : t("videoExport.cpu")
-            }}
+            {{ VIDEO_CODEC_LABELS[alt] }}
+          </button>
+        </div>
+      </div>
+      <SettingsSelect
+        :model-value="shortSide"
+        :label="t('videoExport.resolution')"
+        :options="resolutionOptions"
+        :disabled="isExporting"
+        @update:model-value="(v) => (shortSide = Number(v))"
+      />
+      <SettingsSelect
+        :model-value="fps"
+        :label="t('videoExport.fps')"
+        :options="fpsOptions"
+        :disabled="isExporting"
+        @update:model-value="(v) => (fps = Number(v))"
+      />
+
+      <div
+        v-if="encodingMode"
+        class="flex items-center gap-2 text-sm text-base-content/70"
+      >
+        <span>{{ t("videoExport.encodingMode") }}</span>
+        <span
+          class="badge badge-sm"
+          :class="encodingMode === 'gpu' ? 'badge-success' : 'badge-warning'"
+        >
+          {{
+            encodingMode === "gpu" ? t("videoExport.gpu") : t("videoExport.cpu")
+          }}
+        </span>
+      </div>
+
+      <button
+        v-if="!isExporting"
+        class="btn btn-primary btn-sm"
+        @click="startExport"
+      >
+        {{ t("videoExport.start") }}
+      </button>
+      <div v-else class="flex flex-col gap-2">
+        <progress
+          class="progress progress-primary w-full"
+          :value="Math.round(progress * 100)"
+          max="100"
+        ></progress>
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <span class="tabular-nums text-base-content/60">
+            {{ t("videoExport.progress") }} {{ Math.round(progress * 100) }}%
+            <template v-if="realtimeFactor !== null">
+              · ×{{ realtimeFactor.toFixed(1) }}
+              {{ t("videoExport.realtime") }}
+            </template>
           </span>
+          <button class="btn btn-warning btn-xs" @click="cancel">
+            {{ t("videoExport.cancel") }}
+          </button>
         </div>
+      </div>
 
-        <button
-          v-if="!isExporting"
-          class="btn btn-primary btn-sm"
-          :disabled="supportedCodecOptions.length === 0"
-          @click="startExport"
-        >
-          {{ t("videoExport.start") }}
-        </button>
-        <div v-else class="flex flex-col gap-2">
-          <progress
-            class="progress progress-primary w-full"
-            :value="Math.round(progress * 100)"
-            max="100"
-          ></progress>
-          <div class="flex items-center justify-between gap-2 text-sm">
-            <span class="tabular-nums text-base-content/60">
-              {{ t("videoExport.progress") }} {{ Math.round(progress * 100) }}%
-              <template v-if="realtimeFactor !== null">
-                · ×{{ realtimeFactor.toFixed(1) }}
-                {{ t("videoExport.realtime") }}
-              </template>
-            </span>
-            <button class="btn btn-warning btn-xs" @click="cancel">
-              {{ t("videoExport.cancel") }}
-            </button>
-          </div>
-        </div>
+      <p
+        v-if="done"
+        class="rounded-lg bg-success/10 px-3 py-2 text-sm text-success"
+      >
+        {{ t("videoExport.doneWithFile", { file: savedFile ?? "" }) }}
+        <template v-if="realtimeFactor !== null">
+          （×{{ realtimeFactor.toFixed(1) }} {{ t("videoExport.realtime") }}）
+        </template>
+      </p>
 
-        <p
-          v-if="done"
-          class="rounded-lg bg-success/10 px-3 py-2 text-sm text-success"
-        >
-          {{ t("videoExport.done") }}
-          <template v-if="realtimeFactor !== null">
-            （×{{ realtimeFactor.toFixed(1) }} {{ t("videoExport.realtime") }}）
-          </template>
-        </p>
-
-        <p
-          v-if="error"
-          class="rounded-lg bg-error/10 px-3 py-2 text-sm text-error"
-        >
-          {{ t("videoExport.error") }}: {{ error }}
-        </p>
-      </template>
+      <p
+        v-if="error"
+        class="rounded-lg bg-error/10 px-3 py-2 text-sm text-error"
+      >
+        {{ t("videoExport.error") }}: {{ error }}
+      </p>
     </template>
   </div>
 </template>
@@ -108,6 +128,7 @@ import { useI18n } from "vue-i18n";
 import SettingsSelect from "@/components/Settings/SettingsSelect.vue";
 import {
   VIDEO_CODECS,
+  VIDEO_CODEC_LABELS,
   VIDEO_FPS,
   VIDEO_RESOLUTIONS,
   type VideoCodecValue,
@@ -119,6 +140,8 @@ const {
   progress,
   error,
   done,
+  savedFile,
+  lastBlock,
   codec,
   shortSide,
   fps,
@@ -133,15 +156,15 @@ const {
   cancel,
 } = useWaterfallVideoExport();
 onMounted(() => void probeCodecs());
-const CODEC_LABELS: Record<VideoCodecValue, string> = {
-  avc: "H.264",
-  hevc: "H.265",
-  av1: "AV1",
-};
+function pickCodec(next: VideoCodecValue) {
+  codec.value = next;
+  lastBlock.value = null;
+  error.value = null;
+}
 const supportedCodecOptions = computed(() =>
   VIDEO_CODECS.filter((c) => codecSupport.value[c.value]).map((c) => ({
     value: c.value,
-    label: CODEC_LABELS[c.value],
+    label: VIDEO_CODEC_LABELS[c.value],
   })),
 );
 const resolutionOptions = VIDEO_RESOLUTIONS.map((r) => ({

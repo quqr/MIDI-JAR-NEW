@@ -111,6 +111,15 @@ watch(
   () => sync.contentHeightPx.value,
   (h) => videoExport.initCamera(h),
 );
+watch(
+  () => sync.duration.value,
+  (duration) => {
+    videoExport.setContentAvailable(
+      osmd.primitives.items.length > 0 && duration > 0,
+    );
+  },
+  { immediate: true },
+);
 const cameraFrame = computed<CameraFrameRect | null>(() => {
   if (sync.contentHeightPx.value <= 0) return null;
   const rect = clampCameraRect(
@@ -145,7 +154,6 @@ function onCameraUpdate(r: {
   videoExport.cameraCenterY.value = ((r.top + r.height / 2) / ch) * 100;
 }
 function onExportVideo(): void {
-  if (osmd.primitives.items.length === 0 || sync.duration.value <= 0) return;
   void startVideoExport();
 }
 function resolveExportColors() {

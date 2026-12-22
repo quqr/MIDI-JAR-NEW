@@ -11,6 +11,14 @@ import {
   ExportSuspension,
   type ExportSuspender,
 } from "@/utils/video/exportSuspension";
+import { precheckVideoExport } from "@/utils/video/exportPrecheck";
+import type { VideoExportPrecheckError } from "@/utils/video/exportPrecheck";
+import {
+  notifyExportBlocked,
+  notifyExportCanceled,
+  notifyExportFailed,
+  notifyExportSucceeded,
+} from "@/utils/video/exportFeedback";
 import type {
   VideoExportHandle,
   VideoExportParams,
@@ -19,6 +27,9 @@ const isExporting = ref(false);
 const progress = ref(0);
 const error = ref<string | null>(null);
 const done = ref(false);
+const savedFile = ref<string | null>(null);
+const lastBlock = ref<VideoExportPrecheckError | null>(null);
+const hasContent = ref(false);
 const codec = ref<VideoCodecValue>("avc");
 const shortSide = ref<number>(1080);
 const fps = ref<number>(30);
@@ -52,6 +63,9 @@ export function useVideoExport() {
     cameraHeight.value = rect.height;
     cameraCenterY.value = 50;
   }
+  function setContentAvailable(available: boolean): void {
+    hasContent.value = available;
+  }
   async function probeCodecs(): Promise<void> {
     if (codecProbeDone.value) return;
     codecProbeDone.value = true;
@@ -72,11 +86,32 @@ export function useVideoExport() {
   async function run(
     base: Omit<VideoExportParams, "codec" | "shortSide" | "fps" | "camera">,
   ): Promise<void> {
-    if (isExporting.value || !webCodecsSupported) return;
+    const precheck = precheckVideoExport({
+      isExporting: isExporting.value,
+      hasContent: hasContent.value && base.primitives.items.length > 0,
+      durationSec: base.durationSec,
+      webCodecsSupported,
+      codec: codec.value,
+      codecSupport: codecSupport.value,
+      camera: {
+        width: cameraWidth.value,
+        height: cameraHeight.value,
+        contentHeightPx: base.contentHeightPx,
+        centerYPct: cameraCenterY.value,
+      },
+    });
+    if (!precheck.ok) {
+      lastBlock.value = precheck.error;
+      const message = notifyExportBlocked(precheck.error);
+      if (precheck.error.code !== "already-exporting") error.value = message;
+      return;
+    }
+    lastBlock.value = null;
     isExporting.value = true;
     progress.value = 0;
     error.value = null;
     done.value = false;
+    savedFile.value = null;
     encodingMode.value = null;
     realtimeFactor.value = null;
     const startedAt = performance.now();
@@ -105,15 +140,30 @@ export function useVideoExport() {
         }
       });
       const blob = await handle.start();
-      await useFilePicker().saveFile(
-        `score_${timestampName()}.mp4`,
+      const fileName = `score_${timestampName()}.mp4`;
+      const savedPath = await useFilePicker().saveFile(
+        fileName,
         blob,
         "video/mp4",
       );
+      if (!savedPath) {
+        progress.value = 0;
+        realtimeFactor.value = null;
+        notifyExportCanceled();
+        return;
+      }
+      savedFile.value = savedPath;
       done.value = true;
+      notifyExportSucceeded(savedPath);
     } catch (e) {
-      if (!isCancelled(e)) {
-        error.value = e instanceof Error ? e.message : String(e);
+      if (isCancelled(e)) {
+        progress.value = 0;
+        realtimeFactor.value = null;
+        notifyExportCanceled();
+      } else {
+        const message = e instanceof Error ? e.message : String(e);
+        error.value = message;
+        notifyExportFailed(message);
       }
     } finally {
       handle = null;
@@ -126,6 +176,9 @@ export function useVideoExport() {
     progress,
     error,
     done,
+    savedFile,
+    lastBlock,
+    hasContent,
     codec,
     shortSide,
     fps,
@@ -139,6 +192,7 @@ export function useVideoExport() {
     realtimeFactor,
     webCodecsSupported,
     initCamera,
+    setContentAvailable,
     probeCodecs,
     bindExportSuspender,
     run,

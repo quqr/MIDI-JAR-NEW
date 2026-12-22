@@ -300,6 +300,13 @@
     "unsupported": "Offline video encoding (WebCodecs) is not supported in this browser",
     "error": "Export failed",
     "noContent": "Load a MIDI file in the MIDI panel before exporting video",
+    "zeroDuration": "Nothing to export: the current content duration is 0",
+    "cameraInvalid": "The camera frame is invalid. Adjust the camera area and try again.",
+    "codecUnsupported": "Codec {codec} is unavailable. Try: {options}",
+    "availableCodecs": "Available codecs",
+    "doneWithFile": "Export complete: {file}",
+    "canceled": "Export cancelled",
+    "failedWithReason": "Export failed: {reason}",
     "cameraHint": "Drag the dashed rect on the score to frame the export: edges resize it, drag inside to move it vertically. During export the rect follows the playhead across the whole score."
   },
   "layout": {

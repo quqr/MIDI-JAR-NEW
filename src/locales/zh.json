@@ -300,6 +300,13 @@
     "unsupported": "当前浏览器不支持离线视频编码（WebCodecs），无法导出",
     "error": "导出失败",
     "noContent": "请先在 MIDI 面板加载 MIDI 文件后再导出视频",
+    "zeroDuration": "当前内容时长为 0，无法导出视频",
+    "cameraInvalid": "相机取景框无效，请重新调整取景范围后重试",
+    "codecUnsupported": "编码 {codec} 不可用，可改用：{options}",
+    "availableCodecs": "可用编码",
+    "doneWithFile": "导出完成：{file}",
+    "canceled": "已取消导出",
+    "failedWithReason": "导出失败：{reason}",
     "cameraHint": "在谱面中直接拖动虚线矩形设置导出画面：拖动四边调宽高、拖动内部上下移位置；导出时矩形随播放头水平平移，扫过完整乐谱。"
   },
   "layout": {

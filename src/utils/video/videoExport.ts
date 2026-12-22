@@ -19,6 +19,11 @@ export const VIDEO_CODECS = [
   },
 ] as const;
 export type VideoCodecValue = (typeof VIDEO_CODECS)[number]["value"];
+export const VIDEO_CODEC_LABELS: Record<VideoCodecValue, string> = {
+  avc: "H.264",
+  hevc: "H.265",
+  av1: "AV1",
+};
 export type MuxerVideoCodec = "avc" | "hevc" | "av1";
 export interface VideoCodecSpec {
   encoderCodec: string;

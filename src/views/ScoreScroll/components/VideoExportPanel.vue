@@ -7,6 +7,9 @@
       {{ t("videoExport.unsupported") }}
     </div>
     <template v-else>
+      <p v-if="!hasContent" class="text-sm text-base-content/60">
+        {{ t("videoExport.noContent") }}
+      </p>
       <p class="text-xs leading-5 text-base-content/60">
         {{ t("videoExport.cameraHint") }}
       </p>
@@ -28,6 +31,31 @@
       <p v-else-if="codecProbeDone" class="text-sm text-error">
         {{ t("videoExport.noCodec") }}
       </p>
+      <div
+        v-if="
+          lastBlock?.code === 'codec-unsupported' &&
+          lastBlock.supportedCodecs &&
+          lastBlock.supportedCodecs.length > 0
+        "
+        class="rounded-lg bg-warning/10 px-3 py-2 text-xs space-y-1.5"
+        role="group"
+        :aria-label="t('videoExport.availableCodecs')"
+      >
+        <span class="block text-base-content/70">
+          {{ t("videoExport.availableCodecs") }}
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            v-for="alt in lastBlock.supportedCodecs"
+            :key="alt"
+            type="button"
+            class="btn btn-xs btn-outline"
+            @click="pickCodec(alt)"
+          >
+            {{ VIDEO_CODEC_LABELS[alt] }}
+          </button>
+        </div>
+      </div>
       <SettingsSelect
         :model-value="shortSide"
         :label="t('videoExport.resolution')"
@@ -61,7 +89,6 @@
       <button
         v-if="!isExporting"
         class="btn btn-primary btn-sm"
-        :disabled="supportedCodecOptions.length === 0"
         @click="$emit('start')"
       >
         {{ t("videoExport.start") }}
@@ -90,7 +117,7 @@
         v-if="done"
         class="rounded-lg bg-success/10 px-3 py-2 text-sm text-success"
       >
-        {{ t("videoExport.done") }}
+        {{ t("videoExport.doneWithFile", { file: savedFile ?? "" }) }}
         <template v-if="realtimeFactor !== null">
           （×{{ realtimeFactor.toFixed(1) }} {{ t("videoExport.realtime") }}）
         </template>
@@ -112,6 +139,7 @@ import SettingsSelect from "@/components/Settings/SettingsSelect.vue";
 import SettingsToggle from "@/components/Settings/SettingsToggle.vue";
 import {
   VIDEO_CODECS,
+  VIDEO_CODEC_LABELS,
   VIDEO_FPS,
   VIDEO_RESOLUTIONS,
   type VideoCodecValue,
@@ -126,6 +154,9 @@ const {
   progress,
   error,
   done,
+  savedFile,
+  lastBlock,
+  hasContent,
   codec,
   shortSide,
   fps,
@@ -137,15 +168,15 @@ const {
   webCodecsSupported,
   cancel,
 } = useVideoExport();
-const CODEC_LABELS: Record<VideoCodecValue, string> = {
-  avc: "H.264",
-  hevc: "H.265",
-  av1: "AV1",
-};
+function pickCodec(next: VideoCodecValue) {
+  codec.value = next;
+  lastBlock.value = null;
+  error.value = null;
+}
 const supportedCodecOptions = computed(() =>
   VIDEO_CODECS.filter((c) => codecSupport.value[c.value]).map((c) => ({
     value: c.value,
-    label: CODEC_LABELS[c.value],
+    label: VIDEO_CODEC_LABELS[c.value],
   })),
 );
 const resolutionOptions = VIDEO_RESOLUTIONS.map((r) => ({
