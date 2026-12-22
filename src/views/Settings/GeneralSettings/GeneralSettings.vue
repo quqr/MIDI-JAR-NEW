@@ -10,6 +10,7 @@
         @update="update"
       >
         <SettingsCollapse
+          data-setting-field="theme"
           :title="t('settings.generalSettings.theme')"
           icon="palette"
           :default-open="true"

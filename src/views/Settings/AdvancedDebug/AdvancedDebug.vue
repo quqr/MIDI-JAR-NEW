@@ -1,8 +1,14 @@
 <template>
   <SettingsSection>
     <div class="grid grid-cols-1 gap-4 m-4">
-      <BackupRestoreSection v-model:open="backupOpen" />
-      <CacheManagementSection v-model:open="cacheOpen" />
+      <BackupRestoreSection
+        v-model:open="backupOpen"
+        data-setting-field="backup"
+      />
+      <CacheManagementSection
+        v-model:open="cacheOpen"
+        data-setting-field="cache"
+      />
     </div>
   </SettingsSection>
 </template>

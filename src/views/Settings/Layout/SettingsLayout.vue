@@ -8,8 +8,29 @@
       >
         {{ $t("settings.title") }}
       </div>
+      <div class="flex-none px-2 pb-2 max-sm:hidden">
+        <label
+          class="input input-sm input-bordered flex items-center gap-1.5 w-full rounded-lg bg-base-100"
+        >
+          <Icon
+            name="search"
+            :size="14"
+            class="text-base-content/50 shrink-0"
+            aria-hidden="true"
+          />
+          <input
+            v-model="searchQuery"
+            type="search"
+            class="grow min-w-0"
+            :placeholder="t('settings.searchPlaceholder')"
+            :aria-label="t('settings.searchLabel')"
+            @keydown.esc="clearSearch"
+          />
+        </label>
+      </div>
 
       <ul
+        v-if="!hasSearch"
         class="menu w-full grow gap-1 pt-1 overflow-y-auto overflow-x-clip"
         :aria-label="t('settings.navigation')"
       >
@@ -41,6 +62,34 @@
           </li>
         </template>
       </ul>
+      <div
+        v-else
+        class="flex-1 min-h-0 overflow-y-auto px-2 pb-2"
+        role="list"
+        :aria-label="t('settings.searchResults')"
+      >
+        <p
+          v-if="searchResults.length === 0"
+          class="px-2 py-4 text-sm text-base-content/60"
+        >
+          {{ t("settings.searchEmpty", { query: trimmedQuery }) }}
+        </p>
+        <button
+          v-for="result in searchResults"
+          :key="result.id"
+          type="button"
+          role="listitem"
+          class="w-full text-left rounded-lg px-3 py-2 hover:bg-base-300 focus-visible:bg-base-300 flex flex-col gap-0.5"
+          @click="openSearchResult(result)"
+        >
+          <span class="text-sm font-medium break-words">
+            {{ entryLabel(result) }}
+          </span>
+          <span class="text-xs text-base-content/60 break-words">
+            {{ entryMeta(result) }}
+          </span>
+        </button>
+      </div>
     </aside>
     <div class="flex flex-col flex-1 min-w-0 min-h-0">
       <div class="navbar w-full flex-none min-h-10">
@@ -53,15 +102,17 @@
         <div class="flex-1"></div>
         <button
           class="btn btn-sm btn-ghost gap-1 text-base-content/70 hover:text-error"
-          :aria-label="t('settings.resetCurrent')"
-          :disabled="!currentSettingKey"
+          :aria-label="resetCurrentLabel"
+          :disabled="!currentResetScope"
           :title="
-            !currentSettingKey ? t('settings.resetNotAvailable') : undefined
+            !currentResetScope
+              ? t('settings.resetNotAvailable')
+              : resetCurrentLabel
           "
           @click="handleResetCurrent"
         >
           <Icon name="reset" :size="16" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ t("settings.resetCurrent") }}</span>
+          <span class="hidden sm:inline">{{ resetCurrentLabel }}</span>
         </button>
         <button
           class="btn btn-sm btn-ghost gap-1 text-base-content/70 hover:text-error"
@@ -72,7 +123,10 @@
           <span class="hidden sm:inline">{{ t("settings.resetAll") }}</span>
         </button>
       </div>
-      <div class="flex-1 min-h-0 overflow-y-auto flex flex-col">
+      <div
+        ref="contentRef"
+        class="flex-1 min-h-0 overflow-y-auto flex flex-col"
+      >
         <RouterView />
       </div>
     </div>
@@ -110,37 +164,127 @@ import {
   groupOrder,
   groupLabels,
   settingKeyForRoute,
+  resetScopeForRoute,
+  SETTING_SECTION_LABEL_KEYS,
 } from "./constants";
 import type { SettingsGroup } from "./constants";
+import {
+  searchSettings,
+  settingsEntryDescription,
+  settingsEntryLabel,
+} from "./searchIndex";
+import type { SearchTranslator, SettingsSearchEntry } from "./searchIndex";
 import { useI18n } from "vue-i18n";
-import { useRoute, RouterLink } from "vue-router";
+import { useRoute, useRouter, RouterLink } from "vue-router";
 import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
 import { useWaterfallPianoStore } from "@/views/WaterfallPiano/stores/WaterfallPiano";
-import { ref, computed } from "vue";
+import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
 const route = useRoute();
-const { t } = useI18n();
+const router = useRouter();
+const { t, te } = useI18n();
 const settingsStore = useSettingsStore();
 const themeStore = useThemeStore();
 const WaterfallPianoStore = useWaterfallPianoStore();
 const resetDialog = ref<HTMLDialogElement>();
+const contentRef = ref<HTMLElement | null>(null);
 const resetTarget = ref<"current" | "all">("current");
+const searchQuery = ref("");
+const trimmedQuery = computed(() => searchQuery.value.trim());
+const hasSearch = computed(() => trimmedQuery.value.length > 0);
+const searchTranslator: SearchTranslator = {
+  t: (key: string) => t(key),
+  te: (key: string) => te(key),
+};
+const searchResults = computed(() =>
+  searchSettings(trimmedQuery.value, searchTranslator),
+);
+function entryLabel(entry: SettingsSearchEntry): string {
+  return settingsEntryLabel(entry, searchTranslator);
+}
+function entryMeta(entry: SettingsSearchEntry): string {
+  const pageLabel = t(entry.pageLabelKey);
+  const sectionLabel =
+    entry.sectionLabelKey && te(entry.sectionLabelKey)
+      ? t(entry.sectionLabelKey)
+      : "";
+  const description = settingsEntryDescription(entry, searchTranslator);
+  const parts = [pageLabel];
+  if (sectionLabel && sectionLabel !== pageLabel) parts.push(sectionLabel);
+  if (description) parts.push(description);
+  return parts.join(" · ");
+}
+function clearSearch() {
+  searchQuery.value = "";
+}
+function openSearchResult(entry: SettingsSearchEntry) {
+  searchQuery.value = "";
+  let targetPath = entry.pageTo;
+  if (targetPath === "/settings/chords" && entry.fieldKey) {
+    const firstModuleId = settingsStore.settings.chordDisplay[0]?.id;
+    if (firstModuleId) {
+      targetPath = `/settings/chords/${encodeURIComponent(firstModuleId)}`;
+    }
+  }
+  if (entry.fieldKey) {
+    void router.push({ path: targetPath, query: { field: entry.fieldKey } });
+    void focusField(entry.fieldKey);
+  } else {
+    void router.push(targetPath);
+  }
+}
+let highlightTimer: ReturnType<typeof setTimeout> | null = null;
+let highlightedElement: HTMLElement | null = null;
+function clearHighlight() {
+  if (highlightTimer) {
+    clearTimeout(highlightTimer);
+    highlightTimer = null;
+  }
+  highlightedElement?.classList.remove("settings-field-highlight");
+  highlightedElement = null;
+}
+async function focusField(fieldKey: string): Promise<void> {
+  await nextTick();
+  const container = contentRef.value;
+  if (!container) return;
+  const target = Array.from(
+    container.querySelectorAll<HTMLElement>("[data-setting-field]"),
+  ).find((el) => el.dataset.settingField === fieldKey);
+  if (!target) return;
+  const collapse = target.closest(".collapse");
+  if (collapse && !collapse.classList.contains("collapse-open")) {
+    collapse.querySelector<HTMLElement>(".collapse-title")?.click();
+    await nextTick();
+  }
+  clearHighlight();
+  target.classList.add("settings-field-highlight");
+  highlightedElement = target;
+  target.scrollIntoView?.({ block: "center", behavior: "smooth" });
+  highlightTimer = setTimeout(() => {
+    clearHighlight();
+  }, 2400);
+}
+watch(
+  () => route.query.field,
+  (field) => {
+    if (typeof field === "string" && field) void focusField(field);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(clearHighlight);
 const currentSettingKey = computed(() => settingKeyForRoute(route.path));
+const currentResetScope = computed(() => resetScopeForRoute(route.path));
 const currentSectionLabel = computed(() => {
   const key = currentSettingKey.value;
   if (!key) return t("settings.title");
-  const labelMap: Record<string, string> = {
-    general: t("settings.general"),
-    cursor: t("settings.cursor"),
-    notation: t("settings.musicNotation"),
-    chordDictionary: t("settings.chordDictionary"),
-    chordDisplay: t("settings.chordDisplay"),
-    WaterfallPiano: t("settings.WaterfallPiano"),
-    piano: t("settings.piano"),
-    advancedDebug: t("settings.advancedDebug"),
-  };
-  return labelMap[key] || key;
+  const labelKey = SETTING_SECTION_LABEL_KEYS[key];
+  return labelKey ? t(labelKey) : key;
 });
+const resetCurrentLabel = computed(() =>
+  currentResetScope.value
+    ? t("settings.resetCurrentScope", { section: currentSectionLabel.value })
+    : t("settings.resetCurrent"),
+);
 function getItemsForGroup(group: SettingsGroup) {
   return navItems.filter((item) => item.group === group);
 }
@@ -153,7 +297,7 @@ const resetConfirmMessage = computed(() => {
   });
 });
 function handleResetCurrent() {
-  if (!currentSettingKey.value) return;
+  if (!currentResetScope.value) return;
   resetTarget.value = "current";
   resetDialog.value?.showModal();
 }
@@ -169,13 +313,13 @@ function confirmReset() {
     settingsStore.resetSettings();
     WaterfallPianoStore.resetSettings();
     themeStore.setTheme("light");
-  } else if (
-    currentSettingKey.value === "WaterfallPiano" ||
-    currentSettingKey.value === "advancedDebug"
-  ) {
-    WaterfallPianoStore.resetSettings();
-  } else if (currentSettingKey.value) {
-    settingsStore.resetSetting(currentSettingKey.value as any);
+  } else {
+    const scope = currentResetScope.value;
+    if (scope?.kind === "waterfall") {
+      WaterfallPianoStore.resetSettings();
+    } else if (scope?.kind === "settings") {
+      settingsStore.resetSetting(scope.key);
+    }
   }
   closeDialog();
 }
@@ -190,3 +334,14 @@ function isActive(to: string): boolean {
   return route.path.startsWith(to);
 }
 </script>
+<style scoped>
+:deep(.settings-field-highlight) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 0.75rem;
+  background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  transition:
+    outline-color 0.2s ease,
+    background-color 0.2s ease;
+}
+</style>

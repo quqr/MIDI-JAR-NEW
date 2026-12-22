@@ -14,11 +14,13 @@
       <div
         v-if="field.control === 'heading'"
         class="divider text-xs text-base-content/70"
+        :data-setting-field="field.key"
       >
         {{ headingLabel(field) }}
       </div>
       <SettingsToggle
         v-else-if="field.control === 'toggle'"
+        :data-setting-field="field.key"
         :model-value="booleanValue(field)"
         :label="label(field)"
         :description="description(field)"
@@ -27,6 +29,7 @@
       />
       <SettingsRange
         v-else-if="field.control === 'range'"
+        :data-setting-field="field.key"
         :model-value="numberValue(field)"
         :label="label(field)"
         :description="description(field)"
@@ -38,6 +41,7 @@
       />
       <SettingsColorPicker
         v-else-if="field.control === 'color'"
+        :data-setting-field="field.key"
         :model-value="stringValue(field)"
         :label="label(field)"
         :description="description(field)"
@@ -47,6 +51,7 @@
       <template v-else-if="field.control === 'themeAwareColor'">
         <SettingsColorPicker
           v-if="isCustomColorSource(field)"
+          :data-setting-field="field.key"
           :model-value="stringValue(field)"
           :label="label(field)"
           :description="description(field)"
@@ -55,6 +60,7 @@
         />
         <SettingsThemeColorPicker
           v-else
+          :data-setting-field="field.key"
           :model-value="stringValue(field)"
           :label="themeAwareThemeLabel(field)"
           :disabled="isDisabled(field)"
@@ -63,6 +69,7 @@
       </template>
       <SettingsDualRange
         v-else-if="field.control === 'dualRange'"
+        :data-setting-field="field.key"
         :label="label(field)"
         :description="description(field)"
         :options="optionsOf(field)"
@@ -79,6 +86,7 @@
       />
       <SettingsSelect
         v-else-if="field.control === 'select'"
+        :data-setting-field="field.key"
         :model-value="(getPathValue(model, field.key) as string | number) ?? ''"
         :label="label(field)"
         :description="description(field)"
@@ -88,6 +96,7 @@
       />
       <SettingsRadioGroup
         v-else-if="field.control === 'radio'"
+        :data-setting-field="field.key"
         :model-value="(getPathValue(model, field.key) as string | number) ?? ''"
         :label="label(field)"
         :description="description(field)"
@@ -97,6 +106,7 @@
       />
       <SettingsTextInput
         v-else-if="field.control === 'textInput'"
+        :data-setting-field="field.key"
         :model-value="(getPathValue(model, field.key) as string) ?? ''"
         :label="label(field)"
         :description="description(field)"

@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/Icon/types";
+import type { Settings } from "@/types";
 export type { IconName };
 export interface NavItem {
   icon: IconName;
@@ -86,13 +87,31 @@ export const groupOrder: SettingsGroup[] = ["general", "display", "advanced"];
 
 const ROUTE_TO_SETTING_KEY: Record<string, string> = {
   "/settings/general": "general",
+  "/settings/routing": "routing",
   "/settings/cursor": "cursor",
+  "/settings/magic": "magic",
   "/settings/notation": "notation",
   "/settings/chords": "chordDisplay",
   "/settings/chord-dictionary": "chordDictionary",
   "/settings/waterfall-piano": "WaterfallPiano",
   "/settings/piano": "piano",
+  "/settings/debug": "debug",
   "/settings/advanced-debug": "advancedDebug",
+};
+
+/** 设置分组 key → 界面显示用的 i18n label key */
+export const SETTING_SECTION_LABEL_KEYS: Record<string, string> = {
+  general: "settings.general",
+  routing: "settings.routing",
+  cursor: "settings.cursor",
+  magic: "settings.magic",
+  notation: "settings.musicNotation",
+  chordDisplay: "settings.chordDisplay",
+  chordDictionary: "settings.chordDictionary",
+  WaterfallPiano: "settings.WaterfallPiano",
+  piano: "settings.piano",
+  debug: "settings.debugger",
+  advancedDebug: "settings.advancedDebug",
 };
 
 /** 将设置子路由归一到 settingsStore.resetSetting 使用的设置分组 key。 */
@@ -101,4 +120,29 @@ export function settingKeyForRoute(path: string): string {
     if (path === routePath || path.startsWith(`${routePath}/`)) return key;
   }
   return "";
+}
+
+export type SettingsResetScope =
+  | { kind: "settings"; key: keyof Settings }
+  | { kind: "waterfall" };
+
+/** 各设置页可重置的统一 key；没有可重置设置的分组（路由/调试器/高级调试）返回 null。 */
+const RESETTABLE_SETTING_KEYS: ReadonlySet<string> = new Set([
+  "general",
+  "cursor",
+  "magic",
+  "notation",
+  "chordDisplay",
+  "chordDictionary",
+  "piano",
+]);
+
+export function resetScopeForRoute(path: string): SettingsResetScope | null {
+  const key = settingKeyForRoute(path);
+  if (!key) return null;
+  if (key === "WaterfallPiano") return { kind: "waterfall" };
+  if (RESETTABLE_SETTING_KEYS.has(key)) {
+    return { kind: "settings", key: key as keyof Settings };
+  }
+  return null;
 }

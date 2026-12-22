@@ -12,7 +12,10 @@
         :section-id="`waterfall-${layer.id}`"
         @update="(key, value) => updateLayer(layer, key, value)"
       >
-        <BackgroundImageSetting v-if="layer.id === 'background'" />
+        <BackgroundImageSetting
+          v-if="layer.id === 'background'"
+          data-setting-field="backgroundImage"
+        />
       </SettingsFieldGroup>
     </div>
   </SettingsSection>

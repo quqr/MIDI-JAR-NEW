@@ -227,6 +227,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "padding",
       control: "range",
+      labelKey: "auraPadding",
       min: 0,
       max: 30,
       step: 1,
@@ -241,6 +242,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "innerBlur",
       control: "range",
+      labelKey: "auraInnerBlur",
       min: 0,
       max: 100,
       step: 1,
@@ -249,6 +251,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "innerOpacity",
       control: "range",
+      labelKey: "auraInnerOpacity",
       min: 0,
       max: 100,
       step: 1,
@@ -257,6 +260,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "outerBlur",
       control: "range",
+      labelKey: "auraOuterBlur",
       min: 0,
       max: 100,
       step: 1,
@@ -265,6 +269,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "outerOpacity",
       control: "range",
+      labelKey: "auraOuterOpacity",
       min: 0,
       max: 100,
       step: 1,
@@ -279,6 +284,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "duration",
       control: "range",
+      labelKey: "auraDuration",
       min: 0,
       max: 60,
       step: 1,
@@ -293,6 +299,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "glowPeakOpacity",
       control: "range",
+      labelKey: "auraGlowPeakOpacity",
       min: 0,
       max: 100,
       step: 1,
@@ -301,6 +308,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "glowPeakBlur",
       control: "range",
+      labelKey: "auraGlowPeakBlur",
       min: 0,
       max: 100,
       step: 1,
@@ -309,6 +317,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "glowAfterPeakOpacity",
       control: "range",
+      labelKey: "auraGlowAfterPeakOpacity",
       min: 0,
       max: 100,
       step: 1,
@@ -317,6 +326,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "glowAfterPeakBlur",
       control: "range",
+      labelKey: "auraGlowAfterPeakBlur",
       min: 0,
       max: 100,
       step: 1,
@@ -331,6 +341,7 @@ export const auraGroup: SettingsGroupSchema = {
     {
       key: "primaryColor",
       control: "color",
+      labelKey: "auraPrimaryColor",
       fallback: "#6366f1",
       visibleWhen: auraStyleIs("custom"),
     },
@@ -619,6 +630,7 @@ export const keyboardGroup: SettingsGroupSchema = {
     {
       key: "range",
       control: "select",
+      labelKey: "keyRange",
       optionsKey: "WaterfallPiano.keyRangeOptions",
     },
     {
