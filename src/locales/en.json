@@ -1327,7 +1327,7 @@
       "cacheStorage": "CacheStorage",
       "total": "Total",
       "clearAll": "Clear all caches",
-      "note": "Clears local data except settings and theme, and removes this project's CacheStorage; affected data will be regenerated."
+      "note": "Clears only rebuildable local caches (window state, routing viewport/node positions, recent colors, legacy sampler data) and removes this project's CacheStorage; settings, learning progress, routes, VST paths and sessions are kept."
     }
   },
   "score3d": {

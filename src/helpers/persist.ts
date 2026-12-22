@@ -1,5 +1,6 @@
 import { isObject, mergeDeep } from "@/helpers/object";
 import { debounce } from "@/helpers/debounce";
+import { assertRegistryVersion } from "@/helpers/persistenceRegistry";
 import { createLogger } from "@/utils/logger";
 
 const logger = createLogger("Persist");
@@ -52,6 +53,36 @@ function isEnvelope(raw: unknown): raw is PersistEnvelope<unknown> {
   return isObject(raw) && typeof raw.v === "number" && "data" in raw;
 }
 
+type FlushHandler = () => void;
+
+/**
+ * 所有 createPersisted 实例的立即落盘入口（按 key 去重，key 唯一）。
+ * 统一 flush 事件（visibilitychange: hidden / pagehide / beforeunload / Tauri 退出）
+ * 通过 flushAllPersisted() 触发这里，避免各 store 各自挂监听。
+ */
+const flushHandlers = new Map<string, FlushHandler>();
+
+/** 立即 flush 全部仍带防抖待写的持久化键（同步写 localStorage） */
+export function flushAllPersisted(): void {
+  for (const [key, flush] of flushHandlers) {
+    try {
+      flush();
+    } catch (e) {
+      logger.warn(`flush ${key} 失败: ${String(e)}`);
+    }
+  }
+}
+
+/** 当前登记了 flush 的键（测试与诊断用） */
+export function getRegisteredFlushKeys(): string[] {
+  return [...flushHandlers.keys()];
+}
+
+/** 仅供测试重置登记表，避免跨用例残留 */
+export function resetFlushRegistryForTest(): void {
+  flushHandlers.clear();
+}
+
 export function createPersisted<T>(options: PersistOptions<T>): Persisted<T> {
   const {
     key,
@@ -61,6 +92,8 @@ export function createPersisted<T>(options: PersistOptions<T>): Persisted<T> {
     migrations,
     debounceMs = 300,
   } = options;
+
+  assertRegistryVersion(key, version);
 
   const merge: (defaultsValue: T, data: unknown) => T =
     options.merge ??
@@ -147,6 +180,8 @@ export function createPersisted<T>(options: PersistOptions<T>): Persisted<T> {
     debouncedWrite.cancel();
     if (pending !== null) write(pending);
   }
+
+  flushHandlers.set(key, flush);
 
   return { key, version, load, save, flush };
 }

@@ -1327,7 +1327,7 @@
       "cacheStorage": "CacheStorage",
       "total": "总计",
       "clearAll": "清除全部缓存",
-      "note": "将清除设置和主题之外的本地数据，并删除本项目 CacheStorage；清除后相关数据需要重新生成。"
+      "note": "只清除可重建的本地缓存（窗口状态、路由视口/节点位置、颜色最近项、旧版采样器遗留数据），并删除本项目 CacheStorage；设置、学习进度、路由、VST 路径与会话等数据会保留。"
     }
   },
   "score3d": {
