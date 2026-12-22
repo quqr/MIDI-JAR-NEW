@@ -31,7 +31,7 @@ describe("WaterfallNavbarControls 响应式布局契约", () => {
   it("全部按钮 shrink-0：进度收缩前按钮永不换行/挤压", () => {
     const w = mountControls({ duration: 120 });
     const buttons = w.findAll("button");
-    expect(buttons.length).toBe(4); // 播放/停止/录制/合并面板（ADR 0025）
+    expect(buttons.length).toBe(5); // 播放/停止/录制/合并面板/沉浸模式（ADR 0025）
     for (const b of buttons) {
       expect(
         b.classes(),
@@ -133,5 +133,12 @@ describe("WaterfallNavbarControls 交互", () => {
     expect(
       w.find('input[type="range"]').attributes("disabled"),
     ).toBeUndefined();
+  });
+  it("点击沉浸模式按钮 emit toggle-immersive，不再依赖 Tab 键", async () => {
+    const w = mountControls();
+    const immersiveBtn = w.findAll("button")[4];
+    expect(immersiveBtn.attributes("aria-pressed")).toBe("false");
+    await immersiveBtn.trigger("click");
+    expect(w.emitted("toggle-immersive")).toHaveLength(1);
   });
 });

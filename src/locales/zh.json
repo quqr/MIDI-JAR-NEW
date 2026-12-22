@@ -1108,7 +1108,9 @@
   "WaterfallPiano": {
     "title": "瀑布流钢琴",
     "settings": "瀑布流钢琴设置",
-    "uiHiddenHint": "按 Tab 显示界面",
+    "uiHiddenHint": "按 Alt+I 或点击右上角按钮显示界面",
+    "enterImmersive": "进入沉浸模式（Alt+I）",
+    "exitImmersive": "退出沉浸模式（Alt+I）",
     "exportingHint": "导出中，预览与播放已暂停以全力导出",
     "transport": {
       "play": "播放",

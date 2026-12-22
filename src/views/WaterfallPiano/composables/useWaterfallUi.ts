@@ -2,6 +2,18 @@ import { ref, computed, onMounted } from "vue";
 import type { PlayerState } from "../state/PlayerStateMachine";
 import type { PlayerStateMachine } from "../state/PlayerStateMachine";
 export type WaterfallPanelTab = "library" | "settings";
+
+/** 沉浸模式快捷键：Alt+I；不再占用 Tab，避免破坏键盘焦点遍历。 */
+export function isImmersiveShortcut(
+  e: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "metaKey" | "code" | "key">,
+): boolean {
+  return (
+    e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    (e.code === "KeyI" || e.key.toLowerCase() === "i")
+  );
+}
 export function useWaterfallUi(stateMachine: PlayerStateMachine) {
   const playerState = ref<PlayerState>(stateMachine.getState());
   const panelOpen = ref(false);

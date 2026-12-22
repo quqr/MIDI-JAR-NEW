@@ -81,6 +81,16 @@
     >
       <Icon name="layout" :size="14" aria-hidden="true" />
     </button>
+
+    <button
+      class="btn btn-sm btn-circle btn-ghost shrink-0"
+      :title="t('WaterfallPiano.enterImmersive')"
+      :aria-label="t('WaterfallPiano.enterImmersive')"
+      aria-pressed="false"
+      @click="$emit('toggle-immersive')"
+    >
+      <Icon name="hidden" :size="14" aria-hidden="true" />
+    </button>
   </div>
 </template>
 <script setup lang="ts">
@@ -103,6 +113,7 @@ const emit = defineEmits<{
   (e: "seek", seconds: number): void;
   (e: "toggle-record"): void;
   (e: "toggle-panel"): void;
+  (e: "toggle-immersive"): void;
 }>();
 const { t } = useI18n();
 function formatTime(seconds: number): string {

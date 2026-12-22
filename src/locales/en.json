@@ -1108,7 +1108,9 @@
   "WaterfallPiano": {
     "title": "Waterfall Piano",
     "settings": "Waterfall Piano Settings",
-    "uiHiddenHint": "Press Tab to show UI",
+    "uiHiddenHint": "Press Alt+I or use the top-right button to show UI",
+    "enterImmersive": "Enter immersive mode (Alt+I)",
+    "exitImmersive": "Exit immersive mode (Alt+I)",
     "exportingHint": "Exporting — preview and playback paused for full speed",
     "transport": {
       "play": "Play",

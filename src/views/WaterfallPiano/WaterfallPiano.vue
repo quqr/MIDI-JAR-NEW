@@ -18,6 +18,7 @@
 
     <Teleport defer to="#app-navbar-page-zone">
       <WaterfallNavbarControls
+        v-if="!ui.uiHidden.value"
         :current-time="midi.currentTime.value"
         :duration="midi.duration.value"
         :is-playing="ui.isPlaying.value"
@@ -32,10 +33,12 @@
         @seek="midi.onSeek"
         @toggle-record="midi.onToggleRecord"
         @toggle-panel="ui.togglePanel"
+        @toggle-immersive="toggleImmersive"
       />
     </Teleport>
 
     <WaterfallSidePanel
+      v-if="!ui.uiHidden.value"
       v-model="ui.panelOpen.value"
       v-model:tab="ui.panelTab.value"
       :mode="engine.mode.value"
@@ -67,6 +70,18 @@
         {{ t("WaterfallPiano.uiHiddenHint") }}
       </div>
     </transition>
+
+    <button
+      v-if="ui.uiHidden.value"
+      type="button"
+      class="btn btn-sm btn-circle absolute top-3 right-3 z-30"
+      :title="t('WaterfallPiano.exitImmersive')"
+      :aria-label="t('WaterfallPiano.exitImmersive')"
+      aria-pressed="true"
+      @click="setImmersive(false)"
+    >
+      <Icon name="visible" :size="16" aria-hidden="true" />
+    </button>
 
     <VideoExportOverlay
       :open="videoExport.isExporting.value"
@@ -105,6 +120,7 @@ import { defineAsyncComponent, ref, watch, toRaw, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/Icon/Icon.vue";
 import VideoExportOverlay from "@/components/common/VideoExportOverlay.vue";
+import { isTextEntryTarget } from "@/shared/keyboard";
 // 渲染引擎（pixi）体积大：异步组件让页面壳先渲染，引擎再按需加载
 const WaterfallCanvas = defineAsyncComponent(
   () => import("./components/WaterfallCanvas.vue"),
@@ -113,7 +129,10 @@ import WaterfallNavbarControls from "./components/WaterfallNavbarControls.vue";
 import WaterfallSidePanel from "./components/WaterfallSidePanel.vue";
 import { useWaterfallPianoStore } from "./stores/WaterfallPiano";
 import { PlayerStateMachine } from "./state/PlayerStateMachine";
-import { useWaterfallUi } from "./composables/useWaterfallUi";
+import {
+  useWaterfallUi,
+  isImmersiveShortcut,
+} from "./composables/useWaterfallUi";
 import { useWaterfallEngine } from "./composables/useWaterfallEngine";
 import { useWaterfallMidi } from "./composables/useWaterfallMidi";
 import { useWaterfallVideoExport } from "./composables/useWaterfallVideoExport";
@@ -173,21 +192,20 @@ videoExport.bindExportSuspender({
     engine.engineRef.value?.resumeRendering();
   },
 });
-function onGlobalKeyDown(e: KeyboardEvent): void {
-  if (e.key !== "Tab") return;
-  const target = e.target;
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  ) {
-    return;
-  }
-  e.preventDefault();
-  ui.uiHidden.value = !ui.uiHidden.value;
-  if (ui.uiHidden.value) {
+function setImmersive(hidden: boolean): void {
+  ui.uiHidden.value = hidden;
+  if (hidden) {
     ui.panelOpen.value = false;
   }
+}
+function toggleImmersive(): void {
+  setImmersive(!ui.uiHidden.value);
+}
+function onGlobalKeyDown(e: KeyboardEvent): void {
+  if (!isImmersiveShortcut(e)) return;
+  if (isTextEntryTarget(e.target)) return;
+  e.preventDefault();
+  toggleImmersive();
 }
 window.addEventListener("keydown", onGlobalKeyDown);
 onUnmounted(() => {
