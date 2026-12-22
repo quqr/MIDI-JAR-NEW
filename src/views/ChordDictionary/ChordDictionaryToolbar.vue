@@ -5,7 +5,7 @@
     <div class="flex items-center gap-2">
       <button
         v-if="showDrawerToggle"
-        class="btn btn-sm btn-ghost btn-square lg:hidden"
+        class="btn btn-sm btn-ghost btn-square xl:hidden"
         :aria-label="t('common.openSidebar')"
         @click="$emit('toggleDrawer')"
       >
