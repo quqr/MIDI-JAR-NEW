@@ -1456,6 +1456,7 @@
     "skipTimedOut": "扫描超时，已跳过",
     "skipFailed": "扫描失败，已跳过",
     "crashed": "插件已崩溃，请重新加载",
+    "loadFailed": "插件加载失败",
     "reload": "重新加载",
     "globalErrorTooltip": "音源引擎错误：{message}",
     "title": "VST 插件",

@@ -1456,6 +1456,7 @@
     "skipTimedOut": "Scan timed out, skipped",
     "skipFailed": "Scan failed, skipped",
     "crashed": "The plugin has crashed. Please reload it.",
+    "loadFailed": "Plugin failed to load",
     "reload": "Reload",
     "globalErrorTooltip": "Tone engine error: {message}",
     "title": "VST Plugins",
