@@ -166,8 +166,12 @@ onBeforeUnmount(() => {
             />
             <circle
               v-if="seg.accent === 'silent'"
-              :cx="polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).x"
-              :cy="polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).y"
+              :cx="
+                polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).x
+              "
+              :cy="
+                polar((seg.index + 0.5) * segmentAngle, RADIUS - STROKE / 2).y
+              "
               r="4"
               fill="none"
               class="stroke-base-content/40"

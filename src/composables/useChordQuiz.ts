@@ -138,7 +138,8 @@ export function useChordQuiz() {
   function startSession(overrides?: Partial<QuizSettings>) {
     if (overrides) settings.value = { ...settings.value, ...overrides };
     const mode = settings.value.mode;
-    const unlimited = isDrillMode(mode) && settings.value.questionCount === "unlimited";
+    const unlimited =
+      isDrillMode(mode) && settings.value.questionCount === "unlimited";
     const rawCount = settings.value.questionCount;
     const count =
       rawCount === "unlimited" && !isDrillMode(mode) ? 20 : rawCount;

@@ -66,7 +66,8 @@ export function parseSnapshot(text: string): SnapshotParseResult {
     return { ok: false, error: { reason: "session", issues: ["root"] } };
 
   const migrated = migrateSessionData(candidate.session);
-  if (!migrated) return { ok: false, error: { reason: "session", issues: ["root"] } };
+  if (!migrated)
+    return { ok: false, error: { reason: "session", issues: ["root"] } };
   const issues = validateSession(migrated);
   if (issues.length > 0)
     return {

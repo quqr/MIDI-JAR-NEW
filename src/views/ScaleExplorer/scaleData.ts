@@ -27,8 +27,18 @@ export const SCALE_GROUPS: ScaleGroup[] = [
     zh: "大小调",
     en: "Major / Minor",
     scales: [
-      { id: "naturalMajor", zh: "自然大调", en: "Natural Major", tonal: "major" },
-      { id: "naturalMinor", zh: "自然小调", en: "Natural Minor", tonal: "minor" },
+      {
+        id: "naturalMajor",
+        zh: "自然大调",
+        en: "Natural Major",
+        tonal: "major",
+      },
+      {
+        id: "naturalMinor",
+        zh: "自然小调",
+        en: "Natural Minor",
+        tonal: "minor",
+      },
       {
         id: "harmonicMajor",
         zh: "和声大调",
@@ -70,7 +80,12 @@ export const SCALE_GROUPS: ScaleGroup[] = [
         en: "Mixolydian",
         tonal: "mixolydian",
       },
-      { id: "aeolian", zh: "爱奥尼亚（自然小调）", en: "Aeolian", tonal: "minor" },
+      {
+        id: "aeolian",
+        zh: "爱奥尼亚（自然小调）",
+        en: "Aeolian",
+        tonal: "minor",
+      },
       { id: "locrian", zh: "洛克里亚", en: "Locrian", tonal: "locrian" },
     ],
   },
@@ -128,7 +143,12 @@ export const SCALE_GROUPS: ScaleGroup[] = [
     zh: "旋律小调系",
     en: "Melodic Minor Modes",
     scales: [
-      { id: "jazzMinor", zh: "爵士小调", en: "Jazz Minor", tonal: "melodic minor" },
+      {
+        id: "jazzMinor",
+        zh: "爵士小调",
+        en: "Jazz Minor",
+        tonal: "melodic minor",
+      },
       {
         id: "dorianFlat9",
         zh: "多利亚 ♭9",
@@ -208,7 +228,12 @@ export const SCALE_GROUPS: ScaleGroup[] = [
         en: "Japanese Hirajoshi",
         intervals: ["1P", "2m", "4P", "5P", "7m"],
       },
-      { id: "insen", zh: "日本律音阶", en: "In-sen", intervals: ["1P", "2m", "4P", "5P", "7m"] },
+      {
+        id: "insen",
+        zh: "日本律音阶",
+        en: "In-sen",
+        intervals: ["1P", "2m", "4P", "5P", "7m"],
+      },
     ],
   },
   {
@@ -305,7 +330,12 @@ export const SCALE_GROUPS: ScaleGroup[] = [
     zh: "对称音阶",
     en: "Symmetric",
     scales: [
-      { id: "wholeTone", zh: "全音音阶", en: "Whole Tone", tonal: "whole tone" },
+      {
+        id: "wholeTone",
+        zh: "全音音阶",
+        en: "Whole Tone",
+        tonal: "whole tone",
+      },
       {
         id: "diminishedWholeHalf",
         zh: "全-半减音阶",

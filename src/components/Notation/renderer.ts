@@ -21,11 +21,7 @@ type RenderStaveOptions = {
   keySignatureText?: string;
 };
 function createAndDrawStave(context: any, options: RenderStaveOptions): Stave {
-  const {
-    Stave: VexStave,
-    BarlineType,
-    StaveModifierPosition,
-  } = getVexFlow();
+  const { Stave: VexStave, BarlineType, StaveModifierPosition } = getVexFlow();
   const stave = new VexStave(options.x, options.y, options.width);
   if (options.display.clef) {
     stave.addClef(options.clef);
@@ -72,7 +68,13 @@ function renderNotesToStave(options: RenderNotesOptions): void {
   } = options;
   if (!notes.length) return;
   const { Accidental, Formatter } = getVexFlow();
-  const voice = getVoice(notes, clef, filterClef, style.noteDuration, sequential);
+  const voice = getVoice(
+    notes,
+    clef,
+    filterClef,
+    style.noteDuration,
+    sequential,
+  );
   if (!voice) return;
   Accidental.applyAccidentals([voice], keySignatureTonic);
   applyNoteColor(voice, style.noteColor);

@@ -101,10 +101,7 @@ export function renderVideoFromFrames(
         ? { hardwareAcceleration: spec.hardwareAcceleration }
         : {}),
     });
-    const keyframeEvery = Math.max(
-      1,
-      Math.round(fps * KEYFRAME_INTERVAL_SEC),
-    );
+    const keyframeEvery = Math.max(1, Math.round(fps * KEYFRAME_INTERVAL_SEC));
     const timestampUs = 1e6 / fps;
     let lastYieldAt = performance.now();
     try {

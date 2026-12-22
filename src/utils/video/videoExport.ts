@@ -91,7 +91,14 @@ export async function selectEncoderSpecs(
   for (const hw of HW_LADDER) {
     for (const encoderCodec of spec.encoderCandidates) {
       if (
-        await probeEncoderConfig(encoderCodec, hw, width, height, bitrate, framerate)
+        await probeEncoderConfig(
+          encoderCodec,
+          hw,
+          width,
+          height,
+          bitrate,
+          framerate,
+        )
       ) {
         specs.push({
           encoderCodec,

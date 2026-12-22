@@ -15,7 +15,11 @@ export interface PickerState {
 }
 
 export function createPickerState(): PickerState {
-  return { usedKeys: new Set(), rootCounts: {}, kindCounts: { notes: 0, omit: 0, avoid: 0 } };
+  return {
+    usedKeys: new Set(),
+    rootCounts: {},
+    kindCounts: { notes: 0, omit: 0, avoid: 0 },
+  };
 }
 
 /** 同族且音级集合对称差 <= 2（即只差 1 个音）的兄弟类型 */
@@ -151,13 +155,20 @@ export function pickDrillSpec(options: PickOptions): PickedDrillSpec | null {
   const types = typesFor(poolDifficulty ?? difficulty);
   if (!types.length) return null;
 
-  const drill: DrillKind = forceDrill ?? (mode === "smart" ? chooseDrillKind(progress, types, rng) : mode);
+  const drill: DrillKind =
+    forceDrill ??
+    (mode === "smart" ? chooseDrillKind(progress, types, rng) : mode);
   const candidates: Candidate[] = [];
 
   if (drill === "notes") {
     for (const root of NOTE_NAMES) {
       for (const chordType of types) {
-        candidates.push({ key: `${root}:${chordType}`, root, chordType, weight: 0 });
+        candidates.push({
+          key: `${root}:${chordType}`,
+          root,
+          chordType,
+          weight: 0,
+        });
       }
     }
   } else {
@@ -191,7 +202,8 @@ export function pickDrillSpec(options: PickOptions): PickedDrillSpec | null {
     state.rootCounts[chosen.root] = (state.rootCounts[chosen.root] ?? 0) + 1;
   }
   const randomRoot =
-    NOTE_NAMES[Math.floor(rng() * NOTE_NAMES.length) % NOTE_NAMES.length] ?? "C";
+    NOTE_NAMES[Math.floor(rng() * NOTE_NAMES.length) % NOTE_NAMES.length] ??
+    "C";
   return {
     drill,
     root: chosen.root ?? randomRoot,

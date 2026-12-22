@@ -16,10 +16,7 @@ describe("scaleData", () => {
       const type = scaleTypeName(entry);
       const scale = Scale.get(`C ${type}`);
       const intervals = ScaleType.get(type).intervals;
-      expect(
-        intervals.length,
-        `${entry.id}: 无音程定义`,
-      ).toBeGreaterThan(0);
+      expect(intervals.length, `${entry.id}: 无音程定义`).toBeGreaterThan(0);
       expect(scale.empty, `${entry.id}: Scale.get 为空`).toBe(false);
       expect(scale.notes.length, `${entry.id}: 音符为空`).toBeGreaterThan(0);
       expect(scale.notes.length, `${entry.id}: 音符数与音程数不一致`).toBe(

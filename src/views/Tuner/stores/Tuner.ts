@@ -8,7 +8,10 @@ function loadA4(): number {
   try {
     const raw = localStorage.getItem(TUNER_STORAGE_KEY);
     if (!raw) return A4_DEFAULT;
-    const parsed = JSON.parse(raw) as { version?: number; a4Frequency?: unknown };
+    const parsed = JSON.parse(raw) as {
+      version?: number;
+      a4Frequency?: unknown;
+    };
     if (parsed.version !== TUNER_SETTINGS_VERSION) return A4_DEFAULT;
     return clampA4(Number(parsed.a4Frequency));
   } catch {

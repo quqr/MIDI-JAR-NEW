@@ -17,8 +17,7 @@ function guessMobileFromUserAgent(): boolean {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent;
   const classic =
-    /Android|iPhone|iPod|Mobile|Windows Phone/i.test(ua) ||
-    /^iPad/i.test(ua);
+    /Android|iPhone|iPod|Mobile|Windows Phone/i.test(ua) || /^iPad/i.test(ua);
   // iPadOS 13+ 桌面模式 UA 与 macOS 相同，靠触点数区分
   const iPadAsMac =
     /Macintosh/i.test(ua) &&

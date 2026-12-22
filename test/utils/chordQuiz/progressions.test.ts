@@ -158,8 +158,12 @@ describe("难度与 level 筛选", () => {
   it("专家档默认排长题，includeLong 后才加入", () => {
     expect(candidatesFor("mix", "expert")).toHaveLength(56);
     expect(candidatesFor("blues", "expert")).toHaveLength(8);
-    expect(candidatesFor("mix", "expert", { includeLong: true })).toHaveLength(60);
-    expect(candidatesFor("blues", "expert", { includeLong: true })).toHaveLength(12);
+    expect(candidatesFor("mix", "expert", { includeLong: true })).toHaveLength(
+      60,
+    );
+    expect(
+      candidatesFor("blues", "expert", { includeLong: true }),
+    ).toHaveLength(12);
     for (const entry of candidatesFor("mix", "expert")) {
       expect(entry.long, entry.id).toBeUndefined();
     }

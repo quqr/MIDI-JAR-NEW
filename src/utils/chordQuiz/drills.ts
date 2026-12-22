@@ -11,9 +11,19 @@ import {
 } from "./catalog";
 import { pitchClassOf } from "@/components/PianoKeyboard/utils";
 import { pitchClassesOf } from "./judge";
-import { pitchClassesForDegrees, resolveChordRule, type ResolvedChordRule } from "./chordRules";
+import {
+  pitchClassesForDegrees,
+  resolveChordRule,
+  type ResolvedChordRule,
+} from "./chordRules";
 import { getDifficultyTypes } from "./difficulties";
-import { buildPlayMidi, buildSymbol, getChordNoteNames, pickRoot, type Rng } from "./generator";
+import {
+  buildPlayMidi,
+  buildSymbol,
+  getChordNoteNames,
+  pickRoot,
+  type Rng,
+} from "./generator";
 
 /** 流畅度阈值：notes = 1200 + 450×构成音数；omit = 1500 + 400×非根音数；avoid 固定 2200 */
 export const NOTES_FAST_BASE = 1200;
@@ -64,10 +74,7 @@ function pick<T>(list: readonly T[], rng: Rng): T | undefined {
   return list[Math.floor(rng() * list.length)];
 }
 
-function buildCore(
-  root: string,
-  chordType: string,
-): DrillCore | null {
+function buildCore(root: string, chordType: string): DrillCore | null {
   const entry = getCatalogEntry(chordType);
   const rule = resolveChordRule(chordType);
   const rootPc = pitchClassOf(root);
@@ -87,10 +94,7 @@ function buildCore(
   };
 }
 
-function pickCore(
-  options: DrillGenerateOptions,
-  rng: Rng,
-): DrillCore | null {
+function pickCore(options: DrillGenerateOptions, rng: Rng): DrillCore | null {
   const root = options.root ?? pickRoot(rng);
   let chordType = options.chordType;
   if (!chordType) {

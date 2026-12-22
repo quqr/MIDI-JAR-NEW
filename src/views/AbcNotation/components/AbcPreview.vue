@@ -69,10 +69,7 @@ onMounted(() => {
       <div v-if="isEmpty" class="py-8 text-center text-base-content/50">
         {{ t("abcNotation.preview.empty") }}
       </div>
-      <div
-        v-else-if="failed"
-        class="alert alert-warning"
-      >
+      <div v-else-if="failed" class="alert alert-warning">
         {{ t("abcNotation.preview.renderFailed") }}
       </div>
       <div v-else-if="loading" class="py-8 text-center text-base-content/50">

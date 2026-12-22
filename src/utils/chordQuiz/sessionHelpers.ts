@@ -53,7 +53,9 @@ function emptySlice(): DrillSlice {
   return { total: 0, answered: 0, exact: 0, fast: 0, timeMs: 0 };
 }
 
-export function isDrillQuestion(question: QuizQuestion): question is DrillQuestion {
+export function isDrillQuestion(
+  question: QuizQuestion,
+): question is DrillQuestion {
   return (
     question.kind === "notes" ||
     question.kind === "omit" ||
@@ -68,7 +70,10 @@ export function isDrillMode(mode: string): boolean {
 }
 
 /** 对称差：用于错题本记录多选/漏选的音级 */
-export function symmetricDiff(a: readonly number[], b: readonly number[]): number[] {
+export function symmetricDiff(
+  a: readonly number[],
+  b: readonly number[],
+): number[] {
   const setA = new Set(a);
   const setB = new Set(b);
   return [...new Set([...a, ...b])]

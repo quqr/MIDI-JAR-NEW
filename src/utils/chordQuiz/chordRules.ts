@@ -8,7 +8,7 @@ export const DEGREE_SEMITONE: Record<string, number> = {
   b3: 3,
   "3": 4,
   "4": 5,
-  "b5": 6,
+  b5: 6,
   "5": 7,
   "#5": 8,
   "6": 9,
@@ -51,27 +51,82 @@ export const CHORD_RULES: Record<string, ChordRule> = {
   sus2: { keep: ["2"], omit: ["5"], avoid: ["3"], avoidReason: "NO_THIRD" },
   sus4: { keep: ["4"], omit: ["5"], avoid: ["3"], avoidReason: "NO_THIRD" },
   "5": { keep: ["5"], omit: [], avoid: ["3", "b3"], avoidReason: "NO_THIRD" },
-  "7": { keep: ["3", "b7"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
+  "7": {
+    keep: ["3", "b7"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
   M7: { keep: ["3", "7"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
   m7: { keep: ["b3", "b7"], omit: ["5"], avoid: [] },
-  m7b5: { keep: ["b3", "b5", "b7"], omit: [], avoid: ["b9"], avoidReason: "LOCRIAN_B2" },
+  m7b5: {
+    keep: ["b3", "b5", "b7"],
+    omit: [],
+    avoid: ["b9"],
+    avoidReason: "LOCRIAN_B2",
+  },
   dim7: { keep: ["b3", "b5", "bb7"], omit: [], avoid: [] },
   mMaj7: { keep: ["b3", "7"], omit: ["5"], avoid: [] },
-  "6": { keep: ["3", "6"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
+  "6": {
+    keep: ["3", "6"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
   m6: { keep: ["b3", "6"], omit: ["5"], avoid: [] },
-  "7sus4": { keep: ["4", "b7"], omit: ["5"], avoid: ["3"], avoidReason: "NO_THIRD" },
-  add9: { keep: ["3", "9"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
+  "7sus4": {
+    keep: ["4", "b7"],
+    omit: ["5"],
+    avoid: ["3"],
+    avoidReason: "NO_THIRD",
+  },
+  add9: {
+    keep: ["3", "9"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
   madd9: { keep: ["b3", "9"], omit: ["5"], avoid: [] },
   M7b5: { keep: ["3", "b5", "7"], omit: [], avoid: [] },
   "m7#5": { keep: ["b3", "#5", "b7"], omit: [], avoid: [] },
-  "6/9": { keep: ["3", "6", "9"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
-  "9": { keep: ["3", "b7", "9"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
-  maj9: { keep: ["3", "7", "9"], omit: ["5"], avoid: ["11"], avoidReason: "P4_MAJOR" },
+  "6/9": {
+    keep: ["3", "6", "9"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
+  "9": {
+    keep: ["3", "b7", "9"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
+  maj9: {
+    keep: ["3", "7", "9"],
+    omit: ["5"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
   m9: { keep: ["b3", "b7", "9"], omit: ["5"], avoid: [] },
-  "11": { keep: ["b7", "9", "11"], omit: ["5"], avoid: ["3"], avoidReason: "NO_THIRD" },
+  "11": {
+    keep: ["b7", "9", "11"],
+    omit: ["5"],
+    avoid: ["3"],
+    avoidReason: "NO_THIRD",
+  },
   m11: { keep: ["b3", "b7", "11"], omit: ["5", "9"], avoid: [] },
-  "13": { keep: ["3", "b7", "13"], omit: ["5", "9"], avoid: ["11"], avoidReason: "P4_MAJOR" },
-  maj13: { keep: ["3", "7", "13"], omit: ["5", "9"], avoid: ["11"], avoidReason: "P4_MAJOR" },
+  "13": {
+    keep: ["3", "b7", "13"],
+    omit: ["5", "9"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
+  maj13: {
+    keep: ["3", "7", "13"],
+    omit: ["5", "9"],
+    avoid: ["11"],
+    avoidReason: "P4_MAJOR",
+  },
   "7b5": { keep: ["3", "b5", "b7"], omit: [], avoid: [] },
   "7#5": { keep: ["3", "#5", "b7"], omit: [], avoid: [] },
   "7b9": { keep: ["3", "b7", "b9"], omit: ["5"], avoid: [] },
@@ -84,8 +139,18 @@ export const CHORD_RULES: Record<string, ChordRule> = {
   "9b13": { keep: ["3", "b7", "9", "b13"], omit: [], avoid: [] },
   "7#5b9": { keep: ["3", "#5", "b7", "b9"], omit: [], avoid: [] },
   "7#9b13": { keep: ["3", "b7", "#9", "b13"], omit: ["5"], avoid: [] },
-  "13sus4": { keep: ["4", "b7", "13"], omit: ["5", "9"], avoid: ["3"], avoidReason: "NO_THIRD" },
-  "9sus4": { keep: ["4", "b7", "9"], omit: ["5"], avoid: ["3"], avoidReason: "NO_THIRD" },
+  "13sus4": {
+    keep: ["4", "b7", "13"],
+    omit: ["5", "9"],
+    avoid: ["3"],
+    avoidReason: "NO_THIRD",
+  },
+  "9sus4": {
+    keep: ["4", "b7", "9"],
+    omit: ["5"],
+    avoid: ["3"],
+    avoidReason: "NO_THIRD",
+  },
   "maj7#5": { keep: ["3", "#5", "7"], omit: [], avoid: [] },
 };
 
@@ -109,7 +174,7 @@ export function pitchClassesForDegrees(
   for (const degree of degrees) {
     const semi = DEGREE_SEMITONE[degree];
     if (semi === undefined) continue;
-    set.add(((rootPc + semi) % 12 + 12) % 12);
+    set.add((((rootPc + semi) % 12) + 12) % 12);
   }
   return [...set].sort((a, b) => a - b);
 }

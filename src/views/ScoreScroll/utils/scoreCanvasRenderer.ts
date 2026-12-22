@@ -84,10 +84,7 @@ function isStaffLinePrimitive(p: ScorePrimitive): boolean {
 function isGlowEligible(p: ScorePrimitive): boolean {
   return p.kind === "path" && p.notehead === true;
 }
-function isGlowTinted(
-  p: ScorePrimitive,
-  fullBand: boolean,
-): boolean {
+function isGlowTinted(p: ScorePrimitive, fullBand: boolean): boolean {
   // fullBand：整带染色（谱线除外）；默认仅符头
   return fullBand ? !isStaffLinePrimitive(p) : isGlowEligible(p);
 }

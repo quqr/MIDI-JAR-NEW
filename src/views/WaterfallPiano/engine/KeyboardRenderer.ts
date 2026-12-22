@@ -227,7 +227,12 @@ export class KeyboardRenderer {
     }
     this.layerManager.setVisible(true);
     if (this._highlightDirty && this._cachedColors && this._toneStyles) {
-      this.renderHighlightLayer(layout, kb, this._cachedColors, this._toneStyles);
+      this.renderHighlightLayer(
+        layout,
+        kb,
+        this._cachedColors,
+        this._toneStyles,
+      );
       this._highlightDirty = false;
     }
   }

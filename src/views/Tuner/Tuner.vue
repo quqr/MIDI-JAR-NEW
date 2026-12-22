@@ -130,9 +130,7 @@ onUnmounted(() => {
             class="font-mono text-sm sm:text-base tabular-nums text-base-content/60"
           >
             {{
-              isListening && display
-                ? `${display.freq.toFixed(1)} Hz`
-                : "— Hz"
+              isListening && display ? `${display.freq.toFixed(1)} Hz` : "— Hz"
             }}
           </span>
           <span
@@ -143,10 +141,7 @@ onUnmounted(() => {
           </span>
         </div>
 
-        <PitchIndicator
-          :cents="display?.cents ?? null"
-          :active="isListening"
-        />
+        <PitchIndicator :cents="display?.cents ?? null" :active="isListening" />
 
         <AudioMeter
           :analyser="detector.analyserNode.value"

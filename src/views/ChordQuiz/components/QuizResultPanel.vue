@@ -45,9 +45,7 @@ const drillRows = computed(() => {
       answered: slice.answered,
       exact: slice.exact,
       fast: slice.fast,
-      avgMs: slice.answered
-        ? Math.round(slice.timeMs / slice.answered)
-        : 0,
+      avgMs: slice.answered ? Math.round(slice.timeMs / slice.answered) : 0,
     };
   });
 });
@@ -189,7 +187,13 @@ function quizItemTip(item: PerQuestionItem): string {
         </span>
         <span class="tabular-nums text-base-content/65">
           {{ $t("quiz.drill.fastCount", { fast: row.fast, total: row.total }) }}
-          · {{ $t("quiz.drill.exactCount", { exact: row.exact, total: row.answered }) }}
+          ·
+          {{
+            $t("quiz.drill.exactCount", {
+              exact: row.exact,
+              total: row.answered,
+            })
+          }}
           · {{ row.avgMs }}ms
         </span>
       </div>
@@ -206,16 +210,22 @@ function quizItemTip(item: PerQuestionItem): string {
       role="status"
     >
       <p class="font-semibold">
-        {{ graduationPassed ? $t("quiz.graduation.pass") : $t("quiz.graduation.fail") }}
+        {{
+          graduationPassed
+            ? $t("quiz.graduation.pass")
+            : $t("quiz.graduation.fail")
+        }}
       </p>
       <p class="text-xs mt-1 tabular-nums text-base-content/70">
-        {{ $t("quiz.graduation.detail", {
-          notes: graduation.notes,
-          omit: graduation.omit,
-          avoid: graduation.avoid,
-          per: GRADUATION_PER_DRILL,
-          pass: GRADUATION_PASS,
-        }) }}
+        {{
+          $t("quiz.graduation.detail", {
+            notes: graduation.notes,
+            omit: graduation.omit,
+            avoid: graduation.avoid,
+            per: GRADUATION_PER_DRILL,
+            pass: GRADUATION_PASS,
+          })
+        }}
       </p>
     </div>
 

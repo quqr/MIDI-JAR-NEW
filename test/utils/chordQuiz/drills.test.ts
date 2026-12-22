@@ -84,7 +84,10 @@ describe("generateNotesQuestion", () => {
       generateNotesQuestion({ difficulty: "easy", chordType: "nope" }, 0),
     ).toBeNull();
     expect(
-      generateNotesQuestion({ difficulty: "easy", root: "H", chordType: "M" }, 0),
+      generateNotesQuestion(
+        { difficulty: "easy", root: "H", chordType: "M" },
+        0,
+      ),
     ).toBeNull();
   });
 });

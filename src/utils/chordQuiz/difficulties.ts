@@ -26,9 +26,7 @@ export function getAllTypes(type: ChordTypeQuestionType): string[] {
  * 难度与类型池统一来自 chordCatalog（单一事实来源）。
  * 保留该函数名以兼容抽题器调用：返回结构与旧版一致。
  */
-export function validatePresets(
-  type: ChordTypeQuestionType,
-): ValidatedPresets {
+export function validatePresets(type: ChordTypeQuestionType): ValidatedPresets {
   const byDifficulty = {
     easy: getDifficultyTypes(type, "easy"),
     intermediate: getDifficultyTypes(type, "intermediate"),

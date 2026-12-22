@@ -93,7 +93,10 @@ describe("CHORD_RULES 不变量", () => {
       const degrees = new Set(entry.degrees);
       for (const degree of rule.avoid) {
         expect(degrees.has(degree), `${entry.type}:${degree}`).toBe(false);
-        expect(DEGREE_SEMITONE[degree], `${entry.type}:${degree}`).toBeDefined();
+        expect(
+          DEGREE_SEMITONE[degree],
+          `${entry.type}:${degree}`,
+        ).toBeDefined();
       }
       if (rule.avoid.length > 0) {
         expect(rule.avoidReason, entry.type).toBeTruthy();

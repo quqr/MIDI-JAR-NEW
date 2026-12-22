@@ -137,7 +137,8 @@ export function useScore3dEngine(container: Ref<HTMLElement | undefined>) {
       for (const ev of voiceEvents) {
         ev.notes.sort((a, b) => a.y - b.y);
       }
-      const { GlyphSceneStrategy } = await import("../engine/GlyphSceneStrategy");
+      const { GlyphSceneStrategy } =
+        await import("../engine/GlyphSceneStrategy");
       const strategy = new GlyphSceneStrategy({
         prims: primitives.items,
         bands,

@@ -57,7 +57,11 @@ describe("chooseDrillKind", () => {
     const progress: QuizProgress = emptyProgress();
     for (const root of NOTE_NAMES) {
       for (const type of types) {
-        progress.byChord[`${root}:${type}`] = { ...emptyStat(), attempts: 1, box: 3 };
+        progress.byChord[`${root}:${type}`] = {
+          ...emptyStat(),
+          attempts: 1,
+          box: 3,
+        };
       }
     }
     for (const type of types) {
@@ -123,7 +127,9 @@ describe("pickDrillSpec", () => {
   it("smart 模式按 chooseDrillKind 选题型", () => {
     const notes = pickDrillSpec(baseOptions({ mode: "smart", rng: () => 0 }))!;
     expect(notes.drill).toBe("notes");
-    const avoid = pickDrillSpec(baseOptions({ mode: "smart", rng: () => 0.99 }))!;
+    const avoid = pickDrillSpec(
+      baseOptions({ mode: "smart", rng: () => 0.99 }),
+    )!;
     expect(avoid.drill).toBe("avoid");
   });
 

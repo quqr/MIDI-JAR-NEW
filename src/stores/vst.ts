@@ -98,7 +98,9 @@ export const useVstStore = defineStore("vst", () => {
     });
   }
   const isRunning = computed(() => status.value.state === "running");
-  const canSound = computed(() => toneSource.value === "vst" && isRunning.value);
+  const canSound = computed(
+    () => toneSource.value === "vst" && isRunning.value,
+  );
   const hasError = computed(() => status.value.state === "error");
   const errorMessage = computed(() => status.value.message);
   const hasScannedAndEmpty = computed(

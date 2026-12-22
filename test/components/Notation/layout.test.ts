@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { getLayoutDimensions } from "@/components/Notation/layout";
-import { defaultLayoutConfig, defaultDisplayConfig } from "@/components/Notation/types";
+import {
+  defaultLayoutConfig,
+  defaultDisplayConfig,
+} from "@/components/Notation/types";
 
 const baseOptions = (alteration: number) => ({
   staffClef: "treble" as const,

@@ -119,7 +119,10 @@ describe("waterfall store 旧版本键的生命周期", () => {
   const VERSION_KEY = `${KEY}__version`;
 
   it("旧数据 + 兄弟键：首次加载不得删键（否则下次启动会误判重置）", async () => {
-    localStorage.setItem(KEY, JSON.stringify({ keyboard: { customFrom: "C2" } }));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ keyboard: { customFrom: "C2" } }),
+    );
     localStorage.setItem(VERSION_KEY, "6");
     const { useWaterfallPianoStore } =
       await import("@/views/WaterfallPiano/stores/WaterfallPiano");

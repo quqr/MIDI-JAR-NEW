@@ -18,7 +18,11 @@ export function useCircleSelection(
 ) {
   const settingsStore = useSettingsStore();
   const currentKey = computed<KeySelection>(() => ({
-    position: findPosition(circle, settingsStore.settings.notation.key, "major"),
+    position: findPosition(
+      circle,
+      settingsStore.settings.notation.key,
+      "major",
+    ),
     mode: "major",
   }));
   const selected = ref<KeySelection>({

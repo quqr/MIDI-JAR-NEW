@@ -65,7 +65,9 @@ function groupLabel(group: { zh: string; en: string }): string {
 
 // 当前音阶条目（从数据表查找，兜底自然大调）
 const currentDef = computed<ScaleEntry>(
-  () => allScaleEntries().find((s) => s.id === scaleId.value) ?? allScaleEntries()[0],
+  () =>
+    allScaleEntries().find((s) => s.id === scaleId.value) ??
+    allScaleEntries()[0],
 );
 
 // 数据派生：前置空值防御，tonal 对无效输入返回空对象而不抛异常

@@ -136,7 +136,10 @@ const formattedScannedAt = computed(() => {
           />
         </template>
 
-        <section v-if="vstStore.toneSource === 'none'" class="card bg-base-100 border border-base-300">
+        <section
+          v-if="vstStore.toneSource === 'none'"
+          class="card bg-base-100 border border-base-300"
+        >
           <div class="card-body p-5 flex-row items-center gap-3">
             <Icon
               name="midi-error"
