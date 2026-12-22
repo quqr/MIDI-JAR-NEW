@@ -1328,6 +1328,28 @@
       "total": "Total",
       "clearAll": "Clear all caches",
       "note": "Clears only rebuildable local caches (window state, routing viewport/node positions, recent colors, legacy sampler data) and removes this project's CacheStorage; settings, learning progress, routes, VST paths and sessions are kept."
+    },
+    "backup": {
+      "title": "Data Backup & Restore",
+      "description": "Exports key data such as settings, learning progress, routes and VST paths; excludes caches, recordings and window state.",
+      "export": "Export backup",
+      "import": "Import backup",
+      "exportDone": "Backup exported ({count} items): {file}",
+      "exportEmpty": "No data to export",
+      "importPreview": "Backup file: {file}, exported at {time}, {count} items. Importing will overwrite current data for those keys. Continue?",
+      "importConfirm": "Overwrite and import",
+      "importDone": "Imported {applied}, skipped {skipped}, missing {missing}. Reload the page to apply.",
+      "reload": "Reload page",
+      "unknownTime": "unknown",
+      "errors": {
+        "json": "File is not valid JSON",
+        "format": "File is not a MIDI-JAR backup",
+        "version": "Backup version is not supported",
+        "data": "Backup is missing the data field",
+        "invalid-keys": "These keys have invalid data; nothing was written",
+        "write": "Write failed; previous data was restored",
+        "read": "Unable to read the backup file"
+      }
     }
   },
   "score3d": {

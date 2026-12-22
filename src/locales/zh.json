@@ -1328,6 +1328,28 @@
       "total": "总计",
       "clearAll": "清除全部缓存",
       "note": "只清除可重建的本地缓存（窗口状态、路由视口/节点位置、颜色最近项、旧版采样器遗留数据），并删除本项目 CacheStorage；设置、学习进度、路由、VST 路径与会话等数据会保留。"
+    },
+    "backup": {
+      "title": "数据备份与恢复",
+      "description": "导出设置、学习进度、路由、VST 路径等关键数据；不含缓存、录制与窗口状态。",
+      "export": "导出备份",
+      "import": "导入备份",
+      "exportDone": "已导出备份（{count} 项）：{file}",
+      "exportEmpty": "没有可导出的数据",
+      "importPreview": "备份文件：{file}，导出时间：{time}，包含 {count} 项。导入将覆盖当前对应数据，是否继续？",
+      "importConfirm": "确认覆盖导入",
+      "importDone": "已导入 {applied} 项，忽略 {skipped} 项，缺失 {missing} 项。刷新页面后生效。",
+      "reload": "刷新页面",
+      "unknownTime": "未知",
+      "errors": {
+        "json": "文件不是合法的 JSON",
+        "format": "文件不是 MIDI-JAR 备份",
+        "version": "备份版本不受支持",
+        "data": "备份缺少 data 字段",
+        "invalid-keys": "以下键的数据无效，未写入任何内容",
+        "write": "写入失败，已恢复导入前的数据",
+        "read": "无法读取备份文件"
+      }
     }
   },
   "score3d": {
