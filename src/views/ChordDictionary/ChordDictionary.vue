@@ -149,9 +149,7 @@ function toggleSidebar() {
   }
 }
 const chordMenuProps = computed(() => ({
-  keySignature: keySignature.value,
   selected: chordType.value,
-  chroma: chroma.value,
   groupBy: settingsStore.settings.chordDictionary.groupBy,
   disabledChords: settingsStore.settings.chordDictionary.disabled,
   hideDisabled: settingsStore.settings.chordDictionary.hideDisabled,

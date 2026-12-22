@@ -27,17 +27,14 @@
 import { computed, toRefs } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ChordDictionarySettings } from "@/types";
-import type { KeySignatureConfig } from "@/helpers";
 import { getChordGroups } from "./utils";
 import type { ChordGroup, ChordItem } from "./utils";
 import ChordMenuItem from "./ChordMenuItem.vue";
 import ChordMenuGroup from "./ChordMenuGroup.vue";
 interface Props {
-  keySignature: KeySignatureConfig;
   selected: string | null;
   groupBy: ChordDictionarySettings["groupBy"];
   disabledChords: ChordDictionarySettings["disabled"];
-  chroma: number | null;
   hideDisabled: boolean;
 }
 interface Emits {
