@@ -53,7 +53,7 @@
               :chord="option.chord"
               :active="i === activeIndex"
               @select="handleSelect"
-              @mouseenter.native="activeIndex = i"
+              @hover="activeIndex = i"
             />
             <li
               v-if="!searchResults.length"
@@ -69,7 +69,7 @@
               :chord="chord"
               :active="i === activeIndex"
               @select="handleSelect"
-              @mouseenter.native="activeIndex = i"
+              @hover="activeIndex = i"
             />
             <li
               v-if="!previousChords.length"
@@ -141,7 +141,7 @@
             :chord="option.chord"
             :active="i === activeIndex"
             @select="handleSelect"
-            @mouseenter.native="activeIndex = i"
+            @hover="activeIndex = i"
           />
           <li
             v-if="!searchResults.length"
@@ -157,7 +157,7 @@
             :chord="chord"
             :active="i === activeIndex"
             @select="handleSelect"
-            @mouseenter.native="activeIndex = i"
+            @hover="activeIndex = i"
           />
           <li
             v-if="!previousChords.length"
