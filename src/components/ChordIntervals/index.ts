@@ -12,4 +12,5 @@ export interface ChordIntervalsProps {
   pitchClasses?: string[];
   tonic?: string | null;
   quizMode?: boolean;
+  targetsTone?: "info" | "warning";
 }

@@ -55,9 +55,11 @@
             class="chord-card btn btn-sm bg-base-200/50 hover:bg-base-200 border border-base-300 justify-start gap-2 font-normal normal-case"
             @click="goToChord(entry.name)"
           >
-            <span class="truncate font-medium text-sm">{{
-              entry.display
-            }}</span>
+            <ChordName
+              :chord="entry.name"
+              size="sm"
+              class="truncate font-medium"
+            />
             <span
               class="text-[10px] text-base-content/70 font-mono ml-auto whitespace-nowrap"
             >
@@ -81,7 +83,6 @@ const { t } = useI18n();
 const router = useRouter();
 interface CommonChordEntry {
   name: string;
-  display: string;
   intervals: string;
 }
 interface ChordCategory {
@@ -92,73 +93,73 @@ const COMMON_CHORDS: ChordCategory[] = [
   {
     label: "chordDictionary.categories.major",
     chords: [
-      { name: "C", display: "C", intervals: "1-3-5" },
-      { name: "D", display: "D", intervals: "1-3-5" },
-      { name: "E", display: "E", intervals: "1-3-5" },
-      { name: "F", display: "F", intervals: "1-3-5" },
-      { name: "G", display: "G", intervals: "1-3-5" },
-      { name: "A", display: "A", intervals: "1-3-5" },
-      { name: "B", display: "B", intervals: "1-3-5" },
+      { name: "C", intervals: "1-3-5" },
+      { name: "D", intervals: "1-3-5" },
+      { name: "E", intervals: "1-3-5" },
+      { name: "F", intervals: "1-3-5" },
+      { name: "G", intervals: "1-3-5" },
+      { name: "A", intervals: "1-3-5" },
+      { name: "B", intervals: "1-3-5" },
     ],
   },
   {
     label: "chordDictionary.categories.minor",
     chords: [
-      { name: "Cm", display: "Cm", intervals: "1-♭3-5" },
-      { name: "Dm", display: "Dm", intervals: "1-♭3-5" },
-      { name: "Em", display: "Em", intervals: "1-♭3-5" },
-      { name: "Fm", display: "Fm", intervals: "1-♭3-5" },
-      { name: "Gm", display: "Gm", intervals: "1-♭3-5" },
-      { name: "Am", display: "Am", intervals: "1-♭3-5" },
-      { name: "Bm", display: "Bm", intervals: "1-♭3-5" },
+      { name: "Cm", intervals: "1-♭3-5" },
+      { name: "Dm", intervals: "1-♭3-5" },
+      { name: "Em", intervals: "1-♭3-5" },
+      { name: "Fm", intervals: "1-♭3-5" },
+      { name: "Gm", intervals: "1-♭3-5" },
+      { name: "Am", intervals: "1-♭3-5" },
+      { name: "Bm", intervals: "1-♭3-5" },
     ],
   },
   {
     label: "chordDictionary.categories.dominant7",
     chords: [
-      { name: "C7", display: "C7", intervals: "1-3-5-♭7" },
-      { name: "D7", display: "D7", intervals: "1-3-5-♭7" },
-      { name: "E7", display: "E7", intervals: "1-3-5-♭7" },
-      { name: "F7", display: "F7", intervals: "1-3-5-♭7" },
-      { name: "G7", display: "G7", intervals: "1-3-5-♭7" },
-      { name: "A7", display: "A7", intervals: "1-3-5-♭7" },
-      { name: "B7", display: "B7", intervals: "1-3-5-♭7" },
+      { name: "C7", intervals: "1-3-5-♭7" },
+      { name: "D7", intervals: "1-3-5-♭7" },
+      { name: "E7", intervals: "1-3-5-♭7" },
+      { name: "F7", intervals: "1-3-5-♭7" },
+      { name: "G7", intervals: "1-3-5-♭7" },
+      { name: "A7", intervals: "1-3-5-♭7" },
+      { name: "B7", intervals: "1-3-5-♭7" },
     ],
   },
   {
     label: "chordDictionary.categories.major7",
     chords: [
-      { name: "Cmaj7", display: "Cmaj7", intervals: "1-3-5-7" },
-      { name: "Dmaj7", display: "Dmaj7", intervals: "1-3-5-7" },
-      { name: "Emaj7", display: "Emaj7", intervals: "1-3-5-7" },
-      { name: "Fmaj7", display: "Fmaj7", intervals: "1-3-5-7" },
-      { name: "Gmaj7", display: "Gmaj7", intervals: "1-3-5-7" },
-      { name: "Amaj7", display: "Amaj7", intervals: "1-3-5-7" },
-      { name: "Bmaj7", display: "Bmaj7", intervals: "1-3-5-7" },
+      { name: "Cmaj7", intervals: "1-3-5-7" },
+      { name: "Dmaj7", intervals: "1-3-5-7" },
+      { name: "Emaj7", intervals: "1-3-5-7" },
+      { name: "Fmaj7", intervals: "1-3-5-7" },
+      { name: "Gmaj7", intervals: "1-3-5-7" },
+      { name: "Amaj7", intervals: "1-3-5-7" },
+      { name: "Bmaj7", intervals: "1-3-5-7" },
     ],
   },
   {
     label: "chordDictionary.categories.minor7",
     chords: [
-      { name: "Cm7", display: "Cm7", intervals: "1-♭3-5-♭7" },
-      { name: "Dm7", display: "Dm7", intervals: "1-♭3-5-♭7" },
-      { name: "Em7", display: "Em7", intervals: "1-♭3-5-♭7" },
-      { name: "Fm7", display: "Fm7", intervals: "1-♭3-5-♭7" },
-      { name: "Gm7", display: "Gm7", intervals: "1-♭3-5-♭7" },
-      { name: "Am7", display: "Am7", intervals: "1-♭3-5-♭7" },
-      { name: "Bm7", display: "Bm7", intervals: "1-♭3-5-♭7" },
+      { name: "Cm7", intervals: "1-♭3-5-♭7" },
+      { name: "Dm7", intervals: "1-♭3-5-♭7" },
+      { name: "Em7", intervals: "1-♭3-5-♭7" },
+      { name: "Fm7", intervals: "1-♭3-5-♭7" },
+      { name: "Gm7", intervals: "1-♭3-5-♭7" },
+      { name: "Am7", intervals: "1-♭3-5-♭7" },
+      { name: "Bm7", intervals: "1-♭3-5-♭7" },
     ],
   },
   {
     label: "chordDictionary.categories.dimAugSus",
     chords: [
-      { name: "Cdim", display: "Cdim", intervals: "1-♭3-♭5" },
-      { name: "Caug", display: "Caug", intervals: "1-3-♯5" },
-      { name: "Csus2", display: "Csus2", intervals: "1-2-5" },
-      { name: "Csus4", display: "Csus4", intervals: "1-4-5" },
-      { name: "Cdim7", display: "Cdim7", intervals: "1-♭3-♭5-♭♭7" },
-      { name: "Cm7b5", display: "Cm7♭5", intervals: "1-♭3-♭5-♭7" },
-      { name: "Caug7", display: "Caug7", intervals: "1-3-♯5-♭7" },
+      { name: "Cdim", intervals: "1-♭3-♭5" },
+      { name: "Caug", intervals: "1-3-♯5" },
+      { name: "Csus2", intervals: "1-2-5" },
+      { name: "Csus4", intervals: "1-4-5" },
+      { name: "Cdim7", intervals: "1-♭3-♭5-♭♭7" },
+      { name: "Cm7b5", intervals: "1-♭3-♭5-♭7" },
+      { name: "Caug7", intervals: "1-3-♯5-♭7" },
     ],
   },
 ];
@@ -179,7 +180,9 @@ const recentChords = computed<TChord[]>(() => {
         .filter((c): c is TChord => c !== null && c.tonic !== null)
         .slice(0, 10);
     }
-  } catch {}
+  } catch {
+    // 忽略无效的历史记录
+  }
   return [];
 });
 function goToChord(name: string) {
@@ -193,7 +196,9 @@ function goToChord(name: string) {
       "chord-dictionary-recent",
       JSON.stringify(recent.slice(0, 20)),
     );
-  } catch {}
+  } catch {
+    // 忽略存储不可用
+  }
   router.push({ path: `/chord-dictionary/${encodeURIComponent(name)}` });
 }
 </script>

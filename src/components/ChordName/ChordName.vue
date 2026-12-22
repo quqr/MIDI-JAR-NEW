@@ -33,17 +33,21 @@
     </span>
 
     <span
-      v-if="!hideRoot && chord?.root"
+      v-if="!hideRoot && resolvedChord?.root"
       :class="[sizeClass.bass]"
       style="line-height: inherit; opacity: 0.5; margin-left: 0.25em"
     >
-      /{{ latinSharpsFlats ? chord.root : formatSharpsFlats(chord.root) }}
+      /{{
+        latinSharpsFlats
+          ? resolvedChord.root
+          : formatSharpsFlats(resolvedChord.root)
+      }}
     </span>
   </div>
 </template>
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Chord } from "@tonaljs/chord";
+import { get as resolveTonalChord, type Chord } from "@tonaljs/chord";
 import {
   formatSharpsFlats,
   tokenizeChord,
@@ -51,14 +55,15 @@ import {
   formatQuality,
   ALIAS_NOTATION,
 } from "@/helpers";
+export type ChordNameSize = "sm" | "xl" | "2xl" | "6xl";
 export interface ChordNameProps {
-  chord: Chord | null;
+  chord: Chord | string | null;
   className?: string;
   notation?: "long" | "short" | "symbol" | "preferred" | number;
   hideRoot?: boolean;
   highlightAlterations?: boolean;
   latinSharpsFlats?: boolean;
-  size?: "xl" | "6xl";
+  size?: ChordNameSize;
 }
 const props = withDefaults(defineProps<ChordNameProps>(), {
   className: "",
@@ -70,8 +75,20 @@ const props = withDefaults(defineProps<ChordNameProps>(), {
   size: "xl",
 });
 type SizeClass = { root: string; quality: string; sup: string; bass: string };
-const FONT_SIZE_MAP: Record<string, SizeClass> = {
+const FONT_SIZE_MAP: Record<ChordNameSize, SizeClass> = {
+  sm: {
+    root: "text-sm",
+    quality: "text-xs",
+    sup: "text-[9px]",
+    bass: "text-[10px]",
+  },
   xl: { root: "text-xl", quality: "text-lg", sup: "text-sm", bass: "text-sm" },
+  "2xl": {
+    root: "text-3xl",
+    quality: "text-2xl",
+    sup: "text-base",
+    bass: "text-base",
+  },
   "6xl": {
     root: "text-6xl",
     quality: "text-4xl",
@@ -105,15 +122,17 @@ function getChordSymbol(
   }
   return chord.symbol;
 }
+const resolvedChord = computed<Chord | null>(() => {
+  const raw = props.chord;
+  if (!raw) return null;
+  const chord = typeof raw === "string" ? resolveTonalChord(raw) : raw;
+  return chord && !chord.empty ? chord : null;
+});
 const displaySymbol = computed(() => {
-  const chord = props.chord;
+  const chord = resolvedChord.value;
   if (!chord) return "";
   if (props.notation === "preferred") {
-    const firstAlias = chord.aliases[0];
-    if (firstAlias !== undefined) {
-      return chord.tonic + firstAlias;
-    }
-    return getChordSymbol(chord, defaultNotation);
+    return chord.symbol || getChordSymbol(chord, defaultNotation);
   }
   return getChordSymbol(chord, props.notation);
 });

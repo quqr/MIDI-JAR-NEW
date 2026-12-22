@@ -5,6 +5,7 @@ import { RouterLink } from "vue-router";
 import { Chord } from "tonal";
 import { isMobilePlatform } from "@/utils/platform";
 import { Icon } from "@/components/Icon";
+import ChordName from "@/components/ChordName/ChordName.vue";
 import {
   keyDisplayName,
   signatureText,
@@ -256,9 +257,11 @@ function relationLabel(relation: KeyRelation): string {
                 :size="12"
               />
             </button>
-            <span class="font-semibold text-sm min-w-0 truncate">
-              {{ chord.symbol }}
-            </span>
+            <ChordName
+              :chord="chord.symbol"
+              size="sm"
+              class="min-w-0 truncate"
+            />
             <span class="badge badge-xs shrink-0" :class="qualityClass(chord)">
               {{ qualityLabel(chord) }}
             </span>

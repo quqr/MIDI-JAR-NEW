@@ -2,7 +2,9 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
+import { Chord } from "tonal";
 import { Icon } from "@/components/Icon";
+import ChordName from "@/components/ChordName/ChordName.vue";
 import { createTimerGroup } from "@/shared/timers";
 import {
   keyDisplayName,
@@ -68,10 +70,16 @@ async function copyResult(): Promise<void> {
     copiedTimers.set(() => {
       copied.value = false;
     }, 1400);
-  } catch {}
+  } catch {
+    // 剪贴板不可用时静默忽略
+  }
 }
 function dictionaryTo(symbol: string): string {
   return `/chord-dictionary/${encodeURIComponent(symbol)}`;
+}
+function isChordSymbol(token: string): boolean {
+  const chord = Chord.get(token);
+  return !chord.empty && !!chord.tonic;
 }
 </script>
 <template>
@@ -142,7 +150,7 @@ function dictionaryTo(symbol: string): string {
               class="badge badge-sm transition-opacity duration-150 hover:opacity-75"
               :class="isIdentity ? 'badge-ghost' : 'badge-primary badge-soft'"
             >
-              {{ token.output }}
+              <ChordName :chord="token.output" size="sm" />
             </RouterLink>
             <span
               v-else
@@ -189,7 +197,8 @@ function dictionaryTo(symbol: string): string {
           :key="`${token}-${index}`"
           class="badge badge-sm badge-ghost"
         >
-          {{ token }}
+          <ChordName v-if="isChordSymbol(token)" :chord="token" size="sm" />
+          <template v-else>{{ token }}</template>
         </li>
       </ul>
       <RouterLink

@@ -24,11 +24,7 @@ import {
   getSubsetChords,
   getSupersetChords,
 } from "../utils";
-import {
-  getChordDegrees,
-  getNoteInKeySignature,
-  type KeySignatureConfig,
-} from "@/helpers";
+import { getChordDegrees, type KeySignatureConfig } from "@/helpers";
 import type {
   StaffClef,
   NotationDisplayConfig,
@@ -68,7 +64,6 @@ export interface ChordDetailContext {
   getInterval: (index: number) => string;
   getInversionMidi: (index: number) => number[];
   getAltChord: (index: number) => TChord | undefined;
-  getAltChordName: (index: number) => string;
   chordPlayMode: Ref<ChordPlayMode>;
   isPlayingChord: Ref<boolean>;
   playChord: () => void;
@@ -258,16 +253,6 @@ export function useChordDetail() {
       (c) => c.tonic && Note.chroma(c.tonic) === Note.chroma(root),
     );
   }
-  function getAltChordName(index: number): string {
-    const altChord = getAltChord(index);
-    if (altChord && altChord.tonic) {
-      return (
-        getNoteInKeySignature(altChord.tonic, keySignature.notes) +
-        altChord.aliases[0]
-      );
-    }
-    return "";
-  }
   const context: ChordDetailContext = {
     chordName,
     chord,
@@ -299,7 +284,6 @@ export function useChordDetail() {
     getInterval,
     getInversionMidi,
     getAltChord,
-    getAltChordName,
     chordPlayMode,
     isPlayingChord,
     playChord,

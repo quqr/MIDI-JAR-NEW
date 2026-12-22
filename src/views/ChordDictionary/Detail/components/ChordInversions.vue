@@ -24,11 +24,14 @@
                   })
                 }}
               </div>
-              <div v-if="getAltChord(index)" class="text-xs mt-2">
-                {{ t("chordDictionary.seeAlso") }}
+              <div
+                v-if="getAltChord(index)"
+                class="text-xs mt-2 flex items-center flex-wrap gap-1"
+              >
+                <span>{{ t("chordDictionary.seeAlso") }}</span>
                 <a
                   href="#"
-                  class="text-primary hover:underline"
+                  class="text-primary hover:underline inline-flex items-center"
                   @click.prevent="
                     goToChordDetail(
                       getAltChord(index)!.tonic +
@@ -36,7 +39,7 @@
                     )
                   "
                 >
-                  {{ getAltChordName(index) }}
+                  <ChordName :chord="getAltChord(index)!" size="sm" />
                 </a>
               </div>
             </div>
@@ -79,6 +82,5 @@ const {
   getInterval,
   getInversionMidi,
   getAltChord,
-  getAltChordName,
 } = useChordDetailContext();
 </script>

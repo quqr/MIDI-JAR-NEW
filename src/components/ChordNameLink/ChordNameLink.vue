@@ -19,11 +19,14 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { ChordName } from "@/components/ChordName/";
 import type { Chord } from "@tonaljs/chord";
-import type { ChordNameProps } from "@/components/ChordName/ChordName.vue";
+import type {
+  ChordNameProps,
+  ChordNameSize,
+} from "@/components/ChordName/ChordName.vue";
 export interface ChordNameLinkProps extends Partial<ChordNameProps> {
   chord: Chord | null;
   dictionaryUrl?: string;
-  size?: "xl" | "6xl";
+  size?: ChordNameSize;
 }
 const props = withDefaults(defineProps<ChordNameLinkProps>(), {
   dictionaryUrl: "/chord-dictionary/",
