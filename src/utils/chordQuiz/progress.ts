@@ -13,25 +13,6 @@ import { GRADUATION_PER_DRILL } from "@/types";
 export const QUIZ_PROGRESS_KEY = "chord-quiz-progress";
 export const MISTAKES_LIMIT = 100;
 
-/** 盒 0 立即到期；盒 1 4h、盒 2 24h、盒 3 72h 后才到期 */
-export const BOX_INTERVAL_MS: Record<ConceptBox, number> = {
-  0: 0,
-  1: 4 * 60 * 60 * 1000,
-  2: 24 * 60 * 60 * 1000,
-  3: 72 * 60 * 60 * 1000,
-};
-
-export const BOX_WEIGHTS: Record<ConceptBox, number> = {
-  0: 3.0,
-  1: 1.5,
-  2: 0.8,
-  3: 0.3,
-};
-
-export const NEW_CONCEPT_WEIGHT = 2.0;
-/** 未到期（间隔未满）的复习项降权 */
-export const NOT_DUE_FACTOR = 0.25;
-
 export function emptyStat(): DrillStat {
   return {
     attempts: 0,
@@ -182,18 +163,6 @@ export function recordDrillResult(
     resolveMistake(progress, input.drill, input.conceptKey, now);
   }
   progress.updatedAt = now;
-}
-
-/** 抽题权重：自适应关闭时全部等权；未练过 / 错题 / 未掌握更高，已掌握最低 */
-export function statWeight(
-  stat: DrillStat | undefined,
-  now: number,
-  adaptive: boolean,
-): number {
-  if (!adaptive) return 1;
-  if (!stat || stat.attempts === 0) return NEW_CONCEPT_WEIGHT;
-  const due = stat.box === 0 || now - stat.lastAt >= BOX_INTERVAL_MS[stat.box];
-  return BOX_WEIGHTS[stat.box] * (due ? 1 : NOT_DUE_FACTOR);
 }
 
 function nonNegInt(value: unknown, fallback = 0): number {

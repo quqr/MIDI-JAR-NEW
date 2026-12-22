@@ -20,7 +20,6 @@ function mountPanel(overrides: Record<string, unknown> = {}) {
       showIntervals: false,
       progressionStyle: "mix" as const,
       includeLongProgressions: false,
-      adaptivePractice: true,
       sessionActive: false,
       ...overrides,
     },

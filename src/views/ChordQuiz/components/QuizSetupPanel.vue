@@ -30,7 +30,6 @@ const props = defineProps<{
   showIntervals: boolean;
   progressionStyle: ProgressionStyleChoice;
   includeLongProgressions: boolean;
-  adaptivePractice: boolean;
   sessionActive: boolean;
 }>();
 
@@ -44,7 +43,6 @@ const emit = defineEmits<{
   "update:showIntervals": [value: boolean];
   "update:progressionStyle": [value: ProgressionStyleChoice];
   "update:includeLongProgressions": [value: boolean];
-  "update:adaptivePractice": [value: boolean];
   start: [];
 }>();
 
@@ -52,16 +50,8 @@ const { t } = useI18n();
 
 const isProgression = computed(() => props.practiceMode === "progression");
 const isNotesPrompt = computed(
-  () => props.practiceMode === "notes" || props.practiceMode === "smart",
+  () => props.practiceMode === "notes" || props.practiceMode === "mixed",
 );
-const isDrill = computed(
-  () =>
-    props.practiceMode === "smart" ||
-    props.practiceMode === "notes" ||
-    props.practiceMode === "omit" ||
-    props.practiceMode === "avoid",
-);
-
 const typeIndex = computed(() =>
   PRACTICE_MODE_OPTIONS.indexOf(props.practiceMode),
 );
@@ -122,21 +112,15 @@ function setStyle(index: RangeSliderValue): void {
 }
 function onToggle(
   event: Event,
-  key:
-    | "includeLongProgressions"
-    | "adaptivePractice"
-    | "showPiano"
-    | "showIntervals",
+  key: "includeLongProgressions" | "showPiano" | "showIntervals",
 ): void {
   const checked = (event.target as HTMLInputElement).checked;
   if (key === "includeLongProgressions") {
     emit("update:includeLongProgressions", checked);
   } else if (key === "showPiano") {
     emit("update:showPiano", !checked);
-  } else if (key === "showIntervals") {
-    emit("update:showIntervals", checked);
   } else {
-    emit("update:adaptivePractice", checked);
+    emit("update:showIntervals", checked);
   }
 }
 </script>
@@ -257,18 +241,6 @@ function onToggle(
         />
         <span class="text-xs text-base-content/70">
           {{ $t("quiz.switches.showIntervals") }}
-        </span>
-      </label>
-      <label v-if="isDrill" class="flex items-center gap-2 cursor-pointer">
-        <input
-          type="checkbox"
-          class="toggle toggle-sm toggle-primary"
-          :checked="adaptivePractice"
-          :disabled="sessionActive"
-          @change="onToggle($event, 'adaptivePractice')"
-        />
-        <span class="text-xs text-base-content/70">
-          {{ $t("quiz.switches.adaptive") }}
         </span>
       </label>
       <label
