@@ -83,3 +83,22 @@ export const navItems: GroupedNavItem[] = [
   },
 ];
 export const groupOrder: SettingsGroup[] = ["general", "display", "advanced"];
+
+const ROUTE_TO_SETTING_KEY: Record<string, string> = {
+  "/settings/general": "general",
+  "/settings/cursor": "cursor",
+  "/settings/notation": "notation",
+  "/settings/chords": "chordDisplay",
+  "/settings/chord-dictionary": "chordDictionary",
+  "/settings/waterfall-piano": "WaterfallPiano",
+  "/settings/piano": "piano",
+  "/settings/advanced-debug": "advancedDebug",
+};
+
+/** 将设置子路由归一到 settingsStore.resetSetting 使用的设置分组 key。 */
+export function settingKeyForRoute(path: string): string {
+  for (const [routePath, key] of Object.entries(ROUTE_TO_SETTING_KEY)) {
+    if (path === routePath || path.startsWith(`${routePath}/`)) return key;
+  }
+  return "";
+}

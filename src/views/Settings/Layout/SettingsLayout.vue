@@ -105,7 +105,12 @@
 </template>
 <script setup lang="ts">
 import Icon from "@/components/Icon/Icon.vue";
-import { navItems, groupOrder, groupLabels } from "./constants";
+import {
+  navItems,
+  groupOrder,
+  groupLabels,
+  settingKeyForRoute,
+} from "./constants";
 import type { SettingsGroup } from "./constants";
 import { useI18n } from "vue-i18n";
 import { useRoute, RouterLink } from "vue-router";
@@ -120,23 +125,7 @@ const themeStore = useThemeStore();
 const WaterfallPianoStore = useWaterfallPianoStore();
 const resetDialog = ref<HTMLDialogElement>();
 const resetTarget = ref<"current" | "all">("current");
-const routeToSettingKey: Record<string, string> = {
-  "/settings/general": "general",
-  "/settings/cursor": "cursor",
-  "/settings/notation": "notation",
-  "/settings/chord-dictionary": "chordDictionary",
-  "/settings/waterfall-piano": "WaterfallPiano",
-  "/settings/piano": "piano",
-  "/settings/advanced-debug": "advancedDebug",
-};
-const currentSettingKey = computed(() => {
-  const path = route.path;
-  if (path.startsWith("/settings/chords/")) return "chordDisplay";
-  for (const [routePath, key] of Object.entries(routeToSettingKey)) {
-    if (path === routePath || path.startsWith(routePath + "/")) return key;
-  }
-  return "";
-});
+const currentSettingKey = computed(() => settingKeyForRoute(route.path));
 const currentSectionLabel = computed(() => {
   const key = currentSettingKey.value;
   if (!key) return t("settings.title");
