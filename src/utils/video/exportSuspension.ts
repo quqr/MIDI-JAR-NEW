@@ -29,6 +29,8 @@ export class ExportSuspension {
   private safe(fn: () => void): void {
     try {
       fn();
-    } catch {}
+    } catch {
+      // 恢复流程必须尽力执行，单个回调失败不能阻止其他清理
+    }
   }
 }

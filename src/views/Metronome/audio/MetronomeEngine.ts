@@ -49,7 +49,9 @@ export class MetronomeEngine {
     if (ctx.state !== "running") {
       try {
         await ctx.resume();
-      } catch {}
+      } catch {
+        // 自动恢复失败时由后续播放动作提示用户手势要求
+      }
     }
     if (ctx.state !== "running") {
       this.statusValue = "idle";
@@ -88,7 +90,9 @@ export class MetronomeEngine {
     if (this.master) {
       try {
         this.master.disconnect();
-      } catch {}
+      } catch {
+        // 已断开的音频节点重复断开可忽略
+      }
       this.master = null;
     }
     this.ctxInternal = null;

@@ -29,7 +29,9 @@ function loadToneSource(): ToneSource {
   try {
     localStorage.removeItem(LEGACY_SAMPLER_STATE_KEY);
     localStorage.removeItem("midi-jar-sampler-cached-instruments");
-  } catch {}
+  } catch {
+    // 旧版本遗留键清理失败不影响当前音源状态读取
+  }
   return legacy.toneSource === "vst" ? "vst" : "none";
 }
 function loadSoundEnabled(): boolean {

@@ -504,7 +504,9 @@ async function copyFormat(): Promise<void> {
     );
     copied.value = true;
     setTimeout(() => (copied.value = false), 1200);
-  } catch {}
+  } catch {
+    // 剪贴板不可用时忽略复制反馈
+  }
 }
 async function onEyedropper(): Promise<void> {
   const hex = await pickColorWithEyeDropper();

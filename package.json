@@ -18,6 +18,7 @@
     "build": "npm run build:pre",
     "build:web": "cross-env VITE_WEB=true NODE_OPTIONS=--max-old-space-size=8192 vite build",
     "build:pre": "npm run format:fix && cross-env NODE_OPTIONS=--max-old-space-size=8192 vue-tsc --noEmit && vite build",
+    "build:verify": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vue-tsc --noEmit && vite build",
     "dev": "vite",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -29,9 +30,9 @@
     "tauri:build:mac": "tauri build --target dmg",
     "tauri:build:win": "tauri build --target nsis",
     "tauri:dev": "tauri dev",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest",
+    "test": "node scripts/run-vitest.mjs run",
+    "test:coverage": "node scripts/run-vitest.mjs run --coverage",
+    "test:watch": "node scripts/run-vitest.mjs",
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {

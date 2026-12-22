@@ -19,6 +19,7 @@ export class MidiMessageEvent extends Event {
     this.device = device;
   }
 }
+// oxlint-disable-next-line no-redeclare -- 与 class 声明合并，补充事件重载类型
 interface MidiMessageManager extends EventTarget {
   addEventListener(
     type: "message",

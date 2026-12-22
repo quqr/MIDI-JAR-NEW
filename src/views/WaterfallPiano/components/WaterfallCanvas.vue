@@ -186,7 +186,9 @@ defineExpose({
       try {
         await soundEngine.init();
         audioInitialized = true;
-      } catch {}
+      } catch {
+        // 音频初始化失败由后续播放流程处理，这里仅阻止异常冒泡
+      }
     }
   },
 });

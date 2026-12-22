@@ -116,7 +116,9 @@ export function createClickSynth(
       for (const source of voice.sources) {
         try {
           source.stop(fromTime + 0.02);
-        } catch {}
+        } catch {
+          // 已停止的音频源重复 stop 可忽略
+        }
       }
     }
     pending.length = 0;

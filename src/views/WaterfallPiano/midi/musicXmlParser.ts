@@ -198,7 +198,9 @@ export async function parseMusicXml(
   } finally {
     try {
       instance?.clear();
-    } catch {}
+    } catch {
+      // 清理临时渲染实例失败不影响已解析的谱面结果
+    }
     holder.remove();
   }
 }
