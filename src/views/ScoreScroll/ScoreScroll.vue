@@ -65,7 +65,7 @@ const errorText = computed(() =>
   parseError.value ? t("scoreScroll.source.parseError") : "",
 );
 async function onPickScore(): Promise<void> {
-  const picked = await openFile(".musicxml,.xml");
+  const picked = await openFile(".musicxml,.xml,.mxl");
   if (!picked) return;
   let result;
   try {

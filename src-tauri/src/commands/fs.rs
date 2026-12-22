@@ -8,6 +8,15 @@ use std::fs;
 pub fn read_file(file_path: String) -> Result<String, String> {
     fs::read_to_string(&file_path).map_err(|e| e.to_string())
 }
+
+/// 读取任意路径的二进制文件（用户通过文件对话框主动授权）。
+///
+/// 文件对话框可能返回 `.mid`、`.mxl`、图片等二进制文件；这些文件不能按 UTF-8
+/// 文本读取。仅用于 `open_file_dialog` 返回的路径，不做目录限定。
+#[tauri::command]
+pub fn read_file_bytes(file_path: String) -> Result<Vec<u8>, String> {
+    fs::read(&file_path).map_err(|e| e.to_string())
+}
 #[tauri::command]
 pub async fn write_temp_file(request: tauri::ipc::Request<'_>) -> Result<String, String> {
     let bytes = match request.body() {

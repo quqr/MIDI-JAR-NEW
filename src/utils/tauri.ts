@@ -96,6 +96,8 @@ const tauriAPI = {
       invoke<string[] | null>("open_file_dialog", { filters: filters ?? null }),
     openDirectoryDialog: () => invoke<string | null>("open_directory_dialog"),
     readFile: (filePath: string) => invoke<string>("read_file", { filePath }),
+    readFileBytes: (filePath: string) =>
+      invoke<number[]>("read_file_bytes", { filePath }),
     saveFileDialog: (fileName?: string, filters?: DialogFilter[]) =>
       invoke<string | null>("save_file_dialog", {
         fileName: fileName ?? null,

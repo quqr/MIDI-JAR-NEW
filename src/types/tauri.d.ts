@@ -39,6 +39,7 @@ export interface TauriAPI {
     openFileDialog: (filters?: DialogFilter[]) => Promise<string[] | null>;
     openDirectoryDialog: () => Promise<string | null>;
     readFile: (filePath: string) => Promise<string>;
+    readFileBytes: (filePath: string) => Promise<number[]>;
     saveFileDialog: (
       fileName?: string,
       filters?: DialogFilter[],

@@ -81,6 +81,7 @@ pub fn run() {
             commands::open_directory_dialog,
             commands::save_file_dialog,
             commands::read_file,
+            commands::read_file_bytes,
             commands::write_temp_file,
             commands::move_file,
             commands::open_external,

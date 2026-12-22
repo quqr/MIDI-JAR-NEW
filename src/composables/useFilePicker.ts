@@ -46,14 +46,14 @@ async function openFileTauri(filters?: DialogFilter[]): Promise<{
     const paths = await api.fileSystem.openFileDialog(filters);
     const filePath = paths?.[0];
     if (!filePath) return null;
-    // Rust read_file 直接返回文件文本内容（Result<String,String> 序列化后就是字符串本身）
-    const content = await api.fileSystem.readFile(filePath as string);
-    const bytes = new TextEncoder().encode(content);
     const fileName =
       typeof filePath === "string"
         ? (filePath.split(/[/\\]/).pop() ?? "unknown")
         : "unknown";
-    return { name: fileName, data: bytes.buffer as ArrayBuffer };
+    // 文件对话框可能返回 MIDI / MXL / 图片等二进制文件；统一按字节读取，
+    // 文本消费方再用 TextDecoder 解码，避免二进制被 UTF-8 读取破坏。
+    const bytes = await api.fileSystem.readFileBytes(filePath as string);
+    return { name: fileName, data: new Uint8Array(bytes).buffer };
   } catch {
     return null;
   }
