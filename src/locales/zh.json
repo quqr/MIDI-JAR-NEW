@@ -539,16 +539,25 @@
       "selectedCount": "已选 {count} 个",
       "time": "用时",
       "threshold": "达标线",
-      "fast": "快速答对",
-      "slow": "答对但超时",
-      "partial": "未全对",
-      "missing": "漏选",
-      "extra": "多选",
+      "headlineCorrect": "答对了",
+      "headlineWrong": "答错了",
+      "headlineFast": "答对了 · 快速",
+      "headlineSlow": "答对了 · 超时",
+      "yourSelection": "你的选择",
+      "answers": {
+        "notes": "构成音",
+        "omit": "可省略",
+        "keep": "必须保留",
+        "avoid": "应避免"
+      },
+      "summary": "选对 {hit} · 漏选 {missing} · 多选 {extra}",
+      "legend": "绿 = 选对　黄 = 漏选　红 = 多选",
+      "emptySelection": "未选择",
+      "emptyAnswer": "无",
       "fastCount": "快速正确 {fast}/{total}",
       "exactCount": "全对 {exact}/{total}",
       "auralPrompt": "播放和弦，在钢琴上点出全部构成音",
-      "auralPromptButtons": "播放和弦，在音级按钮上点出全部构成音",
-      "exact": "全对"
+      "auralPromptButtons": "播放和弦，在音级按钮上点出全部构成音"
     },
     "rules": {
       "keepLabel": "必留",

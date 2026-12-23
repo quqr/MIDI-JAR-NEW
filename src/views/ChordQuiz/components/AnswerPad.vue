@@ -206,7 +206,30 @@ interface FeedbackData {
   elapsedMs?: number;
   fast?: boolean;
   hintPlays: number;
+  /** 用户实际选择的音级（升序） */
+  selected: number[];
+  /** 正确答案音级（升序） */
+  target: number[];
+  /** 正确答案行的题型语义标签 */
+  answerLabelKey: string;
 }
+
+/** 反馈区里「正确答案」行的标签按题型语义化：构成音 / 可省略 / 必须保留 / 应避免 */
+const answerLabelKey = computed(() => {
+  const q = drill.value;
+  if (q?.kind === "omit") {
+    return q.variant === "omit"
+      ? "quiz.drill.answers.omit"
+      : "quiz.drill.answers.keep";
+  }
+  if (q?.kind === "avoid") return "quiz.drill.answers.avoid";
+  return "quiz.drill.answers.notes";
+});
+
+const sortedSelected = computed(() =>
+  [...selected.value].sort((a, b) => a - b),
+);
+const sortedTarget = computed(() => [...answerSet.value].sort((a, b) => a - b));
 
 const feedback = computed<FeedbackData | null>(() => {
   const q = drill.value;
@@ -221,6 +244,9 @@ const feedback = computed<FeedbackData | null>(() => {
       elapsedMs: props.result.elapsedMs,
       fast: props.result.fast,
       hintPlays: hintPlays.value,
+      selected: sortedSelected.value,
+      target: sortedTarget.value,
+      answerLabelKey: answerLabelKey.value,
     };
   }
   if (phase.value !== "judged") return null;
@@ -231,6 +257,9 @@ const feedback = computed<FeedbackData | null>(() => {
     missing: v.missing,
     extra: v.extra,
     hintPlays: progressionHintPlays.value,
+    selected: sortedSelected.value,
+    target: sortedTarget.value,
+    answerLabelKey: answerLabelKey.value,
   };
 });
 const showRule = computed(() =>
@@ -475,6 +504,9 @@ function nextChord(): void {
         :missing="feedback.missing"
         :extra="feedback.extra"
         :hint-plays="feedback.hintPlays"
+        :selected="feedback.selected"
+        :target="feedback.target"
+        :answer-label-key="feedback.answerLabelKey"
       />
     </template>
     <RuleSummary

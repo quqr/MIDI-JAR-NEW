@@ -126,7 +126,33 @@ describe("AnswerPad 核心题型", () => {
     expect(kb.attributes("data-wrong")).toBe("");
     expect(kb.attributes("data-missing")).toBe("");
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
-    expect(wrapper.text()).toContain(zh.quiz.drill.fast);
+    expect(wrapper.text()).toContain(zh.quiz.drill.headlineFast);
+
+    const selectionRow = wrapper.find("[data-feedback-row='selection']");
+    const answerRow = wrapper.find("[data-feedback-row='answer']");
+    expect(selectionRow.text()).toContain(zh.quiz.drill.yourSelection);
+    expect(answerRow.text()).toContain(zh.quiz.drill.answers.notes);
+    expect(
+      selectionRow
+        .findAll("[data-tone]")
+        .map((n) => [n.text(), n.attributes("data-tone")]),
+    ).toEqual([
+      ["C", "hit"],
+      ["E", "hit"],
+      ["G", "hit"],
+    ]);
+    expect(
+      answerRow
+        .findAll("[data-tone]")
+        .every((n) => n.attributes("data-tone") === "hit"),
+    ).toBe(true);
+    expect(wrapper.find("[data-feedback-summary]").text()).toContain(
+      zh.quiz.drill.summary
+        .replace("{hit}", "3")
+        .replace("{missing}", "0")
+        .replace("{extra}", "0"),
+    );
+    expect(wrapper.text()).toContain(zh.quiz.drill.legend);
   });
 
   it("答错回放：选对绿、选错红、漏选黄", async () => {
@@ -149,7 +175,86 @@ describe("AnswerPad 核心题型", () => {
     expect(kb.attributes("data-correct")).toBe("48");
     expect(kb.attributes("data-wrong")).toBe("50");
     expect(kb.attributes("data-missing")).toBe("52,55");
-    expect(wrapper.text()).toContain(zh.quiz.drill.partial);
+    expect(wrapper.text()).toContain(zh.quiz.drill.headlineWrong);
+
+    const selectionRow = wrapper.find("[data-feedback-row='selection']");
+    const answerRow = wrapper.find("[data-feedback-row='answer']");
+    expect(
+      selectionRow
+        .findAll("[data-tone]")
+        .map((n) => [n.text(), n.attributes("data-tone")]),
+    ).toEqual([
+      ["C", "hit"],
+      ["D", "extra"],
+    ]);
+    expect(
+      answerRow
+        .findAll("[data-tone]")
+        .map((n) => [n.text(), n.attributes("data-tone")]),
+    ).toEqual([
+      ["C", "hit"],
+      ["E", "missing"],
+      ["G", "missing"],
+    ]);
+    expect(answerRow.text()).toContain(zh.quiz.drill.answers.notes);
+    expect(wrapper.find("[data-feedback-summary]").text()).toContain(
+      "选对 1 · 漏选 2 · 多选 1",
+    );
+    expect(wrapper.text()).toContain(zh.quiz.drill.legend);
+
+    const avoidRow = wrapper.find("[data-rule-avoid]");
+    expect(avoidRow.exists()).toBe(true);
+    expect(avoidRow.classes()).not.toContain("text-warning");
+  });
+});
+
+describe("AnswerPad 纠正反馈（并排对比 + 题型语义标签）", () => {
+  it("omit / keep / avoid 的正确答案行标签按题型语义化，空集显示占位文案", async () => {
+    const wrongResult: AnswerResult = {
+      points: 0,
+      exact: false,
+      elapsedMs: 0,
+      wrongClicks: 0,
+      hintPlays: 0,
+      chordsTotal: 1,
+      chordsExact: 0,
+      selectedPitchClasses: [],
+    };
+    for (const [variant, label] of [
+      ["omit", zh.quiz.drill.answers.omit],
+      ["keep", zh.quiz.drill.answers.keep],
+    ] as const) {
+      const q = generateOmitQuestion(
+        { difficulty: "easy", root: "C", chordType: "M", variant },
+        21,
+      )!;
+      const wrapper = mountPad(q, { answered: true, result: wrongResult });
+      await nextTick();
+      const answerRow = wrapper.find("[data-feedback-row='answer']");
+      expect(answerRow.text()).toContain(label);
+      expect(wrapper.find("[data-feedback-row='selection']").text()).toContain(
+        zh.quiz.drill.emptySelection,
+      );
+      expect(answerRow.findAll("[data-tone='missing']").length).toBeGreaterThan(
+        0,
+      );
+    }
+
+    const avoid = generateAvoidQuestion(
+      { difficulty: "easy", root: "C", chordType: "m" },
+      22,
+    )!;
+    const avoidWrapper = mountPad(avoid, {
+      answered: true,
+      result: { ...wrongResult, exact: true, points: 1, chordsExact: 1 },
+    });
+    await nextTick();
+    const avoidAnswer = avoidWrapper.find("[data-feedback-row='answer']");
+    expect(avoidAnswer.text()).toContain(zh.quiz.drill.answers.avoid);
+    expect(avoidAnswer.text()).toContain(zh.quiz.drill.emptyAnswer);
+    expect(
+      avoidWrapper.find("[data-feedback-row='selection']").text(),
+    ).toContain(zh.quiz.drill.emptySelection);
   });
 });
 
@@ -188,7 +293,7 @@ describe("AnswerPad 进行题复用同一答案页", () => {
 
     expect(wrapper.emitted("submit")).toBeUndefined();
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
-    expect(wrapper.text()).toContain(zh.quiz.drill.exact);
+    expect(wrapper.text()).toContain(zh.quiz.drill.headlineCorrect);
     expect(wrapper.find(".kb-stub").attributes("data-clickable")).toBe("false");
 
     await buttonByText(wrapper, zh.quiz.progression.nextChord).trigger("click");
@@ -226,7 +331,7 @@ describe("AnswerPad 进行题复用同一答案页", () => {
     expect(payload.chordsTotal).toBe(2);
     expect(payload.chordsExact).toBe(1);
     expect(payload.points).toBeLessThan(1);
-    expect(wrapper.text()).toContain(zh.quiz.drill.partial);
+    expect(wrapper.text()).toContain(zh.quiz.drill.headlineWrong);
   });
 
   it("已作答回看：恢复各和弦状态并显示最后一个和弦的反馈", async () => {
@@ -244,7 +349,7 @@ describe("AnswerPad 进行题复用同一答案页", () => {
     };
     const wrapper = mountPad(PROGRESSION, { answered: true, result });
     await nextTick();
-    expect(wrapper.text()).toContain(zh.quiz.drill.exact);
+    expect(wrapper.text()).toContain(zh.quiz.drill.headlineCorrect);
     expect(wrapper.find("[data-rule-type='M']").exists()).toBe(true);
     expect(wrapper.find(".kb-stub").attributes("data-correct")).toBe(
       "55,59,50",

@@ -1,4 +1,6 @@
 import { Interval } from "tonal";
+/** 答题判定后的音程状态：选对 / 多选 / 漏选 */
+export type IntervalMarkState = "hit" | "extra" | "missing";
 export const INTERVALS = {
   BASE: "1P 2m 2M 3m 3M 4P 5d 5P 6m 6M 7m 7M".split(" "),
   BASE_DIMAUG: "2d 1A 3d 2A 3d 3A 5d 4A 6d 5A 7d 6A 8d 7A".split(" "),

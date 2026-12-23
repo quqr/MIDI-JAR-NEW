@@ -133,21 +133,23 @@ function roleClass(role: DegreeItem["role"]): string {
     </div>
     <div
       v-if="showAvoid"
-      class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
-      :class="avoidNotes.length ? 'text-warning' : 'text-base-content/55'"
+      class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-base-content/75"
+      data-rule-avoid
     >
       <span class="font-medium"> {{ t("quiz.rules.avoidLabel") }}: </span>
       <template v-if="avoidNotes.length">
         <span
           v-for="item in avoidNotes"
           :key="item.degree"
-          class="font-mono font-semibold"
+          class="font-mono font-semibold underline decoration-base-content/40 decoration-dotted underline-offset-2"
         >
           {{ item.note }}（{{ item.pretty }}）
         </span>
         <span class="text-base-content/55">· {{ avoidReason }}</span>
       </template>
-      <span v-else>{{ t("quiz.rules.noAvoid") }}</span>
+      <span v-else class="text-base-content/55">
+        {{ t("quiz.rules.noAvoid") }}
+      </span>
     </div>
   </div>
 </template>

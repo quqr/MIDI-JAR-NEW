@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { ChordIntervals, INTERVALS } from "@/components/ChordIntervals";
+import {
+  ChordIntervals,
+  INTERVALS,
+  type IntervalMarkState,
+} from "@/components/ChordIntervals";
 import { pitchClassOf } from "@/components/PianoKeyboard/utils";
 
 const props = defineProps<{
@@ -27,9 +31,30 @@ function toIntervals(pcs: readonly number[]): string[] {
 const selectedIntervals = computed(() =>
   toIntervals(props.selectedPitchClasses),
 );
-const targetIntervals = computed(() =>
-  props.revealed ? toIntervals(props.targetPitchClasses) : [],
-);
+
+/**
+ * 判定后的音程状态（按半音索引 0–11）：选对=hit、多选=extra、漏选=missing；
+ * 未判定时返回 null，沿用「已选音程用主题色」的作答中样式。
+ */
+const markStates = computed<Array<IntervalMarkState | null> | null>(() => {
+  if (!props.revealed) return null;
+  const root = rootPc.value;
+  if (root === null) return null;
+  const selectedSet = new Set(props.selectedPitchClasses);
+  const targetSet = new Set(props.targetPitchClasses);
+  const states: Array<IntervalMarkState | null> = Array.from(
+    { length: 12 },
+    () => null,
+  );
+  const indexOf = (pc: number) => (((pc - root) % 12) + 12) % 12;
+  for (const pc of selectedSet) {
+    states[indexOf(pc)] = targetSet.has(pc) ? "hit" : "extra";
+  }
+  for (const pc of targetSet) {
+    if (!selectedSet.has(pc)) states[indexOf(pc)] = "missing";
+  }
+  return states;
+});
 </script>
 
 <template>
@@ -43,8 +68,8 @@ const targetIntervals = computed(() =>
     </p>
     <ChordIntervals
       :intervals="selectedIntervals"
-      :targets="targetIntervals"
-      targets-tone="warning"
+      :states="markStates"
+      active-tone="primary"
     />
   </div>
 </template>

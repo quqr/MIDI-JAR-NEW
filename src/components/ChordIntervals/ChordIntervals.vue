@@ -2,7 +2,11 @@
   <div class="w-full">
     <div class="grid grid-cols-6 gap-1.5" role="list" :aria-label="ariaLabel">
       <div v-for="(label, index) in BASE_LABELS" :key="label" role="listitem">
-        <div class="card" :class="cardClass(index)">
+        <div
+          class="card"
+          :class="cardClass(index)"
+          :data-state="stateAttr(index)"
+        >
           <div class="card-body">
             <div class="text-center font-bold" :class="textClass(index)">
               {{ formatSharpsFlats(label) }}
@@ -22,6 +26,7 @@ import {
   BASE_LABELS,
   isIncludedAs,
   getPlayedIntervals,
+  type IntervalMarkState,
 } from "./utils";
 export interface ChordIntervalsProps {
   className?: string;
@@ -31,6 +36,10 @@ export interface ChordIntervalsProps {
   tonic?: string | null;
   quizMode?: boolean;
   targetsTone?: "info" | "warning";
+  /** 答题判定状态（按半音索引 0–11）；传入后覆盖 intervals/targets 着色 */
+  states?: ReadonlyArray<IntervalMarkState | null> | null;
+  /** 作答中已选音程的底色；默认 info，答题页传 primary 与琴键主题色一致 */
+  activeTone?: "info" | "primary";
 }
 const props = withDefaults(defineProps<ChordIntervalsProps>(), {
   className: "",
@@ -40,6 +49,8 @@ const props = withDefaults(defineProps<ChordIntervalsProps>(), {
   tonic: null,
   quizMode: false,
   targetsTone: "info",
+  states: null,
+  activeTone: "info",
 });
 const { t } = useI18n();
 const ariaLabel = computed(() => t("chordIntervals.label", { count: 12 }));
@@ -60,8 +71,20 @@ const activeAsMap = computed(() =>
 const targetAsMap = computed(() =>
   INTERVALS.BASE.map((i) => isIncludedAs(i, props.targets)),
 );
+function markState(index: number): IntervalMarkState | null {
+  return props.states?.[index] ?? null;
+}
 function cardClass(index: number): string {
-  if (activeAsMap.value[index]) return "bg-info";
+  if (props.states) {
+    const state = markState(index);
+    if (state === "hit") return "bg-success text-success-content";
+    if (state === "extra") return "bg-error text-error-content line-through";
+    if (state === "missing") return "bg-warning text-warning-content";
+    return "bg-base-200 text-base-content/40";
+  }
+  if (activeAsMap.value[index]) {
+    return props.activeTone === "primary" ? "bg-primary" : "bg-info";
+  }
   if (targetAsMap.value[index]) {
     return props.targetsTone === "warning"
       ? "bg-warning/15 ring-1 ring-warning/60"
@@ -70,12 +93,26 @@ function cardClass(index: number): string {
   return "bg-base-200";
 }
 function textClass(index: number): string {
-  if (activeAsMap.value[index]) return "text-info-content";
+  if (props.states) {
+    const state = markState(index);
+    if (state === "hit") return "text-success-content";
+    if (state === "extra") return "text-error-content";
+    if (state === "missing") return "text-warning-content";
+    return "text-base-content/40";
+  }
+  if (activeAsMap.value[index]) {
+    return props.activeTone === "primary"
+      ? "text-primary-content"
+      : "text-info-content";
+  }
   if (targetAsMap.value[index]) {
     return props.targetsTone === "warning"
       ? "text-warning"
       : "text-info-content";
   }
   return "text-base-content";
+}
+function stateAttr(index: number): string {
+  return markState(index) ?? "idle";
 }
 </script>

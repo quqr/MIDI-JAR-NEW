@@ -37,4 +37,38 @@ describe("ChordIntervals", () => {
     expect(cards[4].classes()).toContain("bg-warning/15");
     expect(cards[7].classes()).toContain("bg-warning/15");
   });
+
+  it("activeTone=primary 时已选音程改用主题色", () => {
+    const wrapper = mountIntervals({
+      intervals: ["1P", "3M"],
+      activeTone: "primary",
+    });
+    const cards = wrapper.findAll(".card");
+    expect(cards[0].classes()).toContain("bg-primary");
+    expect(cards[2].classes()).not.toContain("bg-info");
+  });
+
+  it("states 按对错三色标出选对 / 多选 / 漏选，未涉及保持中性", () => {
+    const states: Array<"hit" | "extra" | "missing" | null> = Array.from(
+      { length: 12 },
+      () => null,
+    );
+    states[0] = "hit";
+    states[2] = "extra";
+    states[4] = "missing";
+    states[7] = "missing";
+    const wrapper = mountIntervals({ states });
+    const cards = wrapper.findAll(".card");
+    expect(cards[0].attributes("data-state")).toBe("hit");
+    expect(cards[0].classes()).toContain("bg-success");
+    expect(cards[2].attributes("data-state")).toBe("extra");
+    expect(cards[2].classes()).toContain("bg-error");
+    expect(cards[2].classes()).toContain("line-through");
+    expect(cards[4].attributes("data-state")).toBe("missing");
+    expect(cards[4].classes()).toContain("bg-warning");
+    expect(cards[7].attributes("data-state")).toBe("missing");
+    expect(cards[1].attributes("data-state")).toBe("idle");
+    expect(cards[1].classes()).toContain("bg-base-200");
+    expect(cards[1].classes()).not.toContain("bg-success");
+  });
 });

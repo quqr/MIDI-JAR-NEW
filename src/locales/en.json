@@ -539,16 +539,25 @@
       "selectedCount": "{count} selected",
       "time": "Time",
       "threshold": "Target",
-      "fast": "Fast & exact",
-      "slow": "Exact but slow",
-      "partial": "Not exact",
-      "missing": "Missing",
-      "extra": "Extra",
+      "headlineCorrect": "Correct",
+      "headlineWrong": "Not quite",
+      "headlineFast": "Correct · fast",
+      "headlineSlow": "Correct · slow",
+      "yourSelection": "Your selection",
+      "answers": {
+        "notes": "Chord tones",
+        "omit": "Can omit",
+        "keep": "Must keep",
+        "avoid": "Avoid"
+      },
+      "summary": "Hit {hit} · Missing {missing} · Extra {extra}",
+      "legend": "Green = hit　Yellow = missing　Red = extra",
+      "emptySelection": "Nothing selected",
+      "emptyAnswer": "None",
       "fastCount": "Fast {fast}/{total}",
       "exactCount": "Exact {exact}/{total}",
       "auralPrompt": "Play the chord, then click all its chord tones on the piano",
-      "auralPromptButtons": "Play the chord, then click all its chord tones on the pitch buttons",
-      "exact": "Exact"
+      "auralPromptButtons": "Play the chord, then click all its chord tones on the pitch buttons"
     },
     "rules": {
       "keepLabel": "Keep",

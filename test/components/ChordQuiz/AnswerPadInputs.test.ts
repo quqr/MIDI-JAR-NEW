@@ -95,32 +95,32 @@ describe("AnswerPad 实时显示音程", () => {
     expect(wrapper.find("[data-answer-intervals]").exists()).toBe(false);
   });
 
-  it("开启后随点选实时高亮相对根音的音程", async () => {
+  it("开启后随点选实时高亮相对根音的音程（主题色）", async () => {
     const wrapper = mountPad(NOTES, { showIntervals: true, showPiano: false });
     expect(wrapper.find("[data-answer-intervals]").exists()).toBe(true);
     const cells = intervalCells(wrapper);
     expect(cells).toHaveLength(12);
     expect(cells.map((c) => c.text())).toContain("♭2");
     expect(cells[4].text()).toBe("3");
-    expect(cells[4].classes()).not.toContain("bg-info");
+    expect(cells[4].classes()).not.toContain("bg-primary");
 
     await wrapper.find('[data-pc="4"]').trigger("click");
-    expect(cells[4].classes()).toContain("bg-info");
-    expect(cells[7].classes()).not.toContain("bg-info");
+    expect(cells[4].classes()).toContain("bg-primary");
+    expect(cells[7].classes()).not.toContain("bg-primary");
     expect(cells[7].classes()).not.toContain("bg-warning/15");
 
     await wrapper.find('[data-pc="7"]').trigger("click");
-    expect(cells[0].classes()).not.toContain("bg-info");
-    expect(cells[4].classes()).toContain("bg-info");
-    expect(cells[7].classes()).toContain("bg-info");
+    expect(cells[0].classes()).not.toContain("bg-primary");
+    expect(cells[4].classes()).toContain("bg-primary");
+    expect(cells[7].classes()).toContain("bg-primary");
 
     await wrapper.find('[data-pc="0"]').trigger("click");
-    expect(cells[0].classes()).toContain("bg-info");
-    expect(cells[4].classes()).toContain("bg-info");
-    expect(cells[7].classes()).toContain("bg-info");
+    expect(cells[0].classes()).toContain("bg-primary");
+    expect(cells[4].classes()).toContain("bg-primary");
+    expect(cells[7].classes()).toContain("bg-primary");
   });
 
-  it("判定后叠加标出目标中漏选的音程", async () => {
+  it("判定后按对错三色标出选对 / 多选 / 漏选音程", async () => {
     const wrapper = mountPad(NOTES, {
       showIntervals: true,
       answered: true,
@@ -137,10 +137,17 @@ describe("AnswerPad 实时显示音程", () => {
     });
     await nextTick();
     const cells = intervalCells(wrapper);
-    expect(cells[0].classes()).toContain("bg-info");
-    expect(cells[2].classes()).toContain("bg-info");
-    expect(cells[4].classes()).toContain("bg-warning/15");
-    expect(cells[7].classes()).toContain("bg-warning/15");
+    expect(cells[0].attributes("data-state")).toBe("hit");
+    expect(cells[0].classes()).toContain("bg-success");
+    expect(cells[2].attributes("data-state")).toBe("extra");
+    expect(cells[2].classes()).toContain("bg-error");
+    expect(cells[2].classes()).toContain("line-through");
+    expect(cells[4].attributes("data-state")).toBe("missing");
+    expect(cells[4].classes()).toContain("bg-warning");
+    expect(cells[7].attributes("data-state")).toBe("missing");
+    expect(cells[7].classes()).toContain("bg-warning");
+    expect(cells[1].attributes("data-state")).toBe("idle");
+    expect(cells[1].classes()).toContain("bg-base-200");
   });
 
   it("答题页快捷按钮可切换显示/隐藏音程", async () => {
