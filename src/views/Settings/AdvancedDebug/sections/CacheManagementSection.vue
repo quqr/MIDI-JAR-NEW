@@ -3,6 +3,11 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { Icon } from "@/components/Icon";
 import { SettingsCollapse } from "@/components/Settings";
+import {
+  getClearableKeys,
+  isClearableKey,
+  isProjectCacheName,
+} from "@/helpers/persistenceRegistry";
 defineProps<{
   open: boolean;
   searchQuery?: string;
@@ -14,18 +19,7 @@ const { t } = useI18n();
 const isClearing = ref(false);
 const localStorageSize = ref(0);
 const cacheStorageSize = ref(0);
-const PRESERVED_LOCAL_STORAGE_KEYS = [
-  "midi-jar-settings",
-  "midi-jar-theme",
-] as const;
-const PROJECT_CACHE_MARKER = "midi-jar";
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
-function isPreservedKey(key: string): boolean {
-  return PRESERVED_LOCAL_STORAGE_KEYS.some((preserved) => preserved === key);
-}
-function isProjectCache(name: string): boolean {
-  return name.includes(PROJECT_CACHE_MARKER);
-}
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -37,7 +31,8 @@ function getLocalStorageSize(): number {
   let total = 0;
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && !isPreservedKey(key)) {
+    // 统计与清理同源：只计算注册表中标记为 clearable 的键
+    if (key && isClearableKey(key)) {
       const value = localStorage.getItem(key);
       if (value) {
         total += key.length + value.length;
@@ -49,7 +44,7 @@ function getLocalStorageSize(): number {
 async function getCacheStorageSize(): Promise<number> {
   try {
     let totalSize = 0;
-    const cacheNames = (await caches.keys()).filter(isProjectCache);
+    const cacheNames = (await caches.keys()).filter(isProjectCacheName);
     for (const name of cacheNames) {
       const cache = await caches.open(name);
       const requests = await cache.keys();
@@ -68,25 +63,18 @@ async function getCacheStorageSize(): Promise<number> {
   }
 }
 async function clearAllCaches(): Promise<void> {
-  try {
-    const preserved: Record<string, string> = {};
-    for (const key of PRESERVED_LOCAL_STORAGE_KEYS) {
-      const value = localStorage.getItem(key);
-      if (value) {
-        preserved[key] = value;
-      }
+  // 只删除注册表允许清理的键：设置、进度、路由、VST 路径、会话等用户数据以及未知键一律保留
+  for (const key of getClearableKeys()) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // 单个键删除失败不影响其余清理
     }
-    localStorage.clear();
-    for (const [key, value] of Object.entries(preserved)) {
-      localStorage.setItem(key, value);
-    }
-  } catch {
-    // 存储不可用时忽略清理失败，下面继续尝试清理 CacheStorage
   }
   try {
     const cacheNames = await caches.keys();
     for (const name of cacheNames) {
-      if (isProjectCache(name)) {
+      if (isProjectCacheName(name)) {
         await caches.delete(name);
       }
     }

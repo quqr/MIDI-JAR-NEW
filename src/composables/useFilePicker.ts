@@ -9,11 +9,12 @@ export function useFilePicker() {
     }
     return openFileBrowser(accept);
   }
+  /** 返回实际保存路径（Tauri）或下载文件名（浏览器）；用户取消对话框时返回 null。 */
   async function saveFile(
     name: string,
     data: ArrayBuffer | Blob,
     mimeType?: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     if (isTauri()) {
       return saveFileTauri(name, data);
     }
@@ -61,18 +62,19 @@ async function openFileTauri(filters?: DialogFilter[]): Promise<{
 async function saveFileTauri(
   name: string,
   data: ArrayBuffer | Blob,
-): Promise<void> {
+): Promise<string | null> {
   const api = window.tauriAPI;
-  if (!api) return;
+  if (!api) return null;
   const filePath = await api.fileSystem.saveFileDialog(
     name,
     filterFromName(name),
   );
-  if (!filePath) return;
+  if (!filePath) return null;
   const bytes =
     data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data;
   const tmpPath = await api.fileSystem.writeTempFile(bytes);
   await api.fileSystem.moveFile(tmpPath, filePath as string);
+  return filePath as string;
 }
 async function openFileBrowser(
   accept?: string,
@@ -109,7 +111,7 @@ async function saveFileBrowser(
   name: string,
   data: ArrayBuffer | Blob,
   mimeType?: string,
-): Promise<void> {
+): Promise<string> {
   const blob =
     data instanceof Blob
       ? data
@@ -125,4 +127,5 @@ async function saveFileBrowser(
     link.remove();
     URL.revokeObjectURL(url);
   }, 100);
+  return name;
 }

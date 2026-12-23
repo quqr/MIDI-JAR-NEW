@@ -125,13 +125,6 @@ export const useSatbSessionStore = defineStore("satbSession", () => {
     persistedSession.flush();
   }
 
-  if (typeof window !== "undefined") {
-    window.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") flush();
-    });
-    window.addEventListener("beforeunload", () => flush());
-  }
-
   return {
     session,
     canUndo,

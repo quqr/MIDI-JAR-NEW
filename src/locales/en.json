@@ -300,6 +300,13 @@
     "unsupported": "Offline video encoding (WebCodecs) is not supported in this browser",
     "error": "Export failed",
     "noContent": "Load a MIDI file in the MIDI panel before exporting video",
+    "zeroDuration": "Nothing to export: the current content duration is 0",
+    "cameraInvalid": "The camera frame is invalid. Adjust the camera area and try again.",
+    "codecUnsupported": "Codec {codec} is unavailable. Try: {options}",
+    "availableCodecs": "Available codecs",
+    "doneWithFile": "Export complete: {file}",
+    "canceled": "Export cancelled",
+    "failedWithReason": "Export failed: {reason}",
     "cameraHint": "Drag the dashed rect on the score to frame the export: edges resize it, drag inside to move it vertically. During export the rect follows the playhead across the whole score."
   },
   "layout": {
@@ -723,7 +730,12 @@
     "magic": "Interface Effects",
     "WaterfallPiano": "Waterfall Piano",
     "piano": "Piano",
+    "searchPlaceholder": "Search settings...",
+    "searchLabel": "Search settings",
+    "searchResults": "Settings search results",
+    "searchEmpty": "No settings match \"{query}\"",
     "resetCurrent": "Reset Current Section",
+    "resetCurrentScope": "Reset \"{section}\"",
     "resetNotAvailable": "Reset not available on this page",
     "resetAll": "Reset All",
     "resetConfirmTitle": "Confirm Reset",
@@ -1335,7 +1347,29 @@
       "cacheStorage": "CacheStorage",
       "total": "Total",
       "clearAll": "Clear all caches",
-      "note": "Clears local data except settings and theme, and removes this project's CacheStorage; affected data will be regenerated."
+      "note": "Clears only rebuildable local caches (window state, routing viewport/node positions, recent colors, legacy sampler data) and removes this project's CacheStorage; settings, learning progress, routes, VST paths and sessions are kept."
+    },
+    "backup": {
+      "title": "Data Backup & Restore",
+      "description": "Exports key data such as settings, learning progress, routes and VST paths; excludes caches, recordings and window state.",
+      "export": "Export backup",
+      "import": "Import backup",
+      "exportDone": "Backup exported ({count} items): {file}",
+      "exportEmpty": "No data to export",
+      "importPreview": "Backup file: {file}, exported at {time}, {count} items. Importing will overwrite current data for those keys. Continue?",
+      "importConfirm": "Overwrite and import",
+      "importDone": "Imported {applied}, skipped {skipped}, missing {missing}. Reload the page to apply.",
+      "reload": "Reload page",
+      "unknownTime": "unknown",
+      "errors": {
+        "json": "File is not valid JSON",
+        "format": "File is not a MIDI-JAR backup",
+        "version": "Backup version is not supported",
+        "data": "Backup is missing the data field",
+        "invalid-keys": "These keys have invalid data; nothing was written",
+        "write": "Write failed; previous data was restored",
+        "read": "Unable to read the backup file"
+      }
     }
   },
   "score3d": {
@@ -1442,6 +1476,7 @@
     "skipTimedOut": "Scan timed out, skipped",
     "skipFailed": "Scan failed, skipped",
     "crashed": "The plugin has crashed. Please reload it.",
+    "loadFailed": "Plugin failed to load",
     "reload": "Reload",
     "globalErrorTooltip": "Tone engine error: {message}",
     "title": "VST Plugins",

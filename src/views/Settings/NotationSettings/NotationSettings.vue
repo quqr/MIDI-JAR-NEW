@@ -6,7 +6,10 @@
         icon="music-note"
         :default-open="true"
       >
-        <div class="flex items-center justify-between py-2.5">
+        <div
+          class="flex items-center justify-between py-2.5"
+          data-setting-field="key"
+        >
           <span class="text-sm">{{
             t("settings.notationSettings.keySignature")
           }}</span>
@@ -19,6 +22,7 @@
           />
         </div>
         <SettingsSelect
+          data-setting-field="accidentals"
           :model-value="settingsStore.settings.notation.accidentals"
           :label="t('settings.notationSettings.accidentalsInC')"
           :options="accidentalsOptions"
@@ -28,6 +32,7 @@
           "
         />
         <SettingsSelect
+          data-setting-field="staffClef"
           :model-value="settingsStore.settings.notation.staffClef"
           :label="t('settings.notationSettings.staffClef')"
           :options="staffClefOptions"
@@ -36,6 +41,7 @@
           "
         />
         <SettingsRange
+          data-setting-field="staffTranspose"
           :model-value="settingsStore.settings.notation.staffTranspose"
           :label="t('settings.notationSettings.staffTranspose')"
           :description="t('settings.notationSettings.staffTransposeHint')"

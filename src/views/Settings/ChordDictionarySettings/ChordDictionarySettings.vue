@@ -10,6 +10,7 @@
         @update="update"
       />
       <SettingsCollapse
+        data-setting-field="disabledChords"
         :title="t('settings.chordDictionarySettings.disabledChords')"
         icon="cross"
         :default-open="true"
@@ -52,7 +53,7 @@
         i18n-prefix="settings.chordDictionarySettings"
         @update="update"
       >
-        <ul class="flex flex-col gap-2 mt-3">
+        <ul class="flex flex-col gap-2 mt-3" data-setting-field="aliases">
           <li
             v-for="[chordType, alias] in settingsStore.settings.chordDictionary
               .aliases"

@@ -48,6 +48,13 @@ async function onSelectPlugin(path: string) {
     logger.warn("[Vst] load failed: %s", err);
   }
 }
+async function onReload() {
+  try {
+    await vstStore.reload();
+  } catch (err) {
+    logger.warn("[Vst] reload failed: %s", err);
+  }
+}
 const isAdding = ref(false);
 async function onAddScanPath() {
   if (!inDesktop) return;
@@ -109,10 +116,29 @@ const formattedScannedAt = computed(() => {
           :is-loading="vstStore.loadingPluginPath !== null"
           :has-selection="vstStore.selectedPluginPath !== null"
           @change-tone-source="onChangeToneSource"
-          @reload="vstStore.reload()"
+          @reload="onReload"
           @toggle-editor="onToggleEditor"
           @unload="vstStore.unload()"
         />
+
+        <div
+          v-if="vstStore.loadError"
+          class="alert alert-error items-start gap-2"
+          role="alert"
+          data-testid="vst-load-error"
+        >
+          <Icon name="alert-circle" :size="18" aria-hidden="true" />
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-medium">{{ t("vst.loadFailed") }}</span>
+            <span class="text-xs opacity-80 break-all">
+              {{
+                vstStore.loadError.path
+                  ? `${vstStore.loadError.path}: ${vstStore.loadError.message}`
+                  : vstStore.loadError.message
+              }}
+            </span>
+          </div>
+        </div>
 
         <template v-if="vstStore.toneSource === 'vst'">
           <VstPluginLibrary

@@ -11,6 +11,7 @@ import tauriAPI from "@/utils/tauri";
 import { initPlatformDetection } from "@/utils/platform";
 import { initRustLogListener } from "@/composables/useDebuggerLogs";
 import { useBrowserSupport } from "@/composables/useBrowserSupport";
+import { installPersistenceFlush } from "@/helpers/persistenceLifecycle";
 import { vMagic } from "@/directives";
 const logger = createLogger("Main");
 const app = createApp(App);
@@ -58,5 +59,6 @@ if (isTauri()) {
   void initRustLogListener();
 }
 void initPlatformDetection();
+installPersistenceFlush();
 app.mount("#app");
 scheduleIdle(() => void initializeMidi());

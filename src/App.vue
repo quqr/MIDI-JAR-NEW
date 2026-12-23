@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import AppNavbar from "@/views/Layout/AppNavbar.vue";
 import CustomCursor from "@/components/CustomCursor.vue";
 import FpsOverlay from "@/components/common/FpsOverlay.vue";
+import ToastHost from "@/components/common/ToastHost.vue";
 import { useBrowserSupport } from "@/composables/useBrowserSupport";
 import { useVstAudio } from "@/composables/useVstAudio";
 import { useVstStore } from "@/stores/vst";
@@ -50,6 +51,7 @@ async function bootstrapVst() {
 <template>
   <CustomCursor />
   <FpsOverlay />
+  <ToastHost />
   <div
     v-if="!inTauri && showMidiWarning && midiWarningVisible"
     class="alert alert-warning m-2"
