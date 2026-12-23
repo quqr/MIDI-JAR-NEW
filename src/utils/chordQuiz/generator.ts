@@ -7,10 +7,12 @@ import type {
 } from "@/types";
 import { nearestInRange } from "./voicing";
 import {
+  PROGRESSION_DIFFICULTY,
+  candidatesFor,
   chordsForTonic,
-  pickProgressionEntry,
-  pickTonic,
+  type ProgressionEntry,
 } from "./progressions";
+import { createShuffleBag, drawFromBag, type ShuffleBag } from "./shuffle";
 
 export type Rng = () => number;
 
@@ -56,31 +58,56 @@ export interface ProgressionOptions {
   includeLong?: boolean;
 }
 
-/** 进行题：从曲库取一条，按难度决定调性 */
+export interface ProgressionCandidate {
+  entry: ProgressionEntry;
+  tonic: string;
+}
+
+export interface ProgressionPickerState {
+  bag: ShuffleBag<ProgressionCandidate>;
+}
+
+export function createProgressionPickerState(): ProgressionPickerState {
+  return { bag: createShuffleBag<ProgressionCandidate>() };
+}
+
+function validCandidates(settings: ProgressionOptions): ProgressionCandidate[] {
+  const entries = candidatesFor(settings.style, settings.difficulty, {
+    includeLong: settings.includeLong,
+  });
+  const tonics = PROGRESSION_DIFFICULTY[settings.difficulty].keys;
+  const out: ProgressionCandidate[] = [];
+  for (const entry of entries) {
+    for (const tonic of tonics) {
+      const chords = chordsForTonic(entry, tonic);
+      if (
+        chords.length &&
+        !chords.some((c) => c.targetPitchClasses.length === 0)
+      ) {
+        out.push({ entry, tonic });
+      }
+    }
+  }
+  return out;
+}
+
+/** 进行题：从候选洗牌袋均匀抽取，相邻两题不共用同一条进行 */
 export function generateProgressionQuestion(
   settings: ProgressionOptions,
   id: number,
   rng: Rng = Math.random,
+  state: ProgressionPickerState = createProgressionPickerState(),
 ): ProgressionQuestion | null {
-  const entry = pickProgressionEntry({
-    style: settings.style,
-    difficulty: settings.difficulty,
-    includeLong: settings.includeLong,
-    rng,
-  });
-  if (!entry) return null;
-  const tonic = pickTonic(settings.difficulty, rng);
-  const chords = chordsForTonic(entry, tonic);
-  if (!chords.length || chords.some((c) => c.targetPitchClasses.length === 0)) {
-    return null;
-  }
+  const candidates = validCandidates(settings);
+  const chosen = drawFromBag(state.bag, candidates, rng, (c) => c.entry.id);
+  if (!chosen) return null;
   return {
     kind: "progression",
     id,
-    style: entry.style,
-    entryId: entry.id,
-    nameKey: entry.nameKey,
-    tonic,
-    chords,
+    style: chosen.entry.style,
+    entryId: chosen.entry.id,
+    nameKey: chosen.entry.nameKey,
+    tonic: chosen.tonic,
+    chords: chordsForTonic(chosen.entry, chosen.tonic),
   };
 }

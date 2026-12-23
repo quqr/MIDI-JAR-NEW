@@ -65,7 +65,7 @@ export function isDrillQuestion(
 
 export function isDrillMode(mode: string): boolean {
   return (
-    mode === "smart" || mode === "notes" || mode === "omit" || mode === "avoid"
+    mode === "mixed" || mode === "notes" || mode === "omit" || mode === "avoid"
   );
 }
 

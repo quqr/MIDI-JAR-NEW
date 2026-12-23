@@ -19,13 +19,12 @@ describe("sanitizeQuizSettings", () => {
   it("缺 mode / notesDisplay / progressionStyle 时补默认值", () => {
     const v = sanitizeQuizSettings({ difficulty: "expert" });
     expect(v.difficulty).toBe("expert");
-    expect(v.mode).toBe("smart");
+    expect(v.mode).toBe("mixed");
     expect(v.notesDisplay).toBe("name");
     expect(v.progressionStyle).toBe("mix");
     expect(v.showPiano).toBe(true);
     expect(v.showIntervals).toBe(false);
     expect(v.includeLongProgressions).toBe(false);
-    expect(v.adaptivePractice).toBe(true);
     expect(v.questionCount).toBe(20);
   });
 
@@ -40,9 +39,8 @@ describe("sanitizeQuizSettings", () => {
       showPiano: "no",
       showIntervals: 1,
       includeLongProgressions: "yes",
-      adaptivePractice: 0,
     });
-    expect(v.mode).toBe("smart");
+    expect(v.mode).toBe("mixed");
     expect(v.difficulty).toBe("easy");
     expect(v.notesDisplay).toBe("name");
     expect(v.keyboardRange).toBe("medium");
@@ -50,7 +48,6 @@ describe("sanitizeQuizSettings", () => {
     expect(v.showPiano).toBe(true);
     expect(v.showIntervals).toBe(false);
     expect(v.includeLongProgressions).toBe(false);
-    expect(v.adaptivePractice).toBe(true);
   });
 
   it("showPiano=false 被保留", () => {
@@ -139,7 +136,6 @@ describe("quizSettingsPersisted", () => {
     expect(value.keyboardRange).toBe("narrow");
     expect(value.questionCount).toBe(10);
     expect(value.progressionStyle).toBe("mix");
-    expect(value.adaptivePractice).toBe(true);
     // 迁移后回写为 v3 信封，且不再保留 questionType / modes / display
     const raw = JSON.parse(localStorage.getItem(QUIZ_SETTINGS_KEY) ?? "{}") as {
       v?: number;
@@ -211,7 +207,6 @@ describe("quizSettingsPersisted", () => {
       showIntervals: true,
       progressionStyle: "jazz",
       includeLongProgressions: true,
-      adaptivePractice: false,
     });
     quizSettingsPersisted.flush();
     const raw = JSON.parse(
@@ -226,7 +221,23 @@ describe("quizSettingsPersisted", () => {
     expect(value.showIntervals).toBe(true);
     expect(value.progressionStyle).toBe("jazz");
     expect(value.includeLongProgressions).toBe(true);
-    expect(value.adaptivePractice).toBe(false);
+  });
+
+  it("旧 smart 模式迁移为 mixed，并丢弃自适应开关", () => {
+    localStorage.setItem(
+      QUIZ_SETTINGS_KEY,
+      JSON.stringify({
+        v: 3,
+        data: {
+          ...DEFAULT_QUIZ_SETTINGS,
+          mode: "smart",
+          adaptivePractice: true,
+        },
+      }),
+    );
+    const { value } = quizSettingsPersisted.load();
+    expect(value.mode).toBe("mixed");
+    expect("adaptivePractice" in value).toBe(false);
   });
 
   it("版本高于当前（降级运行）回落默认值", () => {

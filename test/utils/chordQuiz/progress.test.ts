@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  BOX_INTERVAL_MS,
-  BOX_WEIGHTS,
   MISTAKES_LIMIT,
-  NEW_CONCEPT_WEIGHT,
-  NOT_DUE_FACTOR,
   QUIZ_PROGRESS_KEY,
   conceptKeyFor,
   emptyProgress,
@@ -14,7 +10,6 @@ import {
   recordDrillResult,
   sanitizeProgress,
   saveGraduation,
-  statWeight,
   summarizeMastery,
   weakestConcepts,
 } from "@/utils/chordQuiz/progress";
@@ -143,52 +138,6 @@ describe("recordDrillResult", () => {
       wrong(p, `C:M${i}`, 100 + i);
     }
     expect(p.mistakes).toHaveLength(MISTAKES_LIMIT);
-  });
-});
-
-describe("statWeight", () => {
-  it("关闭自适应时全部等权", () => {
-    expect(statWeight(undefined, 1000, false)).toBe(1);
-    expect(statWeight({ ...emptyStat(), box: 3 }, 1000, false)).toBe(1);
-  });
-
-  it("未练过给新概念权重", () => {
-    expect(statWeight(undefined, 1000, true)).toBe(NEW_CONCEPT_WEIGHT);
-    expect(statWeight({ ...emptyStat(), attempts: 0 }, 1000, true)).toBe(
-      NEW_CONCEPT_WEIGHT,
-    );
-  });
-
-  it("到期按盒权重，未到期再乘降权系数", () => {
-    const now = 10 * 24 * 60 * 60 * 1000;
-    const box0 = { ...emptyStat(), attempts: 1, box: 0 as const, lastAt: now };
-    expect(statWeight(box0, now, true)).toBe(BOX_WEIGHTS[0]);
-
-    const box1Due = {
-      ...emptyStat(),
-      attempts: 1,
-      box: 1 as const,
-      lastAt: now - BOX_INTERVAL_MS[1],
-    };
-    expect(statWeight(box1Due, now, true)).toBe(BOX_WEIGHTS[1]);
-
-    const box1NotDue = {
-      ...emptyStat(),
-      attempts: 1,
-      box: 1 as const,
-      lastAt: now - BOX_INTERVAL_MS[1] + 1,
-    };
-    expect(statWeight(box1NotDue, now, true)).toBe(
-      BOX_WEIGHTS[1] * NOT_DUE_FACTOR,
-    );
-
-    const box3Due = {
-      ...emptyStat(),
-      attempts: 1,
-      box: 3 as const,
-      lastAt: now - BOX_INTERVAL_MS[3],
-    };
-    expect(statWeight(box3Due, now, true)).toBe(BOX_WEIGHTS[3]);
   });
 });
 

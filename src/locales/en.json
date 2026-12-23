@@ -413,7 +413,7 @@
     "next": "Next",
     "prev": "Previous",
     "showResult": "Show Result",
-    "startHint": "Pick a mode and press Start; adaptive practice schedules questions around your mastery",
+    "startHint": "Pick a mode and press Start; questions are drawn uniformly at random",
     "play": "Play",
     "replay": "Replay",
     "score": "Score",
@@ -433,14 +433,14 @@
     "typeLabel": "Mode",
     "type": {
       "progression": "Progression",
-      "smart": "Smart",
+      "mixed": "Mixed",
       "notes": "Notes",
       "omit": "Omit",
       "avoid": "Avoid"
     },
     "difficultyHint": {
       "progression": "Graded by key and entry level (1–3)",
-      "smart": "Mixes the three core drills, weighted by mastery",
+      "mixed": "Mixes the three core drills evenly at random",
       "notes": "Graded by note count (3 / 4 / 5–6)",
       "omit": "Graded by note count (3 / 4 / 5–6)",
       "avoid": "Graded by note count (3 / 4 / 5–6)"
@@ -531,7 +531,6 @@
     "countUnlimited": "Unlimited",
     "finish": "Finish round",
     "switches": {
-      "adaptive": "Adaptive picking (weighted by mastery)",
       "includeLong": "Include 12-bar progressions",
       "hidePiano": "Turn off piano (use 12 pitch-class buttons)",
       "showIntervals": "Live intervals (relative to root)"

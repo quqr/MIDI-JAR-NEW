@@ -6,7 +6,7 @@ import type {
 } from "@/types";
 
 export const PRACTICE_MODE_OPTIONS: readonly PracticeMode[] = [
-  "smart",
+  "mixed",
   "notes",
   "omit",
   "avoid",

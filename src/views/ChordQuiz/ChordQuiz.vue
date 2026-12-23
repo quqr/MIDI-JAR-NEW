@@ -52,7 +52,6 @@ const progressionStyle = ref<ProgressionStyleChoice>(
   settings.value.progressionStyle ?? "mix",
 );
 const includeLongProgressions = ref(settings.value.includeLongProgressions);
-const adaptivePractice = ref(settings.value.adaptivePractice);
 const showPiano = ref(settings.value.showPiano ?? true);
 const showIntervals = ref(settings.value.showIntervals ?? false);
 
@@ -64,7 +63,6 @@ watch(settings, (value) => {
   questionCount.value = value.questionCount;
   progressionStyle.value = value.progressionStyle ?? "mix";
   includeLongProgressions.value = value.includeLongProgressions;
-  adaptivePractice.value = value.adaptivePractice;
   showPiano.value = value.showPiano ?? true;
   showIntervals.value = value.showIntervals ?? false;
 });
@@ -113,7 +111,6 @@ function start(): void {
     questionCount: questionCount.value,
     progressionStyle: progressionStyle.value,
     includeLongProgressions: includeLongProgressions.value,
-    adaptivePractice: adaptivePractice.value,
     showPiano: showPiano.value,
     showIntervals: showIntervals.value,
   });
@@ -188,7 +185,6 @@ function restart(sameQuestions: boolean): void {
         :show-intervals="showIntervals"
         :progression-style="progressionStyle"
         :include-long-progressions="includeLongProgressions"
-        :adaptive-practice="adaptivePractice"
         :session-active="sessionActive"
         @update:practice-mode="practiceMode = $event"
         @update:difficulty="difficulty = $event"
@@ -199,7 +195,6 @@ function restart(sameQuestions: boolean): void {
         @update:show-intervals="updateShowIntervals"
         @update:progression-style="progressionStyle = $event"
         @update:include-long-progressions="includeLongProgressions = $event"
-        @update:adaptive-practice="adaptivePractice = $event"
         @start="start"
       />
 

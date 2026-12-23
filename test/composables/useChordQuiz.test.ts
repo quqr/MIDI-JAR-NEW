@@ -57,7 +57,7 @@ describe("useChordQuiz 出题", () => {
   it("smart 模式混合三种核心题型", () => {
     const quiz = useChordQuiz();
     quiz.startSession({
-      mode: "smart",
+      mode: "mixed",
       difficulty: "easy",
       questionCount: 20,
     });
@@ -212,11 +212,12 @@ describe("useChordQuiz 结算", () => {
   });
 });
 
-describe("useChordQuiz 进度与回炉", () => {
-  it("写入进度、错题，并在回炉题答对后标记解决", () => {
+describe("useChordQuiz 进度记录", () => {
+  it("写入进度与错题，答错不改题目序列", () => {
     const quiz = useChordQuiz();
     quiz.startSession({ mode: "notes", difficulty: "easy", questionCount: 10 });
     const q0 = asDrill(quiz.questions.value[0]);
+    const snapshot = quiz.questions.value.map((q) => ({ ...q }));
     const key = `${q0.root}:${q0.chordType}`;
 
     quiz.submitAnswer(
@@ -232,41 +233,16 @@ describe("useChordQuiz 进度与回炉", () => {
     expect(stat.box).toBe(0);
     expect(quiz.progress.value.mistakes).toHaveLength(1);
     expect(quiz.progress.value.mistakes[0]!.conceptKey).toBe(key);
-
-    // 错题回炉排在 2 题后（index 2）
-    const requeued = asDrill(quiz.questions.value[2]);
-    expect(requeued.kind).toBe("notes");
-    expect(requeued.root).toBe(q0.root);
-    expect(requeued.chordType).toBe(q0.chordType);
-    expect(quiz.answers.value[2]).toBeNull();
+    expect(quiz.questions.value).toEqual(snapshot);
 
     quiz.next();
-    quiz.next();
-    expect(quiz.questionIndex.value).toBe(2);
     const current = asDrill(quiz.currentQuestion.value);
     quiz.submitAnswer(
       result({ selectedPitchClasses: [...current.targetPitchClasses] }),
     );
     const updated = quiz.progress.value.byChord[key]!;
-    expect(updated.attempts).toBe(2);
-    expect(updated.exacts).toBe(1);
-    expect(updated.box).toBe(1);
-    expect(quiz.progress.value.mistakes[0]!.resolvedAt).not.toBeNull();
-  });
-
-  it("错题回炉跳过已作答槽位，顺延到下一未答槽位", () => {
-    const quiz = useChordQuiz();
-    quiz.startSession({ mode: "notes", difficulty: "easy", questionCount: 10 });
-    const original2 = quiz.questions.value[2];
-    quiz.goTo(2);
-    quiz.submitAnswer(result());
-    quiz.goTo(0);
-    const q0 = asDrill(quiz.questions.value[0]);
-    quiz.submitAnswer(result({ points: 0, exact: false, chordsExact: 0 }));
-    expect(quiz.questions.value[2]).toEqual(original2);
-    const slot3 = asDrill(quiz.questions.value[3]);
-    expect(slot3.root).toBe(q0.root);
-    expect(slot3.chordType).toBe(q0.chordType);
+    expect(updated.attempts).toBe(1);
+    expect(quiz.questions.value).toEqual(snapshot);
   });
 
   it("不限题量：懒出题并可提前结束", () => {
@@ -285,6 +261,117 @@ describe("useChordQuiz 进度与回炉", () => {
     expect(quiz.questions.value).toHaveLength(3);
     quiz.finish();
     expect(quiz.sessionDone.value).toBe(true);
+  });
+
+  it("一轮内不重复：池子足够时所有题目互不相同", () => {
+    const keyOf = (q: QuizQuestion): string => {
+      if (q.kind === "progression") return `${q.entryId}@${q.tonic}`;
+      if (q.kind === "omit")
+        return `omit:${q.variant}:${q.root}:${q.chordType}`;
+      if (q.kind === "avoid") return `avoid:${q.root}:${q.chordType}`;
+      return `notes:${q.root}:${q.chordType}`;
+    };
+    for (const difficulty of ["easy", "intermediate", "expert"] as const) {
+      for (const mode of ["mixed", "notes", "omit"] as const) {
+        const quiz = useChordQuiz();
+        quiz.startSession({ mode, difficulty, questionCount: 20 });
+        const keys = quiz.questions.value.map(keyOf);
+        expect(new Set(keys).size, `${difficulty}/${mode}`).toBe(keys.length);
+      }
+    }
+  });
+
+  it("混合模式三种题型均匀分配，且相邻不同题型", () => {
+    const quiz = useChordQuiz();
+    quiz.startSession({ mode: "mixed", difficulty: "easy", questionCount: 20 });
+    const drills = quiz.questions.value.map((q) => q.kind);
+    const counts = {
+      notes: drills.filter((d) => d === "notes").length,
+      omit: drills.filter((d) => d === "omit").length,
+      avoid: drills.filter((d) => d === "avoid").length,
+    };
+    for (const count of Object.values(counts)) {
+      expect(count).toBeGreaterThanOrEqual(6);
+      expect(count).toBeLessThanOrEqual(7);
+    }
+    expect(counts.notes + counts.omit + counts.avoid).toBe(20);
+    for (let i = 1; i < drills.length; i++) {
+      expect(drills[i]).not.toBe(drills[i - 1]);
+    }
+  });
+
+  it("进行题一轮内分散出题且不与上一题重复", () => {
+    const quiz = useChordQuiz();
+    quiz.startSession({
+      mode: "progression",
+      difficulty: "easy",
+      progressionStyle: "mix",
+      questionCount: 20,
+    });
+    const keys = quiz.questions.value.map((q) =>
+      q.kind === "progression" ? `${q.entryId}@${q.tonic}` : "",
+    );
+    expect(new Set(keys).size).toBeGreaterThanOrEqual(10);
+    for (let i = 1; i < keys.length; i++) {
+      expect(keys[i]).not.toBe(keys[i - 1]);
+    }
+  });
+
+  it("相邻两题不共用同一和弦类型（含换根音与进行题换调）", () => {
+    for (const difficulty of ["easy", "intermediate", "expert"] as const) {
+      for (const mode of ["mixed", "notes", "progression"] as const) {
+        const quiz = useChordQuiz();
+        quiz.startSession({ mode, difficulty, questionCount: 20 });
+        for (let i = 0; i < 20; i++) {
+          quiz.goTo(i);
+          quiz.submitAnswer(
+            result({ points: 0, exact: false, chordsExact: 0 }),
+          );
+        }
+        const types = quiz.questions.value.map((q) => {
+          if (q.kind === "progression") return q.entryId;
+          return q.chordType;
+        });
+        for (let i = 1; i < types.length; i++) {
+          expect(
+            types[i],
+            `${difficulty}/${mode} index=${i} 出现相邻同类型`,
+          ).not.toBe(types[i - 1]);
+        }
+      }
+    }
+  });
+
+  it("完全随机：相同随机序列下进度不影响出题，独立会话顺序不同", () => {
+    const signatures = (quiz: ReturnType<typeof useChordQuiz>): string =>
+      quiz.questions.value
+        .map((q) =>
+          q.kind === "progression"
+            ? `${q.entryId}@${q.tonic}`
+            : `${q.kind}:${q.root}:${q.chordType}`,
+        )
+        .join("|");
+
+    let seed = 12345;
+    vi.spyOn(Math, "random").mockImplementation(() => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    });
+    const a = useChordQuiz();
+    a.startSession({ mode: "notes", difficulty: "expert", questionCount: 20 });
+    const withFreshProgress = signatures(a);
+    for (let i = 0; i < 20; i++) {
+      a.goTo(i);
+      a.submitAnswer(result({ points: 0, exact: false, chordsExact: 0 }));
+    }
+    seed = 12345;
+    a.startSession({ mode: "notes", difficulty: "expert", questionCount: 20 });
+    expect(signatures(a)).toBe(withFreshProgress);
+    vi.restoreAllMocks();
+
+    const b = useChordQuiz();
+    b.startSession({ mode: "notes", difficulty: "expert", questionCount: 20 });
+    expect(signatures(b)).not.toBe(withFreshProgress);
   });
 
   it("掌握概览与薄弱项由进度派生", () => {

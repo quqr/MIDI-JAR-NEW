@@ -2,12 +2,11 @@ import { computed, ref, watch } from "vue";
 import { useVstAudio } from "./useVstAudio";
 import { useVstStore } from "@/stores/vst";
 import { quizSettingsPersisted as persisted } from "@/utils/chordQuiz/settings";
-import { generateProgressionQuestion } from "@/utils/chordQuiz/generator";
 import {
-  createPickerState,
-  pickDrillSpec,
-  siblingTypes,
-} from "@/utils/chordQuiz/picker";
+  createProgressionPickerState,
+  generateProgressionQuestion,
+} from "@/utils/chordQuiz/generator";
+import { createPickerState, pickDrillSpec } from "@/utils/chordQuiz/picker";
 import {
   saveGraduation,
   summarizeMastery,
@@ -26,9 +25,7 @@ import {
   recordConceptAnswer,
   type DrillBreakdown,
   type DrillSlice,
-  type ScheduledItem,
 } from "@/utils/chordQuiz/sessionHelpers";
-import { DrillScheduler } from "@/utils/chordQuiz/sessionScheduler";
 import { ALL_CATALOG_TYPES } from "@/utils/chordQuiz/catalog";
 import type {
   AnswerResult,
@@ -59,8 +56,7 @@ export function useChordQuiz() {
   let questionStart = 0;
   let nextId = 0;
   let pickerState = createPickerState();
-  const scheduler = new DrillScheduler();
-  let sessionBalanceCount = 20;
+  let progressionState = createProgressionPickerState();
 
   const vstAudio = useVstAudio();
   const vstStore = useVstStore();
@@ -73,37 +69,18 @@ export function useChordQuiz() {
     { deep: true },
   );
 
-  function buildNextQuestion(
-    slotIndex: number,
-    forceDrill?: DrillKind,
-  ): QuizQuestion | null {
+  function buildNextQuestion(forceDrill?: DrillKind): QuizQuestion | null {
     if (isDrillMode(sessionMode.value)) {
-      if (!forceDrill && sessionUnlimited.value) {
-        const queued = scheduler.takeQueued(slotIndex);
-        if (queued) {
-          const q = buildDrillQuestion(
-            settings.value.difficulty,
-            queued,
-            nextId++,
-          );
-          if (q) return q;
-        }
-      }
       const mode =
-        sessionMode.value === "smart"
-          ? "smart"
+        sessionMode.value === "mixed"
+          ? "mixed"
           : (sessionMode.value as "notes" | "omit" | "avoid");
       const spec = pickDrillSpec({
         mode,
         difficulty: settings.value.difficulty,
         poolDifficulty: sessionGraduation.value ? "all" : undefined,
-        progress: progress.value,
         state: pickerState,
-        adaptive: settings.value.adaptivePractice,
-        questionCount: sessionBalanceCount,
         forceDrill,
-        now: Date.now(),
-        rng: Math.random,
       });
       if (!spec) return null;
       return buildDrillQuestion(settings.value.difficulty, spec, nextId++);
@@ -115,6 +92,8 @@ export function useChordQuiz() {
         includeLong: settings.value.includeLongProgressions,
       },
       nextId++,
+      Math.random,
+      progressionState,
     );
   }
 
@@ -128,13 +107,13 @@ export function useChordQuiz() {
     sessionGraduation.value = graduation;
     nextId = 0;
     pickerState = createPickerState();
-    scheduler.reset();
+    progressionState = createProgressionPickerState();
     stats.value = emptyStats();
     sessionDone.value = false;
     questionIndex.value = 0;
   }
 
-  /** 开始一轮普通练习（或识别/进行） */
+  /** 开始一轮普通练习（或混合 / 进行） */
   function startSession(overrides?: Partial<QuizSettings>) {
     if (overrides) settings.value = { ...settings.value, ...overrides };
     const mode = settings.value.mode;
@@ -146,9 +125,8 @@ export function useChordQuiz() {
     resetSessionState(mode, unlimited, false);
     const list: QuizQuestion[] = [];
     const target = unlimited ? 1 : (count as number);
-    sessionBalanceCount = unlimited ? 20 : (target as number);
     for (let i = 0; i < target; i++) {
-      const q = buildNextQuestion(list.length);
+      const q = buildNextQuestion();
       if (!q) break;
       list.push(q);
     }
@@ -160,13 +138,12 @@ export function useChordQuiz() {
 
   /** 毕业自测：全目录随机，notes/omit/avoid 各 20 题，不插回炉与易混题 */
   function startGraduation() {
-    resetSessionState("smart", false, true);
+    resetSessionState("mixed", false, true);
     const list: QuizQuestion[] = [];
     const drills: DrillKind[] = ["notes", "omit", "avoid"];
-    sessionBalanceCount = GRADUATION_PER_DRILL * drills.length;
     for (const drill of drills) {
       for (let i = 0; i < GRADUATION_PER_DRILL; i++) {
-        const q = buildNextQuestion(list.length, drill);
+        const q = buildNextQuestion(drill);
         if (!q) break;
         list.push(q);
       }
@@ -213,7 +190,7 @@ export function useChordQuiz() {
     if (!questions.value.length) return false;
     if (questionIndex.value + 1 >= questions.value.length) {
       if (sessionUnlimited.value) {
-        const q = buildNextQuestion(questions.value.length);
+        const q = buildNextQuestion();
         if (!q) {
           completeSession();
           return false;
@@ -238,21 +215,7 @@ export function useChordQuiz() {
     if (!sessionDone.value) completeSession();
   }
 
-  const scheduleContext = {
-    unlimited: false,
-    length: 0,
-    isAnswered: (index: number): boolean =>
-      answers.value[index] !== null && answers.value[index] !== undefined,
-    build: (item: ScheduledItem) =>
-      buildDrillQuestion(settings.value.difficulty, item, nextId++),
-    apply: (target: number, question: QuizQuestion): void => {
-      questions.value[target] = question;
-      answers.value[target] = null;
-      answerTimes.value[target] = null;
-    },
-  };
-
-  /** 提交一题的结果并结算统计 */
+  /** 提交一题的结果并结算统计；答题不改变题目序列 */
   function submitAnswer(result: AnswerResult) {
     if (answered.value || !questions.value.length) return;
     const index = questionIndex.value;
@@ -282,41 +245,6 @@ export function useChordQuiz() {
     if (question && isDrillQuestion(question)) {
       recordConceptAnswer(progress.value, question, stored, elapsed);
       quizProgressPersisted.save(progress.value);
-      if (!sessionGraduation.value) {
-        scheduleContext.unlimited = sessionUnlimited.value;
-        scheduleContext.length = questions.value.length;
-        if (!stored.exact) {
-          scheduler.schedule(
-            "requeue",
-            {
-              drill: question.kind,
-              root: question.root,
-              chordType: question.chordType,
-              variant: question.kind === "omit" ? question.variant : undefined,
-            },
-            index,
-            [2, 3],
-            scheduleContext,
-          );
-        }
-        if (
-          question.kind === "notes" &&
-          (!stored.exact || Math.random() < 0.35)
-        ) {
-          const siblings = siblingTypes(question.chordType);
-          if (siblings.length) {
-            const sibling =
-              siblings[Math.floor(Math.random() * siblings.length)]!;
-            scheduler.schedule(
-              "contrast",
-              { drill: "notes", root: question.root, chordType: sibling },
-              index,
-              [2, 3],
-              scheduleContext,
-            );
-          }
-        }
-      }
     }
   }
 

@@ -24,7 +24,7 @@ function defaultKeyboardRange(): KeyboardRange {
 }
 
 const PRACTICE_MODES: PracticeMode[] = [
-  "smart",
+  "mixed",
   "notes",
   "omit",
   "avoid",
@@ -66,6 +66,7 @@ export function migrateLegacyMode(
   value: unknown,
 ): { mode: PracticeMode; aural?: true } | undefined {
   if (typeof value !== "string") return undefined;
+  if (value === "smart") return { mode: "mixed" };
   if (value === "construction") return { mode: "notes" };
   if (value === "recognition") return { mode: "notes", aural: true };
   if (PRACTICE_MODES.includes(value as PracticeMode)) {
@@ -107,10 +108,6 @@ export function sanitizeQuizSettings(data: unknown): QuizSettings {
       typeof data.includeLongProgressions === "boolean"
         ? data.includeLongProgressions
         : d.includeLongProgressions,
-    adaptivePractice:
-      typeof data.adaptivePractice === "boolean"
-        ? data.adaptivePractice
-        : d.adaptivePractice,
   };
 }
 

@@ -1,5 +1,5 @@
 /** 练习模式：测验的一级分类 */
-export type PracticeMode = "smart" | "notes" | "omit" | "avoid" | "progression";
+export type PracticeMode = "mixed" | "notes" | "omit" | "avoid" | "progression";
 
 /** 需要速度门槛的核心练习题型 */
 export type DrillKind = "notes" | "omit" | "avoid";
@@ -32,8 +32,6 @@ export interface QuizSettings {
   progressionStyle: ProgressionStyleChoice;
   /** 是否把 12 小节长进行放进抽题池 */
   includeLongProgressions: boolean;
-  /** 自适应加权抽题；关闭后退化为均匀随机 */
-  adaptivePractice: boolean;
 }
 
 /** 构成音速答：给名称，点出全部构成音 */
@@ -200,7 +198,7 @@ export const GRADUATION_PER_DRILL = 20;
 export const GRADUATION_PASS = 18;
 
 export const DEFAULT_QUIZ_SETTINGS: QuizSettings = {
-  mode: "smart",
+  mode: "mixed",
   difficulty: "easy",
   notesDisplay: "name",
   keyboardRange: "medium",
@@ -209,5 +207,4 @@ export const DEFAULT_QUIZ_SETTINGS: QuizSettings = {
   questionCount: 20,
   progressionStyle: "mix",
   includeLongProgressions: false,
-  adaptivePractice: true,
 };
