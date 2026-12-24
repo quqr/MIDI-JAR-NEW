@@ -19,3 +19,7 @@ CONTEXT.md
 
 # 测试覆盖率产物
 coverage/
+
+# 本地安装配置与锁文件不入库
+.npmrc
+package-lock.json

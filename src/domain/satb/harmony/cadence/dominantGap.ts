@@ -155,12 +155,10 @@ export function dominantLandingGapEvidence(
   const { source, target } = identities;
   const sourceInversion = chordIdentityInversion(source);
   const targetInversion = chordIdentityInversion(target);
-  if (
-    !(
-      (sourceInversion === 0 && targetInversion === 0) ||
-      (sourceInversion === 3 && targetInversion === 1)
-    )
-  )
+  if (!(
+    (sourceInversion === 0 && targetInversion === 0) ||
+    (sourceInversion === 3 && targetInversion === 1)
+  ))
     return;
 
   const frames = tonicBassGapFrames(dominant, tonic, slices, beatTicks / 2);

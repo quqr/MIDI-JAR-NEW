@@ -85,13 +85,11 @@ function isInternalRest(
   pre: AnalysisSlice,
   offset: number,
 ) {
-  if (
-    !(
-      tick === pre.endTick ||
-      (opening < tick && tick < pre.tick) ||
-      (opening + offset < tick && tick < pre.tick + offset)
-    )
-  )
+  if (!(
+    tick === pre.endTick ||
+    (opening < tick && tick < pre.tick) ||
+    (opening + offset < tick && tick < pre.tick + offset)
+  ))
     return false;
   const rest = score.slices.find((s) => s.tick === tick);
   const attack = rest && score.slices[rest.index - 1];

@@ -91,18 +91,17 @@ const model = computed(
   () => settingsStore.settings.general as unknown as SettingsFieldModel,
 );
 const toneSource = computed(() => vstStore.toneSource);
-const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(
-  () =>
-    inDesktop
-      ? [
-          { value: "piano", label: t("vst.sourcePiano") },
-          { value: "vst", label: t("vst.sourceVst") },
-          { value: "none", label: t("vst.sourceNone") },
-        ]
-      : [
-          { value: "piano", label: t("vst.sourcePiano") },
-          { value: "none", label: t("vst.sourceNone") },
-        ],
+const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(() =>
+  inDesktop
+    ? [
+        { value: "piano", label: t("vst.sourcePiano") },
+        { value: "vst", label: t("vst.sourceVst") },
+        { value: "none", label: t("vst.sourceNone") },
+      ]
+    : [
+        { value: "piano", label: t("vst.sourcePiano") },
+        { value: "none", label: t("vst.sourceNone") },
+      ],
 );
 function onToneSourceChange(event: Event) {
   const target = event.target as HTMLSelectElement | null;

@@ -1,8 +1,8 @@
 # 部署 Web 版到 GitHub Pages。
 #
-# 关键前提（历史上失败的两个原因都在这两条上）：
-# 1. `npm ci` 要求 package-lock.json 与 package.json 完全一致；
-#    依赖范围被改过却没重建 lock 时会直接 EUSAGE 失败。
+# 关键前提：
+# 1. 仓库不提交 package-lock.json 与 .npmrc，因此用 `npm install` 而非 `npm ci`；
+#    依赖冲突由 --legacy-peer-deps 处理，安全覆盖由 package.json 的 overrides 保证。
 # 2. Pages 站点信息由 actions/configure-pages 注入；缺这一步时
 #    deploy-pages 会报 "Get Pages site failed"。
 name: Deploy Web
@@ -37,8 +37,6 @@ jobs:
         with:
           # 与本地/engines 对齐到 LTS，避免 Node 24 的早期兼容问题。
           node-version: 22
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - name: Toolchain versions
         run: node -v && npm -v
@@ -46,9 +44,10 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      # 锁文件与 package.json 不同步时这里会失败，并给出需要重建 lock 的提示。
+      # 无 lock 文件，使用 npm install；--legacy-peer-deps 处理 vite 与 sass@2 的 peer 声明冲突，
+      # package.json 的 overrides 保证测试依赖链不引入已知漏洞版本。
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build (web)
         run: npm run build:web

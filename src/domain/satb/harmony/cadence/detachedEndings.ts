@@ -306,12 +306,10 @@ export function octaveTonicEndingEvidence(
     return;
 
   const bassMotion = writtenInterval(bass.pitch, arrival.notes.bass!.pitch);
-  if (
-    !(
-      (bassMotion.diatonicSteps === 3 && bassMotion.semitones === 5) ||
-      (bassMotion.diatonicSteps === -4 && bassMotion.semitones === -7)
-    )
-  )
+  if (!(
+    (bassMotion.diatonicSteps === 3 && bassMotion.semitones === 5) ||
+    (bassMotion.diatonicSteps === -4 && bassMotion.semitones === -7)
+  ))
     return;
 
   const leading = chordIdentityToneSpellings(source)[1];

@@ -75,11 +75,17 @@
         :options="optionsOf(field)"
         :from="
           (getPathValue(model, field.key) as
-            string | number | null | undefined) ?? undefined
+            | string
+            | number
+            | null
+            | undefined) ?? undefined
         "
         :to="
           (getPathValue(model, field.dualToKey ?? '') as
-            string | number | null | undefined) ?? undefined
+            | string
+            | number
+            | null
+            | undefined) ?? undefined
         "
         :disabled="isDisabled(field)"
         @update="updateDualRange(field, $event)"
