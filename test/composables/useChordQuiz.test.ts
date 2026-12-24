@@ -432,3 +432,47 @@ describe("useChordQuiz 毕业自测", () => {
     expect(quiz.questions.value[3]).toBe(slot3);
   });
 });
+
+describe("useChordQuiz 单和弦专项练习", () => {
+  it("只围绕指定和弦生成三类题", () => {
+    const quiz = useChordQuiz();
+    expect(quiz.startSingleChordSession("C#m7b5")).toBe(true);
+    expect(quiz.singleChord.value).toBe("C#m7b5");
+    expect(quiz.questions.value).toHaveLength(3);
+    expect(quiz.questions.value.map((q) => q.kind)).toEqual([
+      "notes",
+      "omit",
+      "avoid",
+    ]);
+    for (const raw of quiz.questions.value) {
+      const q = asDrill(raw);
+      expect(q.symbol).toBe("C#m7b5");
+      expect(q.root).toBe("C#");
+      expect(q.chordType).toBe("m7b5");
+    }
+    expect(quiz.sessionMode.value).toBe("mixed");
+    expect(quiz.sessionGraduation.value).toBe(false);
+  });
+
+  it("再来一轮保持同一和弦；退出后清空", () => {
+    const quiz = useChordQuiz();
+    expect(quiz.startSingleChordSession("Cmaj7")).toBe(true);
+    quiz.restart(false);
+    expect(quiz.singleChord.value).toBe("Cmaj7");
+    expect(quiz.questions.value).toHaveLength(3);
+    expect(
+      quiz.questions.value.every((q) => asDrill(q).symbol === "Cmaj7"),
+    ).toBe(true);
+    quiz.exitSingleChord();
+    expect(quiz.singleChord.value).toBeNull();
+    expect(quiz.questions.value).toHaveLength(0);
+    expect(quiz.answers.value).toHaveLength(0);
+  });
+
+  it("不支持的和弦返回 false 且不产生题目", () => {
+    const quiz = useChordQuiz();
+    expect(quiz.startSingleChordSession("Cmaj7#11")).toBe(false);
+    expect(quiz.singleChord.value).toBeNull();
+    expect(quiz.questions.value).toHaveLength(0);
+  });
+});

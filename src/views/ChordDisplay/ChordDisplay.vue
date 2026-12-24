@@ -45,6 +45,42 @@
         </div>
 
         <div
+          v-if="primaryChord"
+          class="flex flex-wrap items-center justify-center gap-2 pb-2"
+          role="group"
+          :aria-label="t('chordDisplay.chordActions')"
+        >
+          <RouterLink
+            :to="chordDetailPath"
+            class="btn btn-sm btn-outline gap-1"
+            data-testid="chord-view-detail"
+          >
+            <Icon name="dictionary" :size="14" aria-hidden="true" />
+            {{ t("chordDisplay.viewDetail") }}
+          </RouterLink>
+          <RouterLink
+            v-if="practiceSupported"
+            :to="practiceLink"
+            class="btn btn-sm btn-primary gap-1"
+            data-testid="chord-practice"
+          >
+            <Icon name="play" :size="14" aria-hidden="true" />
+            {{ t("chordDisplay.practiceChord") }}
+          </RouterLink>
+          <button
+            v-else
+            type="button"
+            class="btn btn-sm btn-primary gap-1"
+            disabled
+            :title="t('chordDisplay.practiceUnsupported')"
+            data-testid="chord-practice"
+          >
+            <Icon name="play" :size="14" aria-hidden="true" />
+            {{ t("chordDisplay.practiceChord") }}
+          </button>
+        </div>
+
+        <div
           v-if="displayName"
           id="name"
           class="flex-shrink-0 w-full flex items-center justify-center text-center text-base font-semibold"
@@ -161,6 +197,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink } from "vue-router";
+import Icon from "@/components/Icon/Icon.vue";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
 import { Notation } from "@/components/Notation/";
 import { ChordNameLink } from "@/components/ChordNameLink/";
@@ -180,6 +218,7 @@ import { defaultChordDisplaySettings } from "@/types";
 import ChordDisplayModuleSettings from "@/views/Settings/ChordDisplaySettings/ChordDisplayModuleSettings.vue";
 import { createKeyboardSettingsFromPiano } from "@/utils/pianoUtils";
 import type { StaffClef } from "@/components/Notation/types";
+import { isSingleChordPracticeSupported } from "@/utils/chordQuiz/singleChord";
 const { t } = useI18n();
 const settingsOpen = ref(false);
 const vstStore = useVstStore();
@@ -229,6 +268,21 @@ const {
   disabledChords: settingsStore.settings.chordDictionary.disabled,
   namespace: `chord-display/${props.moduleId}`,
 });
+const primaryChord = computed(() => chords.value[0] ?? null);
+const chordDetailPath = computed(() => {
+  const chord = primaryChord.value;
+  if (!chord) return "/chord-dictionary";
+  return `/chord-dictionary/${encodeURIComponent(chord.tonic + chord.aliases[0])}`;
+});
+const practiceSupported = computed(
+  () =>
+    !!primaryChord.value &&
+    isSingleChordPracticeSupported(primaryChord.value.symbol),
+);
+const practiceLink = computed(() => ({
+  path: "/chord-quiz",
+  query: { chord: primaryChord.value?.symbol ?? "" },
+}));
 function onNoteClick(midi: number) {
   const wasOn = clickedMidiNotes.value.includes(midi);
   toggleNote(midi);

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useChordQuiz } from "@/composables/useChordQuiz";
 import { useVstStore } from "@/stores/vst";
+import ChordName from "@/components/ChordName/ChordName.vue";
 import type {
   KeyboardRange,
   NotesDisplay,
@@ -17,8 +18,10 @@ import QuizSessionPanel from "./components/QuizSessionPanel.vue";
 import QuizResultPanel from "./components/QuizResultPanel.vue";
 
 const router = useRouter();
+const route = useRoute();
 const vstStore = useVstStore();
 const quiz = useChordQuiz();
+const singleChordFailure = ref(false);
 
 const {
   settings,
@@ -31,6 +34,7 @@ const {
   sessionDone,
   sessionUnlimited,
   sessionGraduation,
+  singleChord,
   graduationLive,
   drillBreakdown,
   mastery,
@@ -101,6 +105,24 @@ const perQuestion = computed(() => {
     };
   });
 });
+
+watch(
+  () => route.query.chord,
+  (raw) => {
+    if (typeof raw !== "string" || !raw.trim()) {
+      singleChordFailure.value = false;
+      if (quiz.singleChord.value) quiz.exitSingleChord();
+      return;
+    }
+    singleChordFailure.value = !quiz.startSingleChordSession(raw.trim());
+  },
+  { immediate: true },
+);
+
+function exitSingleChord(): void {
+  quiz.exitSingleChord();
+  if (route.query.chord) void router.replace({ path: route.path });
+}
 
 function start(): void {
   quiz.startSession({
@@ -174,6 +196,32 @@ function restart(sameQuestions: boolean): void {
           </p>
         </div>
       </header>
+
+      <section
+        v-if="singleChord"
+        class="card bg-base-100 shadow-sm border border-base-content/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold text-base-content/70">
+            {{ $t("quiz.singleChord.title") }}
+          </span>
+          <ChordName :chord="singleChord" size="2xl" />
+        </div>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs rounded-full"
+          @click="exitSingleChord"
+        >
+          {{ $t("quiz.singleChord.exit") }}
+        </button>
+      </section>
+      <div
+        v-if="singleChordFailure"
+        class="alert alert-warning text-sm"
+        role="alert"
+      >
+        {{ $t("quiz.singleChord.unsupported") }}
+      </div>
 
       <QuizSetupPanel
         :practice-mode="practiceMode"

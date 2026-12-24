@@ -27,6 +27,10 @@ import {
   type DrillSlice,
 } from "@/utils/chordQuiz/sessionHelpers";
 import { ALL_CATALOG_TYPES } from "@/utils/chordQuiz/catalog";
+import {
+  createSingleChordQuestions,
+  resolveSingleChordPractice,
+} from "@/utils/chordQuiz/singleChord";
 import type {
   AnswerResult,
   DrillKind,
@@ -53,6 +57,7 @@ export function useChordQuiz() {
   const sessionMode = ref<PracticeMode>(settings.value.mode);
   const sessionUnlimited = ref(false);
   const sessionGraduation = ref(false);
+  const singleChord = ref<string | null>(null);
   let questionStart = 0;
   let nextId = 0;
   let pickerState = createPickerState();
@@ -111,6 +116,7 @@ export function useChordQuiz() {
     stats.value = emptyStats();
     sessionDone.value = false;
     questionIndex.value = 0;
+    singleChord.value = null;
   }
 
   /** 开始一轮普通练习（或混合 / 进行） */
@@ -152,6 +158,30 @@ export function useChordQuiz() {
     answers.value = new Array<AnswerResult | null>(list.length).fill(null);
     answerTimes.value = new Array<number | null>(list.length).fill(null);
     questionStart = Date.now();
+  }
+
+  /** 单和弦专项练习：只生成当前和弦的 notes/omit/avoid 各一题 */
+  function startSingleChordSession(chordName: string): boolean {
+    const practice = resolveSingleChordPractice(chordName);
+    if (!practice) return false;
+    const list = createSingleChordQuestions(chordName, 0);
+    if (!list) return false;
+    resetSessionState("mixed", false, false);
+    singleChord.value = practice.symbol;
+    questions.value = list;
+    answers.value = new Array<AnswerResult | null>(list.length).fill(null);
+    answerTimes.value = new Array<number | null>(list.length).fill(null);
+    nextId = list.length;
+    questionStart = Date.now();
+    return true;
+  }
+
+  /** 退出单和弦专项练习，回到普通设置/概览 */
+  function exitSingleChord(): void {
+    resetSessionState(settings.value.mode, false, false);
+    questions.value = [];
+    answers.value = [];
+    answerTimes.value = [];
   }
 
   function isAnswered(index: number): boolean {
@@ -262,6 +292,8 @@ export function useChordQuiz() {
       questionStart = Date.now();
     } else if (sessionGraduation.value) {
       startGraduation();
+    } else if (singleChord.value) {
+      startSingleChordSession(singleChord.value);
     } else {
       startSession();
     }
@@ -329,6 +361,7 @@ export function useChordQuiz() {
     sessionMode,
     sessionUnlimited,
     sessionGraduation,
+    singleChord,
     graduationLive,
     currentQuestion,
     totalCount,
@@ -340,6 +373,8 @@ export function useChordQuiz() {
     weakest,
     startSession,
     startGraduation,
+    startSingleChordSession,
+    exitSingleChord,
     submitAnswer,
     goTo,
     prev,

@@ -34,7 +34,7 @@
         {{ chord.name }}
       </div>
 
-      <div class="flex items-center gap-3 mb-3">
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-3">
         <label class="flex items-center gap-1.5 cursor-pointer text-sm">
           <input
             type="checkbox"
@@ -77,6 +77,27 @@
             aria-hidden="true"
           />
         </button>
+
+        <RouterLink
+          v-if="quizPracticeSupported"
+          :to="practiceLink"
+          class="btn btn-sm btn-primary gap-1"
+          data-testid="chord-practice"
+        >
+          <Icon name="play" :size="14" aria-hidden="true" />
+          {{ t("chordDictionary.practiceChord") }}
+        </RouterLink>
+        <button
+          v-else
+          type="button"
+          class="btn btn-sm btn-primary gap-1"
+          disabled
+          :title="t('chordDictionary.practiceChordUnsupported')"
+          data-testid="chord-practice"
+        >
+          <Icon name="play" :size="14" aria-hidden="true" />
+          {{ t("chordDictionary.practiceChord") }}
+        </button>
       </div>
 
       <PianoKeyboard
@@ -105,6 +126,8 @@
   </div>
 </template>
 <script setup lang="ts">
+import { computed } from "vue";
+import { RouterLink } from "vue-router";
 import ChordName from "@/components/ChordName/ChordName.vue";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
 import Icon from "@/components/Icon/Icon.vue";
@@ -116,6 +139,7 @@ import ChordAlternatives from "./components/ChordAlternatives.vue";
 import ChordInversions from "./components/ChordInversions.vue";
 import ChordRelated from "./components/ChordRelated.vue";
 import { useChordDetail } from "./composables/useChordDetail";
+import { isSingleChordPracticeSupported } from "@/utils/chordQuiz/singleChord";
 const {
   detailRef,
   chordName,
@@ -135,5 +159,12 @@ const {
   stopChord,
   soundEnabled,
 } = useChordDetail();
+const quizPracticeSupported = computed(
+  () => !!chord.value && isSingleChordPracticeSupported(chord.value.symbol),
+);
+const practiceLink = computed(() => ({
+  path: "/chord-quiz",
+  query: { chord: chord.value?.symbol ?? "" },
+}));
 defineExpose({ detailRef });
 </script>

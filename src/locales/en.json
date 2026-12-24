@@ -325,6 +325,10 @@
     "sound": "Sound",
     "soundOn": "Sound is on",
     "soundOff": "Sound is off",
+    "chordActions": "Chord actions",
+    "viewDetail": "View details",
+    "practiceChord": "Practice this chord",
+    "practiceUnsupported": "This chord does not support single-chord practice yet",
     "chordQualities": {
       "major": "major",
       "minor": "minor",
@@ -437,6 +441,11 @@
       "notes": "Notes",
       "omit": "Omit",
       "avoid": "Avoid"
+    },
+    "singleChord": {
+      "title": "Single-chord practice",
+      "exit": "Exit practice",
+      "unsupported": "This chord does not support single-chord practice yet. Try another chord or go back to regular practice."
     },
     "difficultyHint": {
       "progression": "Graded by key and entry level (1–3)",
@@ -674,6 +683,8 @@
     "hideDisabledChords": "Hide disabled chords",
     "detect": "Detect",
     "play": "Play",
+    "practiceChord": "Practice this chord",
+    "practiceChordUnsupported": "This chord does not support single-chord practice yet",
     "openDictionarySettings": "Open dictionary settings",
     "settings": "Chord Dictionary Settings",
     "chordTypesNavigation": "Chord Types Navigation",
