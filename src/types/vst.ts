@@ -1,4 +1,4 @@
-export type ToneSource = "none" | "vst";
+export type ToneSource = "piano" | "none" | "vst";
 export interface ScannedPlugin {
   path: string;
   name: string;

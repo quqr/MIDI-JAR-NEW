@@ -865,6 +865,8 @@
       "languageHint": "选择应用语言",
       "showFps": "显示帧数",
       "showFpsHint": "在界面左上角显示实时帧率（所有页面生效）",
+      "toneSource": "音源",
+      "toneSourceHint": "选择键盘与播放使用的发声方式（内置钢琴采样可离线使用）",
       "theme": "主题",
       "themeHint": "选择应用主题",
       "toggleTheme": "切换主题"
@@ -1470,6 +1472,7 @@
   },
   "vst": {
     "toneSource": "音源",
+    "sourcePiano": "钢琴采样",
     "sourceNone": "无音源",
     "sourceVst": "VST 插件",
     "rescan": "重新扫描",
@@ -1496,6 +1499,9 @@
     "desktopOnlyHint": "VST3 插件宿主功能仅在桌面应用中可用。",
     "toneSourceHintNone": "未选择音源，键盘与播放不会发声。",
     "toneSourceHintVst": "键盘与播放将由所选 VST3 插件发声。",
+    "toneSourceHintPiano": "键盘与播放由内置钢琴采样发声。",
+    "toneSourceHintPianoPreparing": "正在加载钢琴采样，加载完成后即可发声。",
+    "toneSourceHintPianoError": "钢琴采样加载失败，切换音源后可重试。",
     "stateRunning": "运行中",
     "stateError": "错误",
     "stateIdle": "未加载",
@@ -1511,7 +1517,7 @@
     "badgeAudioOuts": "{count} 路输出",
     "skippedSection": "被跳过的插件（{count}）",
     "noSourceTitle": "当前未选择音源",
-    "noSourceHint": "键盘与播放处于静音状态。请在上方选择 VST 插件作为音源。",
+    "noSourceHint": "键盘与播放处于静音状态。请在上方选择音源。",
     "searchPlugins": "搜索插件…",
     "noSearchResults": "没有匹配的插件",
     "noPluginPicked": "从左侧列表选择一个插件查看详情。",
@@ -1522,7 +1528,11 @@
     "detailMidiIn": "MIDI 输入",
     "detailMidiOut": "MIDI 输出",
     "detailPath": "路径",
-    "indicatorNone": "无音源"
+    "indicatorNone": "无音源",
+    "indicatorPiano": "钢琴采样",
+    "indicatorPianoLoading": "钢琴采样 · 准备中",
+    "indicatorPianoError": "钢琴采样 · 不可用",
+    "pianoErrorTooltip": "钢琴采样不可用：{message}"
   },
   "metronome": {
     "subtitle": "合成点击声 · 精确到音频时钟的稳定节拍",

@@ -865,6 +865,8 @@
       "languageHint": "Choose the application language",
       "showFps": "Show FPS",
       "showFpsHint": "Show live FPS in the top-left corner (applies to all pages)",
+      "toneSource": "Tone source",
+      "toneSourceHint": "Choose how the keyboard and playback produce sound (built-in piano samples work offline)",
       "theme": "Theme",
       "themeHint": "Choose the application theme",
       "toggleTheme": "Toggle theme"
@@ -1470,6 +1472,7 @@
   },
   "vst": {
     "toneSource": "Tone source",
+    "sourcePiano": "Piano Samples",
     "sourceNone": "No tone source",
     "sourceVst": "VST Plugin",
     "rescan": "Rescan",
@@ -1496,6 +1499,9 @@
     "desktopOnlyHint": "VST3 plugin hosting is only available in the desktop app.",
     "toneSourceHintNone": "No tone source selected — the keyboard and playback stay silent.",
     "toneSourceHintVst": "The keyboard and playback sound through the selected VST3 plugin.",
+    "toneSourceHintPiano": "The keyboard and playback sound through the built-in piano samples.",
+    "toneSourceHintPianoPreparing": "Loading piano samples; playback will be audible once ready.",
+    "toneSourceHintPianoError": "Piano samples failed to load. Switch the tone source to retry.",
     "stateRunning": "Running",
     "stateError": "Error",
     "stateIdle": "Not loaded",
@@ -1511,7 +1517,7 @@
     "badgeAudioOuts": "{count} out",
     "skippedSection": "Skipped plugins ({count})",
     "noSourceTitle": "No tone source selected",
-    "noSourceHint": "The keyboard and playback are silent. Pick a VST plugin above as the tone source.",
+    "noSourceHint": "The keyboard and playback are silent. Pick a tone source above.",
     "searchPlugins": "Search plugins…",
     "noSearchResults": "No matching plugins",
     "noPluginPicked": "Pick a plugin from the list to see its details.",
@@ -1522,7 +1528,11 @@
     "detailMidiIn": "MIDI input",
     "detailMidiOut": "MIDI output",
     "detailPath": "Path",
-    "indicatorNone": "No tone source"
+    "indicatorNone": "No tone source",
+    "indicatorPiano": "Piano samples",
+    "indicatorPianoLoading": "Piano samples · loading",
+    "indicatorPianoError": "Piano samples · unavailable",
+    "pianoErrorTooltip": "Piano samples unavailable: {message}"
   },
   "metronome": {
     "subtitle": "Synthesized click, sample-accurate tempo engine",

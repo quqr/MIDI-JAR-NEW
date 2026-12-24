@@ -3,6 +3,7 @@ import { ref, computed, watch } from "vue";
 import { getTauriAPI, isTauri } from "@/utils/tauri";
 import { loadFromStorage, saveToStorage } from "@/helpers/storage";
 import { createLogger } from "@/utils/logger";
+import { pianoSamplerState } from "@/services/piano/pianoSampler";
 import type {
   ScannedPlugin,
   SkippedPlugin,
@@ -15,35 +16,50 @@ const VST_STORAGE_KEY = "midi-jar-vst-state";
 const TONE_SOURCE_STORAGE_KEY = "midi-jar-tone-source";
 const LEGACY_SAMPLER_STATE_KEY = "midi-jar-sampler-state";
 const logger = createLogger("vst");
-function loadToneSource(): ToneSource {
-  const stored = loadFromStorage<ToneSource>({
+function readStoredToneSource(): string | null {
+  const stored = loadFromStorage<unknown>({
     key: TONE_SOURCE_STORAGE_KEY,
-    defaultValue: "none",
+    defaultValue: null,
   });
-  if (stored === "vst" || stored === "none") return stored;
-  // 从旧 sampler store 迁移（"sampler" 音源已随采样器移除，归为 none）
-  const legacy = loadFromStorage<{ toneSource?: string }>({
+  if (typeof stored === "string") return stored;
+  if (stored && typeof stored === "object" && "toneSource" in stored) {
+    const value = (stored as { toneSource?: unknown }).toneSource;
+    return typeof value === "string" ? value : null;
+  }
+  return null;
+}
+interface LegacySamplerState {
+  toneSource?: string;
+  soundEnabled?: boolean;
+}
+function loadLegacySamplerState(): LegacySamplerState {
+  return loadFromStorage<LegacySamplerState>({
     key: LEGACY_SAMPLER_STATE_KEY,
     defaultValue: {},
   });
+}
+function cleanupLegacySamplerState(): void {
   try {
     localStorage.removeItem(LEGACY_SAMPLER_STATE_KEY);
     localStorage.removeItem("midi-jar-sampler-cached-instruments");
   } catch {
     // 旧版本遗留键清理失败不影响当前音源状态读取
   }
-  return legacy.toneSource === "vst" ? "vst" : "none";
 }
-function loadSoundEnabled(): boolean {
+function loadToneSource(legacy: LegacySamplerState): ToneSource {
+  const stored = readStoredToneSource();
+  if (stored === "piano" || stored === "vst") return stored;
+  // 旧版本的默认值 "none" 无法与主动静音区分，统一迁移为默认的钢琴采样
+  if (stored === "none") return "piano";
+  // 从旧 sampler store 迁移（"sampler" 音源已随采样器移除，归为 piano）
+  return legacy.toneSource === "vst" ? "vst" : "piano";
+}
+function loadSoundEnabled(legacy: LegacySamplerState): boolean {
   const stored = loadFromStorage<{ soundEnabled?: boolean }>({
     key: TONE_SOURCE_STORAGE_KEY,
     defaultValue: {},
   });
   if (typeof stored.soundEnabled === "boolean") return stored.soundEnabled;
-  const legacy = loadFromStorage<{ soundEnabled?: boolean }>({
-    key: LEGACY_SAMPLER_STATE_KEY,
-    defaultValue: {},
-  });
   return typeof legacy.soundEnabled === "boolean" ? legacy.soundEnabled : true;
 }
 const DEFAULT_VST_STATE: VstPersistedState = {
@@ -52,8 +68,10 @@ const DEFAULT_VST_STATE: VstPersistedState = {
   scannedAt: null,
 };
 export const useVstStore = defineStore("vst", () => {
-  const toneSource = ref<ToneSource>(loadToneSource());
-  const soundEnabled = ref<boolean>(loadSoundEnabled());
+  const legacyState = loadLegacySamplerState();
+  const toneSource = ref<ToneSource>(loadToneSource(legacyState));
+  const soundEnabled = ref<boolean>(loadSoundEnabled(legacyState));
+  cleanupLegacySamplerState();
   watch(
     [toneSource, soundEnabled],
     ([source, enabled]) => {
@@ -100,9 +118,12 @@ export const useVstStore = defineStore("vst", () => {
     });
   }
   const isRunning = computed(() => status.value.state === "running");
-  const canSound = computed(
-    () => toneSource.value === "vst" && isRunning.value,
-  );
+  const canSound = computed(() => {
+    if (toneSource.value === "piano") {
+      return pianoSamplerState.status.value !== "error";
+    }
+    return toneSource.value === "vst" && isRunning.value;
+  });
   const hasError = computed(() => status.value.state === "error");
   const errorMessage = computed(() => status.value.message);
   const hasScannedAndEmpty = computed(
@@ -133,6 +154,17 @@ export const useVstStore = defineStore("vst", () => {
     status.value = next;
     if (next.state !== "running") {
       pluginInfo.value = null;
+    }
+  }
+  async function setToneSource(source: ToneSource): Promise<void> {
+    if (source === toneSource.value) return;
+    toneSource.value = source;
+    if (
+      source === "vst" &&
+      selectedPluginPath.value &&
+      !hasScannedAndEmpty.value
+    ) {
+      await selectPlugin(selectedPluginPath.value, true).catch(() => {});
     }
   }
   async function refreshStatus(): Promise<void> {
@@ -340,6 +372,7 @@ export const useVstStore = defineStore("vst", () => {
     skippedByPath,
     selectedPlugin,
     isPluginUsable,
+    setToneSource,
     refreshStatus,
     restoreScanPaths,
     loadCachedScan,

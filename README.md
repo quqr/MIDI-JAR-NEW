@@ -3,8 +3,8 @@
 > MIDI 键盘工具 — 和弦检测、瀑布流钢琴、MIDI 文件播放，以及乐谱可视化与视唱练耳。
 > MIDI-JAR 是一款面向 MIDI 键盘玩家的桌面 / Web 工具集：实时识别和弦并显示在五线谱与钢琴键盘上、用瀑布流钢琴可视化演奏、回放 MIDI 文件、调音、浏览和弦/音阶词典，并通过乐谱滚动与三维乐谱把曲子“看”出来。
 
-- **桌面端**：基于 [Tauri 2](https://v2.tauri.app/)（Rust），内置采样器与本地 VST3 插件可二选一作为发声引擎。
-- **Web 端**：基于 Web MIDI API，无需安装即可在浏览器中使用（部分能力受浏览器限制，VST3 宿主仅桌面端可用）。
+- **桌面端**：基于 [Tauri 2](https://v2.tauri.app/)（Rust），默认使用内置钢琴采样发声，也可切换到本地 VST3 插件。
+- **Web 端**：基于 Web MIDI API，无需安装即可在浏览器中使用，开箱即有内置钢琴采样音色（VST3 宿主仅桌面端可用）。
 
 ---
 
@@ -39,7 +39,7 @@
 | 乐理     | `tonal` / `@tonaljs/chord`、`@tonaljs/scale`                                              |
 | 记谱     | VexFlow 5、OpenSheetMusicDisplay（MusicXML）                                              |
 | 渲染     | PixiJS 8（瀑布流/特效）、Three.js（三维乐谱）                                             |
-| 发声     | Tone.js、VST3（`vst3-host`，桌面端，全局音源）                                            |
+| 发声     | Tone.js（内置钢琴采样，默认）、VST3（`vst3-host`，桌面端可切换）                          |
 | MIDI     | Web MIDI API（浏览器）/ Tauri 命令通道（桌面端）、`@tonejs/midi`（文件读写）              |
 | 测试     | Vitest + @vue/test-utils + jsdom                                                          |
 | 质量     | oxlint（lint）、oxfmt（format）、vue-tsc（类型检查）                                      |
@@ -53,7 +53,7 @@
 
 ### VST3 宿主（仅桌面端）
 
-桌面端可把本地 VST3 插件作为发声引擎，与内置采样器二选一（在 Sampler 页顶部切换）。
+桌面端可把本地 VST3 插件作为发声引擎，与内置钢琴采样互相切换（在「设置 → 通用」或 VST 页顶部切换）。
 **无需任何额外构建步骤**：扫描与加载全部在应用进程内完成，标准目录
 （`%CommonProgramFiles%\VST3` 等）自动枚举，也可在面板里追加自定义目录。
 扫描是**逐插件容错**的：某个插件内省失败只记为「跳过」并附原因，不会中断整轮扫描。
@@ -82,6 +82,7 @@ npm run tauri:dev
 ## Credits
 
 - 本项目基于上游仓库 [la-jarre-a-son/midi-jar](https://github.com/la-jarre-a-son/midi-jar) 构建与扩展。
+- 内置钢琴样本取自 [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)（每 3 个半音一个、单力度层，A1–C8），样本许可为 [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)，署名与来源见 `public/samples/piano/NOTICE.txt`。
 
 ## License
 

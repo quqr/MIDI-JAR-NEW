@@ -6,6 +6,7 @@ import type { RangeSliderValue } from "@/components/common/rangeSlider";
 import { optionIndexOf } from "@/components/common/rangeSlider";
 import { Icon } from "@/components/Icon";
 import StateDot from "@/components/common/StateDot.vue";
+import { pianoSamplerState } from "@/services/piano/pianoSampler";
 import type { ToneSource } from "@/types/vst";
 import type { VstStatusPanelProps } from "./props";
 const props = defineProps<VstStatusPanelProps>();
@@ -24,6 +25,15 @@ const toneSourceIndex = computed(() =>
 );
 const toneSourceHint = computed(() => {
   const source = props.toneSource;
+  if (source === "piano") {
+    if (pianoSamplerState.status.value === "loading") {
+      return t("vst.toneSourceHintPianoPreparing");
+    }
+    if (pianoSamplerState.status.value === "error") {
+      return t("vst.toneSourceHintPianoError");
+    }
+    return t("vst.toneSourceHintPiano");
+  }
   return source === "vst"
     ? t("vst.toneSourceHintVst")
     : t("vst.toneSourceHintNone");

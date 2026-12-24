@@ -12,6 +12,7 @@ import { useVstStore } from "@/stores/vst";
 import { isTauri } from "@/utils/tauri";
 import { createLogger } from "@/utils/logger";
 import { useMagicSpotlight } from "@/composables/useMagicSpotlight";
+import { ensureAudioReady } from "@/composables/useAudioContext";
 const logger = createLogger("App");
 const { t } = useI18n();
 const { showMidiWarning } = useBrowserSupport();
@@ -24,6 +25,7 @@ const vstAudio = useVstAudio();
 const vstStore = useVstStore();
 vstAudio.installToneSourceWatcher();
 onMounted(() => {
+  ensureAudioReady();
   if (inTauri) void bootstrapVst();
   useMagicSpotlight();
 });

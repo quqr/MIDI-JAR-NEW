@@ -17,22 +17,13 @@ const vstStore = useVstStore();
 const inDesktop = isTauri();
 const toneSourceOptions = computed<{ value: ToneSource; label: string }[]>(
   () => [
-    { value: "none", label: t("vst.sourceNone") },
+    { value: "piano", label: t("vst.sourcePiano") },
     { value: "vst", label: t("vst.sourceVst") },
+    { value: "none", label: t("vst.sourceNone") },
   ],
 );
 function onChangeToneSource(value: ToneSource) {
-  if (value === vstStore.toneSource) return;
-  vstStore.toneSource = value;
-  if (
-    value === "vst" &&
-    vstStore.selectedPluginPath &&
-    !vstStore.hasScannedAndEmpty
-  ) {
-    void vstStore
-      .selectPlugin(vstStore.selectedPluginPath, true)
-      .catch(() => {});
-  }
+  void vstStore.setToneSource(value);
 }
 function onToggleEditor() {
   if (vstStore.pluginInfo?.editorOpen) {

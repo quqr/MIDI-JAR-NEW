@@ -81,6 +81,17 @@ describe("设置搜索索引", () => {
     expect(searchSettings("不存在的设置项", translator)).toHaveLength(0);
   });
 
+  it("搜索“钢琴”定位到通用页的音源字段", () => {
+    const results = searchSettings("钢琴", translator);
+    expect(
+      results.some(
+        (entry) =>
+          entry.pageTo === "/settings/general" &&
+          entry.fieldKey === "toneSource",
+      ),
+    ).toBe(true);
+  });
+
   it("说明文案仅在对应 i18n key 存在时返回", () => {
     const disabledChords = settingsSearchEntries.find(
       (entry) => entry.fieldKey === "disabledChords",

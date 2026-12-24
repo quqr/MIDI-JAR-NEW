@@ -165,6 +165,11 @@ function generalEntries(): SettingsSearchEntry[] {
       descriptionKey: `${prefix}.themeHint`,
       keywords: ["外观", "深色", "浅色"],
     }),
+    customEntry(pageTo, pageLabelKey, "toneSource", `${prefix}.toneSource`, {
+      sectionLabelKey: `${prefix}.language`,
+      descriptionKey: `${prefix}.toneSourceHint`,
+      keywords: ["钢琴", "采样", "VST", "声音", "音源"],
+    }),
   ];
 }
 

@@ -1,6 +1,15 @@
 import { watch } from "vue";
 import { useVstStore } from "@/stores/vst";
 import { createLogger } from "@/utils/logger";
+import {
+  disposePianoSampler,
+  pianoAllNotesOff,
+  pianoNoteOff,
+  pianoNoteOn,
+  pianoScheduleNote,
+  pianoStopScheduled,
+  preloadPianoSampler,
+} from "@/services/piano/pianoSampler";
 const logger = createLogger("VstAudio");
 
 /**
@@ -68,10 +77,21 @@ function canSound(): boolean {
   return vst.soundEnabled && vst.canSound;
 }
 function sendNoteOn(midi: number, velocity: number): void {
-  void useVstStore().sendMidi([STATUS_NOTE_ON, midi, toMidiVelocity(velocity)]);
+  const vst = useVstStore();
+  const midiVelocity = toMidiVelocity(velocity);
+  if (vst.toneSource === "piano") {
+    pianoNoteOn(midi, midiVelocity);
+    return;
+  }
+  void vst.sendMidi([STATUS_NOTE_ON, midi, midiVelocity]);
 }
 function sendNoteOff(midi: number): void {
-  void useVstStore().sendMidi([STATUS_NOTE_ON, midi, 0]);
+  const vst = useVstStore();
+  if (vst.toneSource === "piano") {
+    pianoNoteOff(midi);
+    return;
+  }
+  void vst.sendMidi([STATUS_NOTE_ON, midi, 0]);
 }
 interface ScheduledStop {
   midi: number;
@@ -114,13 +134,24 @@ function playNote(
 function stopNote(note: number | string): void {
   noteOff(note);
 }
-function stopAllNotes(): void {
-  if (!canSound()) return;
+function clearFacadeTimers(): void {
   for (const entry of scheduledByStopId.values()) {
     if (entry.noteOffTimer != null) clearTimeout(entry.noteOffTimer);
   }
   scheduledByStopId.clear();
-  void useVstStore().sendMidi([STATUS_CC, CC_ALL_NOTES_OFF, 0]);
+  for (const timer of pendingStarts.values()) clearTimeout(timer);
+  pendingStarts.clear();
+}
+function stopAllNotes(): void {
+  const vst = useVstStore();
+  if (vst.toneSource === "piano") {
+    clearFacadeTimers();
+    pianoAllNotesOff();
+    return;
+  }
+  if (!canSound()) return;
+  clearFacadeTimers();
+  void vst.sendMidi([STATUS_CC, CC_ALL_NOTES_OFF, 0]);
 }
 interface ScheduleNoteEvent {
   note: number | string;
@@ -133,6 +164,18 @@ function scheduleNoteEvent(event: ScheduleNoteEvent): null {
   if (!canSound()) return null;
   const midi = toMidiNumber(event.note);
   if (midi == null) return null;
+  const vst = useVstStore();
+  if (vst.toneSource === "piano") {
+    const targetTime = event.time ?? getAudioNow() ?? 0;
+    pianoScheduleNote(
+      midi,
+      toMidiVelocity(event.velocity ?? 100),
+      targetTime,
+      event.duration ?? 0,
+      event.stopId,
+    );
+    return null;
+  }
   const now = getAudioNow() ?? 0;
   const delayMs =
     event.time != null ? Math.max(0, (event.time - now) * 1000) : 0;
@@ -167,6 +210,10 @@ function scheduleNoteEvent(event: ScheduleNoteEvent): null {
 }
 function stopByStopId(stopId: string | number, _time?: number): void {
   void _time;
+  if (useVstStore().toneSource === "piano") {
+    pianoStopScheduled(stopId);
+    return;
+  }
   const startTimer = pendingStarts.get(stopId);
   if (startTimer != null) {
     clearTimeout(startTimer);
@@ -202,30 +249,55 @@ function scheduleVstUnload() {
   }, VST_UNLOAD_DELAY_MS);
 }
 let toneSourceWatcherInstalled = false;
+function scheduleIdlePianoPreload() {
+  if (useVstStore().toneSource !== "piano") return;
+  const run = () => {
+    if (useVstStore().toneSource === "piano") void preloadPianoSampler();
+  };
+  const idle = (
+    globalThis as {
+      requestIdleCallback?: (
+        callback: () => void,
+        options?: { timeout: number },
+      ) => number;
+    }
+  ).requestIdleCallback;
+  if (typeof idle === "function") {
+    idle(run, { timeout: 2000 });
+  } else {
+    setTimeout(run, 0);
+  }
+}
 function installToneSourceWatcher() {
   if (toneSourceWatcherInstalled) return;
   toneSourceWatcherInstalled = true;
   const vstStore = useVstStore();
   watch(
     () => vstStore.toneSource,
-    (next) => {
+    (next, prev) => {
+      if (prev === "piano" && next !== "piano") {
+        pianoAllNotesOff();
+        disposePianoSampler();
+      }
+      if (prev === "vst" && next !== "vst") {
+        clearFacadeTimers();
+        void vstStore.sendMidi([STATUS_CC, CC_ALL_NOTES_OFF, 0]);
+        scheduleVstUnload();
+      }
       if (next === "vst") {
         cancelVstUnload();
-      } else {
-        stopAllNotes();
-        scheduleVstUnload();
+      }
+      if (next === "piano") {
+        void preloadPianoSampler();
       }
     },
   );
+  scheduleIdlePianoPreload();
 }
 function dispose(): void {
   cancelVstUnload();
-  for (const entry of scheduledByStopId.values()) {
-    if (entry.noteOffTimer != null) clearTimeout(entry.noteOffTimer);
-  }
-  scheduledByStopId.clear();
-  for (const timer of pendingStarts.values()) clearTimeout(timer);
-  pendingStarts.clear();
+  clearFacadeTimers();
+  disposePianoSampler();
   logger.info("[VstAudio] Disposed");
 }
 export function useVstAudio() {
