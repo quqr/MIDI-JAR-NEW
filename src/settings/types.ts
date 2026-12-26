@@ -45,6 +45,8 @@ export interface SettingsPageDefinition {
   readonly path: string;
   readonly routeName: string;
   readonly labelKey: string;
+  /** 页面头部的一句话说明（i18n key，可选） */
+  readonly descriptionKey?: string;
   readonly icon: IconName;
   readonly group: SettingsGroupId;
   readonly kind: SettingsPageKind;

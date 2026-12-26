@@ -9,6 +9,7 @@ export { default as SettingsColorPicker } from "./SettingsColorPicker.vue";
 export { default as SettingsThemeColorPicker } from "./SettingsThemeColorPicker.vue";
 export { default as SettingsRadioGroup } from "./SettingsRadioGroup.vue";
 export { default as SettingsFieldGroup } from "./SettingsFieldGroup.vue";
+export { default as SettingsPage } from "./SettingsPage.vue";
 export { default as ThemePicker } from "../ThemePicker.vue";
 export { getPathValue, labelBaseKey } from "./schema";
 export {
@@ -26,3 +27,7 @@ export type {
   SettingsGroupSchema,
 } from "./schema";
 export type { SettingsWidgetProps, SettingsWidgetId } from "./widgets";
+export type {
+  SettingsPageSchema,
+  SettingsPageSectionSchema,
+} from "./pageSchema";

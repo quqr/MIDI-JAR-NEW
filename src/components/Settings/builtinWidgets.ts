@@ -1,4 +1,5 @@
-import ThemePicker from "@/components/ThemePicker.vue";
+import ThemePickerWidget from "./widgets/ThemePickerWidget.vue";
+import ToneSourceWidget from "./widgets/ToneSourceWidget.vue";
 import { InputNote } from "@/components/InputNote";
 import { registerSettingsWidget } from "./widgets";
 
@@ -8,6 +9,7 @@ import { registerSettingsWidget } from "./widgets";
  * 通过 main.ts 一次性加载，避免 schema 模块反向依赖具体组件。
  */
 export function registerBuiltinSettingsWidgets(): void {
-  registerSettingsWidget("themePicker", ThemePicker);
+  registerSettingsWidget("themePicker", ThemePickerWidget);
+  registerSettingsWidget("toneSource", ToneSourceWidget);
   registerSettingsWidget("noteInput", InputNote);
 }

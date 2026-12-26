@@ -22,6 +22,12 @@ export type SettingsFieldSchema = {
   control: SettingsFieldControl;
   /** control 为 "widget" 时在控件注册表（widgets.ts）中查找的自定义控件 id */
   widget?: string;
+  /** 统一设置服务路径（domain.field.sub）；schema 驱动的新页面必填 */
+  path?: string;
+  /** 字段行布局：row 默认左右布局，stack 整行/上下布局（如主题选择器） */
+  layout?: "row" | "stack";
+  /** 不显示字段标签（由区块标题承担标签） */
+  hideLabel?: boolean;
   labelKey?: string;
   labelPrefixKey?: string;
   descriptionKey?: string;

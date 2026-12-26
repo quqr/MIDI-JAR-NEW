@@ -1,111 +1,66 @@
 <template>
-  <div class="flex h-full w-full min-h-0">
+  <div class="flex h-full w-full min-h-0 bg-base-200/10">
     <aside
-      class="flex flex-col flex-none w-16 sm:w-64 min-h-0 border-r border-base-content/10 bg-base-200/40"
+      class="hidden w-60 min-h-0 flex-none flex-col border-r border-base-content/10 bg-base-200/40 md:flex"
     >
-      <div
-        class="flex-none px-3 py-2.5 text-sm font-semibold text-base-content/80 max-sm:hidden"
-      >
-        {{ $t("settings.title") }}
+      <div class="flex flex-none items-center px-4 pb-1 pt-3">
+        <span class="text-sm font-semibold text-base-content/80">
+          {{ t("settings.title") }}
+        </span>
       </div>
-      <div class="flex-none px-2 pb-2 max-sm:hidden">
-        <label
-          class="input input-sm input-bordered flex items-center gap-1.5 w-full rounded-lg bg-base-100"
-        >
-          <Icon
-            name="search"
-            :size="14"
-            class="text-base-content/50 shrink-0"
-            aria-hidden="true"
-          />
-          <input
-            v-model="searchQuery"
-            type="search"
-            class="grow min-w-0"
-            :placeholder="t('settings.searchPlaceholder')"
-            :aria-label="t('settings.searchLabel')"
-            @keydown.esc="clearSearch"
-          />
-        </label>
-      </div>
-
-      <ul
-        v-if="!hasSearch"
-        class="menu w-full grow gap-1 pt-1 overflow-y-auto overflow-x-clip"
-        :aria-label="t('settings.navigation')"
-      >
-        <template v-for="group in groupOrder" :key="group">
-          <li
-            v-if="getItemsForGroup(group).length > 0"
-            class="menu-title max-sm:hidden text-xs font-semibold uppercase tracking-wider text-base-content/70 px-4 pt-3 pb-1"
-          >
-            {{ t(groupLabels[group]) }}
-          </li>
-          <li v-for="item in getItemsForGroup(group)" :key="item.to">
-            <RouterLink :to="item.to" custom v-slot="{ href, navigate }">
-              <a
-                :href="href"
-                class="rounded-lg text-sm font-medium max-sm:tooltip max-sm:tooltip-right"
-                :class="
-                  isActive(item.to)
-                    ? 'active bg-primary/10 text-primary font-semibold'
-                    : 'text-base-content/70 hover:bg-base-300'
-                "
-                :data-tip="t(item.labelKey)"
-                :aria-current="isActive(item.to) ? 'page' : undefined"
-                @click="navigate"
-              >
-                <Icon :name="item.icon" :size="20" aria-hidden="true" />
-                <span class="max-sm:hidden">{{ t(item.labelKey) }}</span>
-              </a>
-            </RouterLink>
-          </li>
-        </template>
-      </ul>
-      <div
-        v-else
-        class="flex-1 min-h-0 overflow-y-auto px-2 pb-2"
-        role="list"
-        :aria-label="t('settings.searchResults')"
-      >
-        <p
-          v-if="searchResults.length === 0"
-          class="px-2 py-4 text-sm text-base-content/60"
-        >
-          {{ t("settings.searchEmpty", { query: trimmedQuery }) }}
-        </p>
+      <SettingsNavigation
+        ref="desktopNavRef"
+        :query="searchQuery"
+        :results="searchResults"
+        @update:query="searchQuery = $event"
+        @select="openSearchResult"
+      />
+      <div class="flex-none border-t border-base-content/10 p-2">
         <button
-          v-for="result in searchResults"
-          :key="result.id"
           type="button"
-          role="listitem"
-          class="w-full text-left rounded-lg px-3 py-2 hover:bg-base-300 focus-visible:bg-base-300 flex flex-col gap-0.5"
-          @click="openSearchResult(result)"
+          class="btn btn-ghost btn-sm w-full justify-start gap-2 text-base-content/70 hover:text-error"
+          :aria-label="t('settings.resetAll')"
+          @click="handleResetAll"
         >
-          <span class="text-sm font-medium break-words">
-            {{ entryLabel(result) }}
-          </span>
-          <span class="text-xs text-base-content/60 break-words">
-            {{ entryMeta(result) }}
-          </span>
+          <Icon name="trash" :size="16" aria-hidden="true" />
+          <span>{{ t("settings.resetAll") }}</span>
         </button>
       </div>
     </aside>
-    <div class="flex flex-col flex-1 min-w-0 min-h-0">
-      <div class="navbar w-full flex-none min-h-10">
-        <div class="px-4 text-lg font-semibold max-sm:hidden">
-          {{ $t("settings.title") }}
-        </div>
-        <div class="px-3 text-lg font-semibold sm:hidden">
-          {{ currentSectionLabel }}
-        </div>
-        <div class="flex-1"></div>
+
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <header
+        class="flex flex-none items-center gap-2 border-b border-base-content/10 bg-base-100/80 px-3 py-2 backdrop-blur md:items-start md:gap-4 md:px-6 md:py-4"
+      >
         <button
-          class="btn btn-sm btn-ghost gap-1 text-base-content/70 hover:text-error"
+          type="button"
+          class="btn btn-ghost btn-sm btn-square md:hidden"
+          :aria-label="t('settings.backToSettings')"
+          :title="t('settings.backToSettings')"
+          @click="openMobileNav"
+        >
+          <Icon name="arrow-left" :size="18" aria-hidden="true" />
+        </button>
+        <div class="min-w-0 flex-1">
+          <h1
+            class="truncate text-base font-semibold md:text-xl md:whitespace-normal"
+          >
+            {{ currentSectionLabel }}
+          </h1>
+          <p
+            v-if="currentPageDescription"
+            class="mt-0.5 hidden text-xs text-base-content/60 md:block md:text-sm"
+          >
+            {{ currentPageDescription }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost hidden shrink-0 gap-1 text-base-content/70 hover:text-error md:inline-flex"
           :aria-label="resetCurrentLabel"
-          :disabled="!currentResetScope"
+          :disabled="!canResetCurrent"
           :title="
-            !currentResetScope
+            !canResetCurrent
               ? t('settings.resetNotAvailable')
               : resetCurrentLabel
           "
@@ -114,22 +69,105 @@
           <Icon name="reset" :size="16" aria-hidden="true" />
           <span class="hidden sm:inline">{{ resetCurrentLabel }}</span>
         </button>
+        <div class="relative md:hidden">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :aria-label="t('settings.moreActions')"
+            :aria-expanded="mobileMenuOpen"
+            aria-haspopup="menu"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
+            <span aria-hidden="true" class="text-lg leading-none">⋯</span>
+          </button>
+          <template v-if="mobileMenuOpen">
+            <button
+              type="button"
+              class="fixed inset-0 z-40 cursor-default"
+              tabindex="-1"
+              :aria-label="t('common.closeMenu')"
+              @click="mobileMenuOpen = false"
+            ></button>
+            <div
+              class="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-base-content/10 bg-base-100 p-1 shadow-lg"
+              role="menu"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-base-content/80 hover:bg-base-200 disabled:opacity-40"
+                :disabled="!canResetCurrent"
+                @click="handleResetCurrent"
+              >
+                <Icon name="reset" :size="16" aria-hidden="true" />
+                <span>{{
+                  canResetCurrent
+                    ? resetCurrentLabel
+                    : t("settings.resetCurrent")
+                }}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-error hover:bg-error/10"
+                @click="handleResetAll"
+              >
+                <Icon name="trash" :size="16" aria-hidden="true" />
+                <span>{{ t("settings.resetAll") }}</span>
+              </button>
+            </div>
+          </template>
+        </div>
+      </header>
+
+      <div ref="contentRef" class="min-h-0 flex-1 overflow-y-auto">
+        <RouterView />
+      </div>
+    </div>
+
+    <div
+      v-if="mobileNavOpen"
+      class="fixed inset-0 z-[60] flex flex-col bg-base-100 md:hidden"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('settings.navigation')"
+    >
+      <div
+        class="flex flex-none items-center gap-2 border-b border-base-content/10 px-3 py-2"
+      >
+        <span class="min-w-0 flex-1 truncate text-sm font-semibold">
+          {{ t("settings.title") }}
+        </span>
         <button
-          class="btn btn-sm btn-ghost gap-1 text-base-content/70 hover:text-error"
+          type="button"
+          class="btn btn-ghost btn-sm btn-square"
+          :aria-label="t('common.close')"
+          @click="closeMobileNav"
+        >
+          <Icon name="x" :size="18" aria-hidden="true" />
+        </button>
+      </div>
+      <SettingsNavigation
+        ref="mobileNavRef"
+        :query="searchQuery"
+        :results="searchResults"
+        @update:query="searchQuery = $event"
+        @select="openSearchResult"
+        @navigate="onNavNavigate"
+      />
+      <div class="flex-none border-t border-base-content/10 p-2">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm w-full justify-start gap-2 text-base-content/70 hover:text-error"
           :aria-label="t('settings.resetAll')"
           @click="handleResetAll"
         >
           <Icon name="trash" :size="16" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ t("settings.resetAll") }}</span>
+          <span>{{ t("settings.resetAll") }}</span>
         </button>
       </div>
-      <div
-        ref="contentRef"
-        class="flex-1 min-h-0 overflow-y-auto flex flex-col"
-      >
-        <RouterView />
-      </div>
     </div>
+
     <dialog
       ref="resetDialog"
       class="modal"
@@ -139,57 +177,71 @@
         <h3 id="reset-dialog-title" class="text-lg font-bold">
           {{ t("settings.resetConfirmTitle") }}
         </h3>
-        <p class="py-4 text-sm text-base-content/70">
+        <p class="py-3 text-sm text-base-content/70">
           {{ resetConfirmMessage }}
         </p>
+        <p
+          v-if="resetTarget === 'all'"
+          class="rounded-lg bg-base-200/60 p-3 text-xs leading-relaxed text-base-content/70"
+        >
+          {{ t("settings.resetAllConfirmNote") }}
+        </p>
         <div class="modal-action">
-          <button class="btn btn-sm" @click="closeDialog">
+          <button type="button" class="btn btn-sm" @click="closeDialog">
             {{ t("common.cancel") }}
           </button>
-          <button class="btn btn-sm btn-error" @click="confirmReset">
+          <button
+            type="button"
+            class="btn btn-sm btn-error"
+            @click="confirmReset"
+          >
             {{ t("settings.resetConfirm") }}
           </button>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop">
-        <button :aria-label="t('common.close')"></button>
+        <button :aria-label="t('common.close')" @click="closeDialog"></button>
       </form>
     </dialog>
   </div>
 </template>
 <script setup lang="ts">
 import Icon from "@/components/Icon/Icon.vue";
-import {
-  navItems,
-  groupOrder,
-  groupLabels,
-  settingKeyForRoute,
-  resetScopeForRoute,
-  SETTING_SECTION_LABEL_KEYS,
-} from "./constants";
-import type { SettingsGroup } from "./constants";
+import { matchSettingsPage, resetDomainsForRoute } from "@/settings/registry";
+import { resetAllSettings, resetSettingsDomains } from "@/settings/service";
 import {
   searchSettings,
-  settingsEntryDescription,
-  settingsEntryLabel,
+  type SearchTranslator,
+  type SettingsSearchEntry,
 } from "./searchIndex";
-import type { SearchTranslator, SettingsSearchEntry } from "./searchIndex";
+import SettingsNavigation from "./components/SettingsNavigation.vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter, RouterLink } from "vue-router";
+import { RouterView, useRoute, useRouter } from "vue-router";
 import { useSettingsStore } from "@/stores/settings";
-import { resetDomainsForRoute } from "@/settings/registry";
-import { resetAllSettings, resetSettingsDomains } from "@/settings/service";
-import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
+import { showToast } from "@/composables/useToast";
+import {
+  ref,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
+
 const route = useRoute();
 const router = useRouter();
 const { t, te } = useI18n();
 const settingsStore = useSettingsStore();
 const resetDialog = ref<HTMLDialogElement>();
 const contentRef = ref<HTMLElement | null>(null);
+const desktopNavRef = ref<InstanceType<typeof SettingsNavigation> | null>(null);
+const mobileNavRef = ref<InstanceType<typeof SettingsNavigation> | null>(null);
 const resetTarget = ref<"current" | "all">("current");
 const searchQuery = ref("");
+const mobileNavOpen = ref(false);
+const mobileMenuOpen = ref(false);
+
 const trimmedQuery = computed(() => searchQuery.value.trim());
-const hasSearch = computed(() => trimmedQuery.value.length > 0);
 const searchTranslator: SearchTranslator = {
   t: (key: string) => t(key),
   te: (key: string) => te(key),
@@ -197,26 +249,27 @@ const searchTranslator: SearchTranslator = {
 const searchResults = computed(() =>
   searchSettings(trimmedQuery.value, searchTranslator),
 );
-function entryLabel(entry: SettingsSearchEntry): string {
-  return settingsEntryLabel(entry, searchTranslator);
-}
-function entryMeta(entry: SettingsSearchEntry): string {
-  const pageLabel = t(entry.pageLabelKey);
-  const sectionLabel =
-    entry.sectionLabelKey && te(entry.sectionLabelKey)
-      ? t(entry.sectionLabelKey)
-      : "";
-  const description = settingsEntryDescription(entry, searchTranslator);
-  const parts = [pageLabel];
-  if (sectionLabel && sectionLabel !== pageLabel) parts.push(sectionLabel);
-  if (description) parts.push(description);
-  return parts.join(" · ");
-}
-function clearSearch() {
-  searchQuery.value = "";
-}
+
+const currentPage = computed(() => matchSettingsPage(route.path));
+const currentSectionLabel = computed(() =>
+  currentPage.value ? t(currentPage.value.labelKey) : t("settings.title"),
+);
+const currentPageDescription = computed(() => {
+  const key = currentPage.value?.descriptionKey;
+  return key && te(key) ? t(key) : "";
+});
+const canResetCurrent = computed(
+  () => resetDomainsForRoute(route.path).length > 0,
+);
+const resetCurrentLabel = computed(() =>
+  canResetCurrent.value
+    ? t("settings.resetCurrentScope", { section: currentSectionLabel.value })
+    : t("settings.resetCurrent"),
+);
+
 function openSearchResult(entry: SettingsSearchEntry) {
   searchQuery.value = "";
+  mobileNavOpen.value = false;
   let targetPath = entry.pageTo;
   if (targetPath === "/settings/chords" && entry.fieldKey) {
     const firstModuleId = settingsStore.settings.chordDisplay[0]?.id;
@@ -231,6 +284,7 @@ function openSearchResult(entry: SettingsSearchEntry) {
     void router.push(targetPath);
   }
 }
+
 let highlightTimer: ReturnType<typeof setTimeout> | null = null;
 let highlightedElement: HTMLElement | null = null;
 function clearHighlight() {
@@ -269,23 +323,14 @@ watch(
   },
   { immediate: true },
 );
-onBeforeUnmount(clearHighlight);
-const currentSettingKey = computed(() => settingKeyForRoute(route.path));
-const currentResetScope = computed(() => resetScopeForRoute(route.path));
-const currentSectionLabel = computed(() => {
-  const key = currentSettingKey.value;
-  if (!key) return t("settings.title");
-  const labelKey = SETTING_SECTION_LABEL_KEYS[key];
-  return labelKey ? t(labelKey) : key;
-});
-const resetCurrentLabel = computed(() =>
-  currentResetScope.value
-    ? t("settings.resetCurrentScope", { section: currentSectionLabel.value })
-    : t("settings.resetCurrent"),
+watch(
+  () => route.path,
+  () => {
+    mobileNavOpen.value = false;
+    mobileMenuOpen.value = false;
+  },
 );
-function getItemsForGroup(group: SettingsGroup) {
-  return navItems.filter((item) => item.group === group);
-}
+
 const resetConfirmMessage = computed(() => {
   if (resetTarget.value === "all") {
     return t("settings.resetAllConfirmMessage");
@@ -294,12 +339,15 @@ const resetConfirmMessage = computed(() => {
     section: currentSectionLabel.value,
   });
 });
+
 function handleResetCurrent() {
-  if (!currentResetScope.value) return;
+  if (!canResetCurrent.value) return;
+  mobileMenuOpen.value = false;
   resetTarget.value = "current";
   resetDialog.value?.showModal();
 }
 function handleResetAll() {
+  mobileMenuOpen.value = false;
   resetTarget.value = "all";
   resetDialog.value?.showModal();
 }
@@ -309,21 +357,65 @@ function closeDialog() {
 function confirmReset() {
   if (resetTarget.value === "all") {
     resetAllSettings();
+    showToast(t("settings.resetAllDone"), { type: "success" });
   } else {
-    resetSettingsDomains(resetDomainsForRoute(route.path));
+    const domains = resetDomainsForRoute(route.path);
+    if (domains.length > 0) {
+      resetSettingsDomains(domains);
+      showToast(
+        t("settings.resetPageDone", { section: currentSectionLabel.value }),
+        { type: "success" },
+      );
+    }
   }
   closeDialog();
 }
-function isActive(to: string): boolean {
-  if (to === "/settings/general")
-    return route.path === "/settings/general" || route.path === "/settings";
-  if (to === "/settings/chords")
-    return (
-      route.path.startsWith("/settings/chords") &&
-      route.path !== "/settings/chords"
-    );
-  return route.path.startsWith(to);
+
+function openMobileNav() {
+  mobileMenuOpen.value = false;
+  mobileNavOpen.value = true;
+  void nextTick(() => mobileNavRef.value?.focusSearch());
 }
+function closeMobileNav() {
+  mobileNavOpen.value = false;
+}
+function onNavNavigate() {
+  mobileNavOpen.value = false;
+}
+
+function isCompactViewport(): boolean {
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+  ) {
+    return !window.matchMedia("(min-width: 768px)").matches;
+  }
+  return false;
+}
+function openSearch() {
+  if (isCompactViewport()) {
+    openMobileNav();
+    return;
+  }
+  desktopNavRef.value?.focusSearch();
+}
+function handleGlobalKeydown(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openSearch();
+    return;
+  }
+  if (event.key === "Escape" && mobileMenuOpen.value) {
+    mobileMenuOpen.value = false;
+  }
+}
+onMounted(() => {
+  window.addEventListener("keydown", handleGlobalKeydown);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleGlobalKeydown);
+  clearHighlight();
+});
 </script>
 <style scoped>
 :deep(.settings-field-highlight) {

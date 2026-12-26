@@ -37,6 +37,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     path: "/settings/general",
     routeName: "settings-general",
     labelKey: "settings.general",
+    descriptionKey: "settings.generalSettings.pageDescription",
     legacyKey: "general",
     icon: "window",
     group: "general",
