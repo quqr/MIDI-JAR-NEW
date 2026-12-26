@@ -3,7 +3,7 @@ import type { IconName } from "@/components/Icon/types";
 import type { Settings } from "@/types";
 import type { SettingsDomainId } from "./domains";
 
-export type SettingsGroupId = "general" | "display" | "advanced";
+export type SettingsGroupId = "appearance" | "score" | "sound" | "practice";
 export type SettingsPageKind = "form" | "tool";
 
 export type SettingsPageLoader = () => Promise<{ default: Component }>;
@@ -26,16 +26,20 @@ export interface SettingsPageChildDefinition {
 
 export type SettingsPageId =
   | "general"
-  | "routing"
   | "cursor"
   | "magic"
-  | "notation"
-  | "chord-dictionary"
-  | "chords"
-  | "waterfall-piano"
   | "piano"
+  | "waterfall-piano"
+  | "notation"
+  | "score"
+  | "chords"
+  | "chord-dictionary"
+  | "sound"
+  | "routing"
+  | "midi-input"
+  | "quiz"
   | "debug"
-  | "advanced-debug";
+  | "data";
 
 export interface SettingsPageDefinition {
   readonly id: SettingsPageId;
@@ -60,6 +64,8 @@ export interface SettingsPageDefinition {
   readonly aliases?: readonly string[];
   /** 重置当前页时恢复的设置领域；空表示该页不提供重置 */
   readonly resetDomains?: readonly SettingsDomainId[];
+  /** 页面级搜索额外别名（旧称、常见叫法等） */
+  readonly searchKeywords?: readonly string[];
 }
 
 /** 兼容现有 resetScopeForRoute 返回值（旧 UI 测试与调用方） */

@@ -11,9 +11,8 @@ export {
 } from "@/settings/search";
 
 /**
- * 字段级搜索条目：按注册表页面顺序聚合各页在 searchCatalog 中贡献的条目。
- * 顺序与原实现一致（general → cursor → magic → notation → chord-dictionary →
- * chords → waterfall-piano → piano → advanced-debug）。
+ * 字段级搜索条目：按注册表页面顺序聚合各页在 searchCatalog 中贡献的条目
+ * （4 组信息架构：外观与交互 → 乐谱与和弦 → 声音与设备 → 练习与数据）。
  */
 export const settingsSearchEntries: readonly SettingsSearchEntry[] =
   SETTINGS_PAGES.flatMap((page) => {
@@ -27,6 +26,7 @@ export const settingsPageEntries: readonly SettingsSearchEntry[] =
     id: `page:${page.path}`,
     pageTo: page.path,
     pageLabelKey: page.labelKey,
+    ...(page.searchKeywords ? { keywords: page.searchKeywords } : {}),
   }));
 
 const allEntries: readonly SettingsSearchEntry[] = [

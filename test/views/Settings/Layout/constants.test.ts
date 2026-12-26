@@ -12,9 +12,7 @@ describe("settingKeyForRoute", () => {
 
   it("保留其它设置分组映射，未知路由返回空串", () => {
     expect(settingKeyForRoute("/settings/general")).toBe("general");
-    expect(settingKeyForRoute("/settings/advanced-debug/foo")).toBe(
-      "advancedDebug",
-    );
+    expect(settingKeyForRoute("/settings/data/foo")).toBe("data");
     expect(settingKeyForRoute("/settings/unknown")).toBe("");
   });
 });
@@ -60,7 +58,7 @@ describe("resetScopeForRoute", () => {
   it("没有设置分组的路由不提供重置", () => {
     expect(resetScopeForRoute("/settings/routing")).toBeNull();
     expect(resetScopeForRoute("/settings/debug")).toBeNull();
-    expect(resetScopeForRoute("/settings/advanced-debug")).toBeNull();
+    expect(resetScopeForRoute("/settings/data")).toBeNull();
     expect(resetScopeForRoute("/settings/unknown")).toBeNull();
   });
 });

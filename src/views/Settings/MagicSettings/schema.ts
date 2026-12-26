@@ -1,4 +1,5 @@
 import type { SettingsGroupSchema } from "@/components/Settings/schema";
+import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
 export const magicGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.magicSettings.title",
@@ -111,3 +112,17 @@ export const magicGroups: readonly SettingsGroupSchema[] = [
     ],
   },
 ];
+
+/** 设置页 schema：由 magicGroups 派生，字段通过统一设置服务读写 */
+export const magicPageSchema: SettingsPageSchema = {
+  id: "magic",
+  sections: magicGroups.map((group, index) => ({
+    id: group.titleKey.split(".").pop() ?? `group-${index}`,
+    titleKey: group.titleKey,
+    icon: group.icon,
+    fields: group.fields.map((field) => ({
+      ...field,
+      path: `magic.${field.key}`,
+    })),
+  })),
+};

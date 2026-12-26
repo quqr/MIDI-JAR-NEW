@@ -9,55 +9,63 @@ import type {
 } from "./types";
 
 /**
- * 设置元数据的单一事实来源（阶段 1）。
+ * 设置元数据的单一事实来源。
  *
  * 路由、侧栏导航、搜索页级入口、重置作用域、页面标题都从本文件派生；
- * 页面内的字段 schema / 搜索字段目录后续阶段继续收敛到注册表。
- * 阶段 1 保持原有 3 组 / 11 页与 URL 不变，仅把平行手工表改为派生。
+ * 阶段 3 按 4 组信息架构重排页面（外观与交互 / 乐谱与和弦 / 声音与设备 / 练习与数据），
+ * 旧路径通过 `aliases` 统一生成重定向。
  */
 export const SETTINGS_BASE_PATH = "/settings";
 export const SETTINGS_DEFAULT_ROUTE_NAME = "settings-general";
 
 export const SETTINGS_GROUP_ORDER: readonly SettingsGroupId[] = [
-  "general",
-  "display",
-  "advanced",
+  "appearance",
+  "score",
+  "sound",
+  "practice",
 ];
 
 export const SETTINGS_GROUP_LABELS: Record<SettingsGroupId, string> = {
-  general: "settings.groups.general",
-  display: "settings.groups.display",
-  advanced: "settings.groups.advanced",
+  appearance: "settings.groups.appearance",
+  score: "settings.groups.score",
+  sound: "settings.groups.sound",
+  practice: "settings.groups.practice",
+};
+
+const pageDescriptionKeys: Record<SettingsPageId, string> = {
+  general: "settings.generalSettings.pageDescription",
+  cursor: "settings.pageDescriptions.cursor",
+  magic: "settings.pageDescriptions.magic",
+  piano: "settings.pageDescriptions.piano",
+  "waterfall-piano": "settings.pageDescriptions.waterfall",
+  notation: "settings.pageDescriptions.notation",
+  score: "settings.pageDescriptions.score",
+  chords: "settings.pageDescriptions.chords",
+  "chord-dictionary": "settings.pageDescriptions.chordDictionary",
+  sound: "settings.pageDescriptions.sound",
+  routing: "settings.pageDescriptions.routing",
+  "midi-input": "settings.pageDescriptions.midiInput",
+  quiz: "settings.pageDescriptions.quiz",
+  debug: "settings.pageDescriptions.debug",
+  data: "settings.pageDescriptions.data",
 };
 
 export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
+  // ---------- 外观与交互 ----------
   {
     id: "general",
     slug: "general",
     path: "/settings/general",
     routeName: "settings-general",
     labelKey: "settings.general",
-    descriptionKey: "settings.generalSettings.pageDescription",
+    descriptionKey: pageDescriptionKeys.general,
     legacyKey: "general",
     icon: "window",
-    group: "general",
+    group: "appearance",
     kind: "form",
     component: () =>
       import("@/views/Settings/GeneralSettings/GeneralSettings.vue"),
     resetDomains: ["general"],
-  },
-  {
-    id: "routing",
-    slug: "routing",
-    path: "/settings/routing",
-    routeName: "settings-routing",
-    labelKey: "settings.routing",
-    legacyKey: "routing",
-    icon: "routing",
-    group: "general",
-    kind: "tool",
-    component: () => import("@/views/Settings/Routing/Routing.vue"),
-    resetDomains: [],
   },
   {
     id: "cursor",
@@ -65,9 +73,10 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     path: "/settings/cursor",
     routeName: "settings-cursor",
     labelKey: "settings.cursor",
+    descriptionKey: pageDescriptionKeys.cursor,
     legacyKey: "cursor",
     icon: "cursor",
-    group: "display",
+    group: "appearance",
     kind: "form",
     component: () =>
       import("@/views/Settings/CursorSettings/CursorSettings.vue"),
@@ -79,40 +88,75 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     path: "/settings/magic",
     routeName: "settings-magic",
     labelKey: "settings.magic",
+    descriptionKey: pageDescriptionKeys.magic,
     legacyKey: "magic",
     icon: "sparkles",
-    group: "display",
+    group: "appearance",
     kind: "form",
     component: () => import("@/views/Settings/MagicSettings/MagicSettings.vue"),
     resetDomains: ["magic"],
   },
+  {
+    id: "piano",
+    slug: "piano",
+    path: "/settings/piano",
+    routeName: "settings-piano",
+    labelKey: "settings.piano",
+    descriptionKey: pageDescriptionKeys.piano,
+    legacyKey: "piano",
+    icon: "piano",
+    group: "appearance",
+    kind: "form",
+    component: () => import("@/views/Settings/PianoSettings/PianoSettings.vue"),
+    resetDomains: ["piano"],
+  },
+  {
+    id: "waterfall-piano",
+    slug: "waterfall-piano",
+    path: "/settings/waterfall-piano",
+    routeName: "settings-waterfall-piano",
+    labelKey: "settings.WaterfallPiano",
+    descriptionKey: pageDescriptionKeys["waterfall-piano"],
+    legacyKey: "WaterfallPiano",
+    icon: "piano",
+    group: "appearance",
+    kind: "form",
+    component: () =>
+      import("@/views/WaterfallPiano/WaterfallPianoSettings.vue"),
+    resetDomains: ["waterfall"],
+    searchKeywords: ["瀑布流", "背景", "音符", "粒子"],
+  },
+
+  // ---------- 乐谱与和弦 ----------
   {
     id: "notation",
     slug: "notation",
     path: "/settings/notation",
     routeName: "settings-notation",
     labelKey: "settings.musicNotation",
+    descriptionKey: pageDescriptionKeys.notation,
     legacyKey: "notation",
     icon: "music",
-    group: "display",
+    group: "score",
     kind: "form",
     component: () =>
       import("@/views/Settings/NotationSettings/NotationSettings.vue"),
     resetDomains: ["notation"],
   },
   {
-    id: "chord-dictionary",
-    slug: "chord-dictionary",
-    path: "/settings/chord-dictionary",
-    routeName: "settings-chord-dictionary",
-    labelKey: "settings.chordDictionary",
-    legacyKey: "chordDictionary",
-    icon: "dictionary",
-    group: "display",
+    id: "score",
+    slug: "score",
+    path: "/settings/score",
+    routeName: "settings-score",
+    labelKey: "settings.score",
+    descriptionKey: pageDescriptionKeys.score,
+    legacyKey: "score",
+    icon: "file-music",
+    group: "score",
     kind: "form",
-    component: () =>
-      import("@/views/Settings/ChordDictionarySettings/ChordDictionarySettings.vue"),
-    resetDomains: ["chordDictionary"],
+    component: () => import("@/views/Settings/ScoreSettings/ScoreSettings.vue"),
+    resetDomains: ["scoreScroll", "score3d"],
+    searchKeywords: ["谱面", "乐谱滚动", "三维乐谱", "ScoreScroll", "Score3D"],
   },
   {
     id: "chords",
@@ -120,9 +164,10 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     path: "/settings/chords",
     routeName: "settings-chords",
     labelKey: "settings.chordDisplay",
+    descriptionKey: pageDescriptionKeys.chords,
     legacyKey: "chordDisplay",
     icon: "piano",
-    group: "display",
+    group: "score",
     kind: "form",
     component: () =>
       import("@/views/Settings/ChordDisplaySettings/ChordDisplaySettings.vue"),
@@ -144,31 +189,84 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     resetDomains: ["chordDisplay"],
   },
   {
-    id: "waterfall-piano",
-    slug: "waterfall-piano",
-    path: "/settings/waterfall-piano",
-    routeName: "settings-waterfall-piano",
-    labelKey: "settings.WaterfallPiano",
-    legacyKey: "WaterfallPiano",
-    icon: "piano",
-    group: "display",
+    id: "chord-dictionary",
+    slug: "chord-dictionary",
+    path: "/settings/chord-dictionary",
+    routeName: "settings-chord-dictionary",
+    labelKey: "settings.chordDictionary",
+    descriptionKey: pageDescriptionKeys["chord-dictionary"],
+    legacyKey: "chordDictionary",
+    icon: "dictionary",
+    group: "score",
     kind: "form",
     component: () =>
-      import("@/views/WaterfallPiano/WaterfallPianoSettings.vue"),
-    resetDomains: ["waterfall"],
+      import("@/views/Settings/ChordDictionarySettings/ChordDictionarySettings.vue"),
+    resetDomains: ["chordDictionary"],
+  },
+
+  // ---------- 声音与设备 ----------
+  {
+    id: "sound",
+    slug: "sound",
+    path: "/settings/sound",
+    routeName: "settings-sound",
+    labelKey: "settings.sound",
+    descriptionKey: pageDescriptionKeys.sound,
+    legacyKey: "sound",
+    icon: "speaker",
+    group: "sound",
+    kind: "form",
+    component: () => import("@/views/Settings/SoundSettings/SoundSettings.vue"),
+    resetDomains: ["toneSource", "vst"],
+    searchKeywords: ["音源", "钢琴", "采样", "VST", "发声"],
   },
   {
-    id: "piano",
-    slug: "piano",
-    path: "/settings/piano",
-    routeName: "settings-piano",
-    labelKey: "settings.piano",
-    legacyKey: "piano",
-    icon: "piano",
-    group: "display",
+    id: "routing",
+    slug: "routing",
+    path: "/settings/routing",
+    routeName: "settings-routing",
+    labelKey: "settings.routing",
+    descriptionKey: pageDescriptionKeys.routing,
+    legacyKey: "routing",
+    icon: "routing",
+    group: "sound",
+    kind: "tool",
+    component: () => import("@/views/Settings/Routing/Routing.vue"),
+    resetDomains: [],
+    searchKeywords: ["MIDI 路由", "输入设备", "输出设备"],
+  },
+  {
+    id: "midi-input",
+    slug: "midi-input",
+    path: "/settings/midi-input",
+    routeName: "settings-midi-input",
+    labelKey: "settings.midiInput",
+    descriptionKey: pageDescriptionKeys["midi-input"],
+    legacyKey: "midiInput",
+    icon: "midi",
+    group: "sound",
     kind: "form",
-    component: () => import("@/views/Settings/PianoSettings/PianoSettings.vue"),
-    resetDomains: ["piano"],
+    component: () =>
+      import("@/views/Settings/MidiInputSettings/MidiInputSettings.vue"),
+    resetDomains: ["midiInput"],
+    searchKeywords: ["MIDI", "输入", "设备", "通道", "过滤"],
+  },
+
+  // ---------- 练习与数据 ----------
+  {
+    id: "quiz",
+    slug: "quiz",
+    path: "/settings/quiz",
+    routeName: "settings-quiz",
+    labelKey: "settings.quiz",
+    descriptionKey: pageDescriptionKeys.quiz,
+    legacyKey: "quiz",
+    icon: "quiz",
+    group: "practice",
+    kind: "form",
+    component: () => import("@/views/Settings/QuizSettings/QuizSettings.vue"),
+    resetDomains: ["quiz"],
+    searchKeywords: ["和弦练习", "ChordQuiz", "练习", "题数", "难度"],
   },
   {
     id: "debug",
@@ -176,25 +274,30 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     path: "/settings/debug",
     routeName: "settings-debug",
     labelKey: "settings.debugger",
+    descriptionKey: pageDescriptionKeys.debug,
     legacyKey: "debug",
     icon: "bug",
-    group: "advanced",
+    group: "practice",
     kind: "tool",
     component: () => import("@/views/Settings/Debugger/Debugger.vue"),
     resetDomains: [],
+    searchKeywords: ["MIDI 监视器", "调试"],
   },
   {
-    id: "advanced-debug",
-    slug: "advanced-debug",
-    path: "/settings/advanced-debug",
-    routeName: "settings-advanced-debug",
-    labelKey: "settings.advancedDebug",
-    legacyKey: "advancedDebug",
-    icon: "cog",
-    group: "advanced",
+    id: "data",
+    slug: "data",
+    path: "/settings/data",
+    routeName: "settings-data",
+    labelKey: "settings.data",
+    descriptionKey: pageDescriptionKeys.data,
+    legacyKey: "data",
+    icon: "save",
+    group: "practice",
     kind: "tool",
-    component: () => import("@/views/Settings/AdvancedDebug/AdvancedDebug.vue"),
+    component: () => import("@/views/Settings/DataSettings/DataSettings.vue"),
     resetDomains: [],
+    aliases: ["/settings/advanced-debug"],
+    searchKeywords: ["高级调试", "备份", "恢复", "缓存", "清理"],
   },
 ];
 
@@ -256,7 +359,7 @@ export function resetDomainsForRoute(
 
 /**
  * 旧 `resetScopeForRoute`：保持原返回形状（settings slice / waterfall / null），
- * 供阶段 1 旧 UI 与现有测试继续使用。
+ * 供旧 UI 与现有测试继续使用。
  */
 export function resetScopeForRoute(path: string): SettingsResetScope | null {
   const page = matchSettingsPage(path);

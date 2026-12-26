@@ -2,19 +2,18 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { Icon } from "@/components/Icon";
-import { SettingsCollapse } from "@/components/Settings";
 import {
   getClearableKeys,
   isClearableKey,
   isProjectCacheName,
 } from "@/helpers/persistenceRegistry";
-defineProps<{
-  open: boolean;
-  searchQuery?: string;
-}>();
-const emit = defineEmits<{
-  (e: "update:open", value: boolean): void;
-}>();
+withDefaults(
+  defineProps<{
+    open?: boolean;
+    searchQuery?: string;
+  }>(),
+  { open: undefined, searchQuery: "" },
+);
 const { t } = useI18n();
 const isClearing = ref(false);
 const localStorageSize = ref(0);
@@ -106,53 +105,47 @@ onUnmounted(() => {
 });
 </script>
 <template>
-  <SettingsCollapse
-    :open="open"
-    :title="t('advancedDebug.cache.title')"
-    @update:open="emit('update:open', $event)"
-  >
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-sm">{{ t("advancedDebug.cache.localStorage") }}</span>
-        <span class="badge badge-neutral">{{
-          formatBytes(localStorageSize)
-        }}</span>
-      </div>
-
-      <div class="flex items-center justify-between">
-        <span class="text-sm">{{ t("advancedDebug.cache.cacheStorage") }}</span>
-        <span class="badge badge-neutral">{{
-          formatBytes(cacheStorageSize)
-        }}</span>
-      </div>
-
-      <div
-        class="flex items-center justify-between pt-2 border-t border-base-300"
-      >
-        <span class="text-sm font-semibold">{{
-          t("advancedDebug.cache.total")
-        }}</span>
-        <span class="badge badge-primary">{{
-          formatBytes(localStorageSize + cacheStorageSize)
-        }}</span>
-      </div>
-
-      <button
-        class="btn btn-error btn-sm w-full"
-        :disabled="isClearing"
-        @click="handleClearAllCaches"
-      >
-        <Icon
-          :name="isClearing ? 'loading' : 'trash'"
-          :size="16"
-          :class="{ 'animate-spin': isClearing }"
-        />
-        <span>{{ t("advancedDebug.cache.clearAll") }}</span>
-      </button>
-
-      <p class="text-xs text-base-content/70">
-        {{ t("advancedDebug.cache.note") }}
-      </p>
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <span class="text-sm">{{ t("advancedDebug.cache.localStorage") }}</span>
+      <span class="badge badge-neutral">{{
+        formatBytes(localStorageSize)
+      }}</span>
     </div>
-  </SettingsCollapse>
+
+    <div class="flex items-center justify-between">
+      <span class="text-sm">{{ t("advancedDebug.cache.cacheStorage") }}</span>
+      <span class="badge badge-neutral">{{
+        formatBytes(cacheStorageSize)
+      }}</span>
+    </div>
+
+    <div
+      class="flex items-center justify-between pt-2 border-t border-base-300"
+    >
+      <span class="text-sm font-semibold">{{
+        t("advancedDebug.cache.total")
+      }}</span>
+      <span class="badge badge-primary">{{
+        formatBytes(localStorageSize + cacheStorageSize)
+      }}</span>
+    </div>
+
+    <button
+      class="btn btn-error btn-sm w-full"
+      :disabled="isClearing"
+      @click="handleClearAllCaches"
+    >
+      <Icon
+        :name="isClearing ? 'loading' : 'trash'"
+        :size="16"
+        :class="{ 'animate-spin': isClearing }"
+      />
+      <span>{{ t("advancedDebug.cache.clearAll") }}</span>
+    </button>
+
+    <p class="text-xs text-base-content/70">
+      {{ t("advancedDebug.cache.note") }}
+    </p>
+  </div>
 </template>

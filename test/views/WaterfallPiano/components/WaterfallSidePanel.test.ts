@@ -2,10 +2,21 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { createPinia } from "pinia";
+import { createMemoryHistory, createRouter } from "vue-router";
 import WaterfallSidePanel from "@/views/WaterfallPiano/components/WaterfallSidePanel.vue";
 import WaterfallLibraryContent from "@/views/WaterfallPiano/components/WaterfallLibraryContent.vue";
 import i18n from "@/locales/i18n";
 let wrapper: VueWrapper | null = null;
+function createTestRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: "/", component: { template: "<div />" } },
+      { path: "/:pathMatch(.*)*", component: { template: "<div />" } },
+    ],
+  });
+}
+
 function mountPanel(props: Record<string, unknown> = {}) {
   wrapper = mount(WaterfallSidePanel, {
     props: {
@@ -19,7 +30,7 @@ function mountPanel(props: Record<string, unknown> = {}) {
       loop: false,
       ...props,
     },
-    global: { plugins: [createPinia(), i18n] },
+    global: { plugins: [createPinia(), i18n, createTestRouter()] },
   });
   return wrapper;
 }
@@ -55,10 +66,14 @@ describe("WaterfallSidePanel 结构与页签", () => {
     expect(panelDisplay("waterfall-panel-library")).not.toBe("none");
     expect(panelDisplay("waterfall-panel-settings")).toBe("none");
   });
-  it("tab=settings：设置可见、资料隐藏", () => {
+  it("tab=settings：设置可见、资料隐藏，设置区提供完整设置深链", () => {
     mountPanel({ tab: "settings" });
     expect(panelDisplay("waterfall-panel-library")).toBe("none");
     expect(panelDisplay("waterfall-panel-settings")).not.toBe("none");
+    const link = document.querySelector(
+      '#waterfall-panel-settings a[href="/settings/waterfall-piano"]',
+    );
+    expect(link).toBeTruthy();
   });
   it("点击页签 emit update:tab，当前页签标记 aria-selected", async () => {
     const w = mountPanel({ tab: "library" });

@@ -103,4 +103,12 @@ describe("ChordQuiz 单和弦专项练习", () => {
     expect(wrapper.findComponent(QuizSessionPanel).exists()).toBe(false);
     expect(wrapper.findComponent(QuizOverview).exists()).toBe(true);
   });
+
+  it("提供练习设置深链入口，指向 /settings/quiz", async () => {
+    const { wrapper } = await setup("/chord-quiz");
+    const link = wrapper.find('[data-testid="quiz-settings-link"]');
+    expect(link.exists()).toBe(true);
+    expect(link.attributes("href")).toBe("/settings/quiz");
+    expect(link.text()).toContain(zh.settings.quiz);
+  });
 });

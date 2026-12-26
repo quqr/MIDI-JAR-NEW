@@ -69,7 +69,8 @@
     "connected": "Connected",
     "disconnected": "Disconnected",
     "back": "Back",
-    "retry": "Retry"
+    "retry": "Retry",
+    "delete": "Delete"
   },
   "nav": {
     "home": "Home",
@@ -763,9 +764,71 @@
     "resetCurrentConfirmMessage": "Are you sure you want to reset {section} settings to defaults?",
     "resetAllConfirmMessage": "Are you sure you want to reset ALL settings to defaults? This cannot be undone.",
     "groups": {
-      "general": "General",
-      "display": "Display",
-      "advanced": "Advanced"
+      "appearance": "Appearance & Interaction",
+      "score": "Score & Chords",
+      "sound": "Sound & Devices",
+      "practice": "Practice & Data"
+    },
+    "score": "Score Display",
+    "sound": "Sound Source",
+    "midiInput": "MIDI Input",
+    "quiz": "Practice Settings",
+    "data": "Backup & Cache",
+    "openFullSettings": "Open full settings",
+    "movedToSettings": "These settings are now managed on the Settings page",
+    "pageDescriptions": {
+      "cursor": "Customize mouse cursor appearance, hover feedback, and animation",
+      "magic": "Pointer effects for cards and panels on the home page",
+      "piano": "Piano keyboard range, labels, colors, and appearance",
+      "waterfall": "Waterfall piano particles, aura, background, fluid, and keyboard appearance",
+      "notation": "Key signature, clef, display options, layout, and style for notation",
+      "score": "Playback display and appearance for Score Scroll and 3D Score",
+      "chords": "Manage chord display modules and their display options",
+      "chordDictionary": "Browse mode, disabled chords, and preferred notation for the chord dictionary",
+      "sound": "Choose the tone source and manage local VST plugins and scan folders",
+      "routing": "Configure MIDI routing from inputs to internal or output devices",
+      "midiInput": "Filter global MIDI input by device and channel",
+      "quiz": "Configure practice mode, difficulty, and answering options for Chord Quiz",
+      "debug": "Inspect MIDI and runtime logs in real time",
+      "data": "Export or import settings backups and manage local caches"
+    },
+    "soundSettings": {
+      "sectionSource": "Sound Source",
+      "toneSource": "Sound Source",
+      "toneSourceHint": "Choose how the keyboard and playback produce sound (the built-in piano samples work offline)",
+      "sectionVst": "VST Plugins",
+      "vstPlugin": "VST Plugins & Scan Folders",
+      "vstPluginHint": "Manage local VST3 plugins, scan folders, and rescans (desktop only)"
+    },
+    "midiInputSettings": {
+      "title": "MIDI Input Filter",
+      "filterLabel": "Device & Channel",
+      "filterHint": "Only MIDI input from the selected device and channel is processed; messages from other devices are ignored.",
+      "deviceLabel": "Input Device",
+      "channelLabel": "MIDI Channel",
+      "allDevices": "All Devices",
+      "allChannels": "All Channels",
+      "channelOption": "Channel {n}",
+      "refreshDevices": "Refresh Devices"
+    },
+    "quizSettings": {
+      "sectionPractice": "Questions",
+      "sectionDisplay": "Answer & Display",
+      "mode": "Practice Mode",
+      "difficulty": "Difficulty",
+      "difficultyHint": "Higher difficulty uses more complex chords and stricter speed thresholds",
+      "notesDisplay": "Notes Prompt",
+      "questionCount": "Questions",
+      "questionCountUnlimited": "Unlimited",
+      "progressionStyle": "Progression Style",
+      "progressionStyleHint": "Only applies when practice mode is Progression",
+      "includeLongProgressions": "Include 12-bar Progressions",
+      "includeLongProgressionsHint": "Add longer chord progressions to the draw pool",
+      "keyboardRange": "Keyboard Range",
+      "showPiano": "Show Piano Keyboard",
+      "showPianoHint": "When off, answer with the 12 pitch-class buttons",
+      "showIntervals": "Show Intervals Live",
+      "showIntervalsHint": "Display semitone intervals relative to the current chord root"
     },
     "magicSettings": {
       "title": "Interface Effects",
@@ -914,9 +977,18 @@
       "key": "Key",
       "flat": "flat - ♭",
       "sharp": "sharp - ♯",
+      "accidentalsOptions": {
+        "sharp": "sharp - ♯",
+        "flat": "flat - ♭"
+      },
       "bassTreble": "Bass 𝄢 + Treble 𝄞",
       "bass": "Bass 𝄢",
       "treble": "Treble  𝄞",
+      "staffClefOptions": {
+        "both": "Bass 𝄢 + Treble 𝄞",
+        "bass": "Bass 𝄢",
+        "treble": "Treble  𝄞"
+      },
       "displayOptions": "Display Options",
       "showClef": "Show Clef",
       "showClefHint": "Display clef symbol at the beginning of the staff",
@@ -1020,6 +1092,7 @@
       }
     },
     "chordDisplaySettings": {
+      "moduleNotFound": "This chord display module does not exist or has been removed.",
       "chords": "Chords",
       "displayChord": "Display Chord",
       "displayChordHint": "The current chord will be displayed if detected",
@@ -1409,6 +1482,7 @@
     "recenter": "Recenter to playhead",
     "viewHint": "MMB drag to orbit · Shift+MMB / right-drag to pan · scroll to zoom",
     "settings": {
+      "title": "3D Score",
       "background": "Background color"
     }
   },

@@ -41,7 +41,11 @@ async function setup(initialPath: string) {
           { path: "waterfall-piano", component: EmptyPage },
           { path: "piano", component: EmptyPage },
           { path: "debug", component: EmptyPage },
-          { path: "advanced-debug", component: EmptyPage },
+          { path: "score", component: EmptyPage },
+          { path: "sound", component: EmptyPage },
+          { path: "midi-input", component: EmptyPage },
+          { path: "quiz", component: EmptyPage },
+          { path: "data", component: EmptyPage },
         ],
       },
     ],
@@ -169,8 +173,8 @@ describe("SettingsLayout 搜索与 reset scope", () => {
     expect(settingsStore.settings.chordDisplay).toHaveLength(1);
   });
 
-  it("高级调试页不提供重置，瀑布流页使用独立 store 作用域", async () => {
-    const { router, wrapper: w } = await setup("/settings/advanced-debug");
+  it("备份与缓存页不提供重置，瀑布流页使用独立 store 作用域", async () => {
+    const { router, wrapper: w } = await setup("/settings/data");
     const btn = resetButton(w)!;
     expect(btn.attributes("disabled")).toBeDefined();
     expect(btn.attributes("title")).toBe("当前页面不支持重置");

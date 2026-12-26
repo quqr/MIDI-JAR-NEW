@@ -1,4 +1,14 @@
-import type { SettingsGroupSchema } from "@/components/Settings/schema";
+import type {
+  SettingsFieldSchema,
+  SettingsGroupSchema,
+} from "@/components/Settings/schema";
+import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
+import { labelBaseKey } from "@/components/Settings/schema";
+import {
+  notationFieldSchemas,
+  notationGroupTitleKeys,
+} from "@/components/Notation/settingsSchema";
+import type { NotationGroupKey } from "@/components/Notation/settingsSchema";
 export const moduleGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.chordDisplaySettings.chords",
@@ -80,3 +90,52 @@ export const moduleGroups: readonly SettingsGroupSchema[] = [
     ],
   },
 ];
+
+function notationFields(group: NotationGroupKey): SettingsFieldSchema[] {
+  return notationFieldSchemas[group].map((field) => {
+    const base = labelBaseKey(field);
+    return {
+      ...field,
+      path: `notation.${group}.${field.key}`,
+      labelI18nKey: `settings.notationSettings.${base}`,
+      descriptionI18nKey: `settings.notationSettings.${base}Hint`,
+    };
+  });
+}
+
+/**
+ * 单个和弦显示模块的设置页 schema。
+ * 模块字段路径为 `chordDisplay.<index>.<field>`，由统一设置服务按数组下标读写；
+ * 末尾继续复用全局记谱布局/样式字段（与旧页面保持一致）。
+ */
+export function buildChordDisplayModuleSchema(
+  moduleIndex: number,
+  moduleId = String(moduleIndex),
+): SettingsPageSchema {
+  return {
+    id: `chords-${moduleId}`,
+    sections: [
+      ...moduleGroups.map((group, index) => ({
+        id: group.titleKey.split(".").pop() ?? `group-${index}`,
+        titleKey: group.titleKey,
+        icon: group.icon,
+        fields: group.fields.map((field) => ({
+          ...field,
+          path: `chordDisplay.${moduleIndex}.${field.key}`,
+        })),
+      })),
+      {
+        id: "notation-layout",
+        titleKey: `settings.notationSettings.${notationGroupTitleKeys.layout}`,
+        icon: "layout",
+        fields: notationFields("layout"),
+      },
+      {
+        id: "notation-style",
+        titleKey: `settings.notationSettings.${notationGroupTitleKeys.style}`,
+        icon: "palette",
+        fields: notationFields("style"),
+      },
+    ],
+  };
+}

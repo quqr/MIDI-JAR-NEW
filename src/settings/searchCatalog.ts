@@ -13,10 +13,15 @@ import {
 } from "@/components/Notation/settingsSchema";
 import type { NotationGroupKey } from "@/components/Notation/settingsSchema";
 import { LAYERS } from "@/views/WaterfallPiano/settingsSchema";
+import { soundPageSchema } from "@/views/Settings/SoundSettings/schema";
+import { scorePageSchema } from "@/views/Settings/ScoreSettings/schema";
+import { quizPageSchema } from "@/views/Settings/QuizSettings/schema";
+import { midiInputPageSchema } from "@/views/Settings/MidiInputSettings/schema";
 import type { SettingsPageDefinition, SettingsPageId } from "./types";
 import {
   customEntry,
   entriesFromGroups,
+  entriesFromPageSchema,
   fieldEntry,
   type SettingsSearchEntry,
 } from "./search";
@@ -81,11 +86,6 @@ function generalEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
       sectionLabelKey: `${prefix}.language`,
       descriptionKey: `${prefix}.themeHint`,
       keywords: ["外观", "深色", "浅色"],
-    }),
-    customEntry(pageTo, pageLabelKey, "toneSource", `${prefix}.toneSource`, {
-      sectionLabelKey: `${prefix}.language`,
-      descriptionKey: `${prefix}.toneSourceHint`,
-      keywords: ["钢琴", "采样", "VST", "声音", "音源"],
     }),
   ];
 }
@@ -177,9 +177,56 @@ function chordDisplayEntries(
   );
 }
 
-function advancedDebugEntries(
-  page: SettingsPageDefinition,
-): SettingsSearchEntry[] {
+function soundEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
+  return entriesFromPageSchema(
+    {
+      pageTo: page.path,
+      pageLabelKey: page.labelKey,
+      prefix: "settings.soundSettings",
+      keywords: {
+        toneSource: ["钢琴", "采样", "VST", "声音", "音源"],
+        vstPlugin: ["VST", "插件", "扫描目录"],
+      },
+    },
+    soundPageSchema,
+  );
+}
+
+function scoreEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
+  return entriesFromPageSchema(
+    {
+      pageTo: page.path,
+      pageLabelKey: page.labelKey,
+      prefix: "settings.scoreSettings",
+    },
+    scorePageSchema,
+  );
+}
+
+function quizEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
+  return entriesFromPageSchema(
+    {
+      pageTo: page.path,
+      pageLabelKey: page.labelKey,
+      prefix: "settings.quizSettings",
+    },
+    quizPageSchema,
+  );
+}
+
+function midiInputEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
+  return entriesFromPageSchema(
+    {
+      pageTo: page.path,
+      pageLabelKey: page.labelKey,
+      prefix: "settings.midiInputSettings",
+      keywords: { filter: ["MIDI", "设备", "通道", "过滤"] },
+    },
+    midiInputPageSchema,
+  );
+}
+
+function dataEntries(page: SettingsPageDefinition): SettingsSearchEntry[] {
   const pageTo = page.path;
   const pageLabelKey = page.labelKey;
   return [
@@ -242,5 +289,9 @@ export const SETTINGS_SEARCH_CATALOG: Partial<
   chords: chordDisplayEntries,
   "waterfall-piano": waterfallEntries,
   piano: pianoEntries,
-  "advanced-debug": advancedDebugEntries,
+  sound: soundEntries,
+  score: scoreEntries,
+  quiz: quizEntries,
+  "midi-input": midiInputEntries,
+  data: dataEntries,
 };

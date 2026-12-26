@@ -3,6 +3,7 @@ import type {
   SettingsGroupSchema,
 } from "@/components/Settings/schema";
 import { labelBaseKey } from "@/components/Settings/schema";
+import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
 
 /**
  * 设置搜索条目与匹配算法（与 UI 页面解耦）。
@@ -53,14 +54,34 @@ export function fieldEntry(
     pageLabelKey: options.pageLabelKey,
     fieldKey: field.key,
     sectionLabelKey: options.sectionLabelKey,
-    labelKey: `${options.prefix}.${base}`,
+    labelKey: field.labelI18nKey ?? `${options.prefix}.${base}`,
     labelPrefixKey: field.labelPrefixKey
       ? `${options.prefix}.${field.labelPrefixKey}`
       : undefined,
-    descriptionKey: `${options.prefix}.${field.descriptionKey ?? `${base}Hint`}`,
+    descriptionKey:
+      field.descriptionI18nKey ??
+      `${options.prefix}.${field.descriptionKey ?? `${base}Hint`}`,
     keywords: options.keywords?.[field.key],
     rawKeys: [field.key, base],
   };
+}
+
+/** 从 schema 驱动设置页生成字段级搜索条目 */
+export function entriesFromPageSchema(
+  options: Omit<FieldEntryOptions, "sectionLabelKey">,
+  schema: SettingsPageSchema,
+): SettingsSearchEntry[] {
+  const entries: SettingsSearchEntry[] = [];
+  for (const section of schema.sections) {
+    for (const field of section.fields) {
+      const entry = fieldEntry(
+        { ...options, sectionLabelKey: section.titleKey },
+        field,
+      );
+      if (entry) entries.push(entry);
+    }
+  }
+  return entries;
 }
 
 export function entriesFromGroups(

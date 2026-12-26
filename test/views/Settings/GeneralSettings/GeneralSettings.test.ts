@@ -1,22 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { nextTick } from "vue";
 import i18n from "@/locales/i18n";
 import GeneralSettings from "@/views/Settings/GeneralSettings/GeneralSettings.vue";
-import { useVstStore } from "@/stores/vst";
-
-const mocks = vi.hoisted(() => ({
-  inTauri: false,
-}));
-
-vi.mock("@/utils/tauri", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/utils/tauri")>();
-  return {
-    ...actual,
-    isTauri: () => mocks.inTauri,
-  };
-});
+import { useThemeStore } from "@/stores/theme";
 
 let wrapper: VueWrapper | null = null;
 
@@ -29,16 +17,12 @@ function mountGeneral() {
       stubs: { ThemePicker: true },
     },
   });
-  return { wrapper, store: useVstStore() };
-}
-
-function toneSourceSelect(w: VueWrapper) {
-  return w.find('[data-setting-field="toneSource"] select');
+  return { wrapper };
 }
 
 beforeEach(() => {
   localStorage.clear();
-  mocks.inTauri = false;
+  i18n.global.locale.value = "zh";
 });
 
 afterEach(() => {
@@ -46,42 +30,16 @@ afterEach(() => {
   wrapper = null;
 });
 
-describe("通用设置 · 音源字段", () => {
-  it("Web 端只提供钢琴采样与无音源", () => {
-    const { wrapper: w } = mountGeneral();
-    const options = toneSourceSelect(w).findAll("option");
-    expect(options.map((o) => o.attributes("value"))).toEqual([
-      "piano",
-      "none",
-    ]);
-    expect(options.map((o) => o.text())).toEqual(
-      expect.arrayContaining([
-        i18n.global.t("vst.sourcePiano"),
-        i18n.global.t("vst.sourceNone"),
-      ]),
-    );
-  });
-
-  it("桌面端提供钢琴采样、VST 与无音源，并改写共享音源状态", async () => {
-    mocks.inTauri = true;
-    const { wrapper: w, store } = mountGeneral();
-    const options = toneSourceSelect(w).findAll("option");
-    expect(options.map((o) => o.attributes("value"))).toEqual([
-      "piano",
-      "vst",
-      "none",
-    ]);
-    expect(store.toneSource).toBe("piano");
-    await toneSourceSelect(w).setValue("none");
-    await nextTick();
-    expect(store.toneSource).toBe("none");
-  });
-});
-
 describe("通用设置 · schema 渲染与字段重置", () => {
+  it("音源字段已移至音源页，通用页不再渲染 toneSource", () => {
+    const { wrapper: w } = mountGeneral();
+    expect(w.find('[data-setting-field="toneSource"]').exists()).toBe(false);
+    expect(w.find('[data-setting-field="language"]').exists()).toBe(true);
+    expect(w.find('[data-setting-field="showFps"]').exists()).toBe(true);
+  });
+
   it("主题选择器通过控件注册表渲染，偏离默认主题时可单项重置", async () => {
     const { wrapper: w } = mountGeneral();
-    const { useThemeStore } = await import("@/stores/theme");
     const theme = useThemeStore();
     expect(theme.currentTheme).toBe("light");
     expect(w.find('[data-setting-field="theme"]').exists()).toBe(true);

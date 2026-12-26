@@ -4,6 +4,10 @@ import {
   InternalMidiMessages,
   MidiMessageEvent,
 } from "@/midi/MidiMessageManager";
+import {
+  matchesMidiInputFilter,
+  useMidiInputFilterStore,
+} from "@/stores/midiInputFilter";
 export type MidiMessageEntry = {
   message: number[];
   timestamp: number;
@@ -54,11 +58,24 @@ export const useMidiMessagesStore = defineStore("midiMessages", () => {
     }
     return manager;
   }
+  function passesInputFilter(message: number[], device: string): boolean {
+    try {
+      return matchesMidiInputFilter(
+        useMidiInputFilterStore().filter,
+        message,
+        device,
+      );
+    } catch {
+      // 没有活动 Pinia（如独立单元测试）时不做过滤
+      return true;
+    }
+  }
   async function subscribeToNamespace(
     namespace: string,
     onMessage: (message: number[], timestamp: number, device: string) => void,
   ): Promise<void> {
     const listener = (ev: MidiMessageEvent) => {
+      if (!passesInputFilter(ev.message, ev.device)) return;
       addMessage(ev.message, ev.timestamp, ev.device, namespace);
       onMessage(ev.message, ev.timestamp, ev.device);
     };

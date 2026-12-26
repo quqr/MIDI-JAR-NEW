@@ -140,9 +140,10 @@ const route = useRoute();
 const uid = useId();
 const searchInput = ref<HTMLInputElement | null>(null);
 const collapsed = reactive<Record<SettingsGroupId, boolean>>({
-  general: false,
-  display: false,
-  advanced: false,
+  appearance: false,
+  score: false,
+  sound: false,
+  practice: false,
 });
 const trimmedQuery = computed(() => props.query.trim());
 const hasSearch = computed(() => trimmedQuery.value.length > 0);

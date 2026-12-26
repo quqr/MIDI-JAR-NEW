@@ -86,10 +86,10 @@ afterEach(() => {
 });
 
 describe("音源状态指示器", () => {
-  it("Web 端钢琴采样指向通用设置", () => {
+  it("Web 端钢琴采样指向音源设置", () => {
     const { wrapper: w } = mountIndicator();
     const link = w.find("a");
-    expect(link.attributes("data-to")).toBe("/settings/general");
+    expect(link.attributes("data-to")).toBe("/settings/sound");
     expect(link.text()).toBe(i18n.global.t("vst.indicatorPiano"));
     expect(link.classes()).toContain("badge-ghost");
   });

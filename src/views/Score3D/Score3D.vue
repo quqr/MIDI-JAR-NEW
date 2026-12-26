@@ -77,6 +77,14 @@
         >
           <Icon name="reset" :size="16" />
         </button>
+        <RouterLink
+          to="/settings/score"
+          class="btn btn-square btn-sm"
+          :title="$t('settings.openFullSettings')"
+          :aria-label="$t('settings.openFullSettings')"
+        >
+          <Icon name="cog" :size="16" />
+        </RouterLink>
         <input
           type="range"
           class="range range-primary range-xs flex-1"
@@ -104,6 +112,7 @@
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
+import { RouterLink } from "vue-router";
 import { Icon } from "@/components/Icon";
 import { useScore3dEngine } from "./composables/useScore3dEngine";
 import Score3dCanvas from "./components/Score3dCanvas.vue";

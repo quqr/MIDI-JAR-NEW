@@ -14,6 +14,8 @@ export type SettingsFieldValue = boolean | number | string | null;
 export type SettingsFieldOption = {
   value: string | number;
   label: string;
+  /** 可选：以 i18n key 提供标签，渲染时按当前语言解析 */
+  labelKey?: string;
   hint?: string;
 };
 export type SettingsFieldModel = Record<string, unknown>;
@@ -29,8 +31,12 @@ export type SettingsFieldSchema = {
   /** 不显示字段标签（由区块标题承担标签） */
   hideLabel?: boolean;
   labelKey?: string;
+  /** 完整 i18n key（混合前缀页面使用），优先于 i18nPrefix + labelKey */
+  labelI18nKey?: string;
   labelPrefixKey?: string;
   descriptionKey?: string;
+  /** 完整说明 i18n key，优先于 i18nPrefix + descriptionKey */
+  descriptionI18nKey?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -41,6 +47,10 @@ export type SettingsFieldSchema = {
   options?: SettingsFieldOption[];
   optionsKey?: string;
   dualToKey?: string;
+  /** dualRange 第二个值对应的统一设置服务路径 */
+  dualToPath?: string;
+  /** select 选项值类型（number 时把字符串值转为数字，无法转换时保持原值） */
+  valueType?: "string" | "number";
   sourceKey?: string;
   visibleWhen?: (model: SettingsFieldModel) => boolean;
   disabledWhen?: (model: SettingsFieldModel) => boolean;

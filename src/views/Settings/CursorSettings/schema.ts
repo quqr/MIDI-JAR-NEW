@@ -1,4 +1,5 @@
 import type { SettingsGroupSchema } from "@/components/Settings/schema";
+import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
 export const cursorGroups: readonly SettingsGroupSchema[] = [
   {
     titleKey: "settings.cursorSettings.general",
@@ -75,3 +76,17 @@ export const cursorGroups: readonly SettingsGroupSchema[] = [
     ],
   },
 ];
+
+/** 设置页 schema：由 cursorGroups 派生，字段通过统一设置服务读写 */
+export const cursorPageSchema: SettingsPageSchema = {
+  id: "cursor",
+  sections: cursorGroups.map((group, index) => ({
+    id: group.titleKey.split(".").pop() ?? `group-${index}`,
+    titleKey: group.titleKey,
+    icon: group.icon,
+    fields: group.fields.map((field) => ({
+      ...field,
+      path: `cursor.${field.key}`,
+    })),
+  })),
+};

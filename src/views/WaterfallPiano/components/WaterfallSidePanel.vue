@@ -74,7 +74,18 @@
           class="flex-1 min-h-0 overflow-y-auto p-4"
           role="tabpanel"
         >
-          <WaterfallSettingsContent />
+          <div class="flex flex-col items-center gap-3 py-8 text-center">
+            <p class="text-sm text-base-content/70">
+              {{ t("settings.movedToSettings") }}
+            </p>
+            <RouterLink
+              to="/settings/waterfall-piano"
+              class="btn btn-primary btn-sm"
+              @click="close"
+            >
+              {{ t("settings.openFullSettings") }}
+            </RouterLink>
+          </div>
         </div>
       </aside>
     </transition>
@@ -83,9 +94,9 @@
 <script setup lang="ts">
 import { watch, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink } from "vue-router";
 import Icon from "@/components/Icon/Icon.vue";
 import WaterfallLibraryContent from "./WaterfallLibraryContent.vue";
-import WaterfallSettingsContent from "./WaterfallSettingsContent.vue";
 import VideoExportPanel from "./VideoExportPanel.vue";
 import type { WaterfallPanelTab } from "../composables/useWaterfallUi";
 import type { MidiTrackInfo } from "../types";

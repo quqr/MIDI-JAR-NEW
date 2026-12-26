@@ -33,7 +33,11 @@ async function setup(initialPath: string, attach = false) {
       { path: "/settings/waterfall-piano", component: EmptyPage },
       { path: "/settings/piano", component: EmptyPage },
       { path: "/settings/debug", component: EmptyPage },
-      { path: "/settings/advanced-debug", component: EmptyPage },
+      { path: "/settings/score", component: EmptyPage },
+      { path: "/settings/sound", component: EmptyPage },
+      { path: "/settings/midi-input", component: EmptyPage },
+      { path: "/settings/quiz", component: EmptyPage },
+      { path: "/settings/data", component: EmptyPage },
     ],
   });
   await router.push(initialPath);
@@ -85,7 +89,12 @@ describe("SettingsLayout 新外壳", () => {
     expect(reset.attributes("aria-label")).toBe("重置「通用」");
     expect(reset.attributes("disabled")).toBeUndefined();
     const groups = w.findAll('[data-testid="settings-group-toggle"]');
-    expect(groups.map((g) => g.text())).toEqual(["通用", "显示", "高级"]);
+    expect(groups.map((g) => g.text())).toEqual([
+      "外观与交互",
+      "乐谱与和弦",
+      "声音与设备",
+      "练习与数据",
+    ]);
     expect(groups.every((g) => g.attributes("aria-expanded") === "true")).toBe(
       true,
     );

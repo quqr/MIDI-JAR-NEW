@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useChordQuiz } from "@/composables/useChordQuiz";
 import { useVstStore } from "@/stores/vst";
 import ChordName from "@/components/ChordName/ChordName.vue";
+import Icon from "@/components/Icon/Icon.vue";
 import type {
   KeyboardRange,
   NotesDisplay,
@@ -195,6 +196,15 @@ function restart(sameQuestions: boolean): void {
             {{ $t("quiz.subtitle") }}
           </p>
         </div>
+        <RouterLink
+          to="/settings/quiz"
+          class="btn btn-ghost btn-xs ml-auto gap-1"
+          :title="$t('settings.openFullSettings')"
+          data-testid="quiz-settings-link"
+        >
+          <Icon name="cog" :size="14" aria-hidden="true" />
+          <span>{{ $t("settings.quiz") }}</span>
+        </RouterLink>
       </header>
 
       <section

@@ -1,6 +1,7 @@
 <template>
-  <WaterfallSettingsContent show-advanced />
+  <SettingsPage :schema="waterfallPageSchema" i18n-prefix="WaterfallPiano" />
 </template>
 <script setup lang="ts">
-import WaterfallSettingsContent from "./components/WaterfallSettingsContent.vue";
+import { SettingsPage } from "@/components/Settings";
+import { waterfallPageSchema } from "./pageSchema";
 </script>

@@ -16,6 +16,7 @@ export const SETTINGS_DOMAIN_IDS = [
   "theme",
   "toneSource",
   "vst",
+  "midiInput",
   "waterfall",
   "quiz",
   "scoreScroll",
@@ -96,6 +97,12 @@ export const SETTINGS_DOMAINS: readonly SettingsDomainDefinition[] = [
     storageKeys: ["midi-jar-vst-state"],
     owner: "vst",
     description: "VST 插件路径与扫描目录",
+  },
+  {
+    id: "midiInput",
+    storageKeys: ["midi-jar-midi-input"],
+    owner: "midiInput",
+    description: "MIDI 输入设备与通道过滤",
   },
   {
     id: "waterfall",

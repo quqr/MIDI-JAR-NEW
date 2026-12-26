@@ -4,6 +4,8 @@ import { defaultSettings } from "@/types";
 import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
 import { useVstStore } from "@/stores/vst";
+import { useMidiInputFilterStore } from "@/stores/midiInputFilter";
+import type { MidiInputFilter } from "@/stores/midiInputFilter";
 import { useQuizSettingsStore } from "@/stores/quizSettings";
 import { useSatbRuleProfileStore } from "@/stores/satbRuleProfile";
 import {
@@ -88,6 +90,17 @@ function writePath(
   setValueByPath(root, subPath, cloneValue(value));
 }
 
+function defaultSliceValue(
+  id: SettingsSliceDomainId,
+  subPath: string,
+): unknown {
+  if (id === "chordDisplay") {
+    const match = /^\d+\.(.+)$/.exec(subPath);
+    if (match) return readPath(defaultSettings.chordDisplay[0], match[1]);
+  }
+  return readPath(defaultSettings[id] as unknown, subPath);
+}
+
 function createSettingsSliceAdapter(
   id: SettingsSliceDomainId,
 ): SettingsDomainAdapter {
@@ -95,7 +108,8 @@ function createSettingsSliceAdapter(
     id,
     getValue(subPath) {
       const slice = useSettingsStore().settings[id] as unknown;
-      return readPath(slice, subPath);
+      const value = readPath(slice, subPath);
+      return value === undefined ? defaultSliceValue(id, subPath) : value;
     },
     setValue(subPath, value) {
       const store = useSettingsStore();
@@ -103,8 +117,7 @@ function createSettingsSliceAdapter(
       store.updateSetting(path, cloneValue(value));
     },
     getDefault(subPath) {
-      const base = defaultSettings[id] as unknown;
-      return readPath(base, subPath);
+      return defaultSliceValue(id, subPath);
     },
     reset() {
       void useSettingsStore().resetSetting(id);
@@ -308,6 +321,42 @@ function createVstAdapter(): SettingsDomainAdapter {
   };
 }
 
+function createMidiInputAdapter(): SettingsDomainAdapter {
+  const defaults: MidiInputFilter = { device: "all", channel: "all" };
+  return {
+    id: "midiInput",
+    getValue(subPath) {
+      return readPath(useMidiInputFilterStore().filter, subPath);
+    },
+    setValue(subPath, value) {
+      const store = useMidiInputFilterStore();
+      if (!subPath) {
+        const patch = (value ?? {}) as Partial<MidiInputFilter>;
+        store.setDevice(
+          typeof patch.device === "string" ? patch.device : "all",
+        );
+        store.setChannel(patch.channel ?? "all");
+        return;
+      }
+      if (subPath === "device") {
+        store.setDevice(String(value ?? "all"));
+        return;
+      }
+      if (subPath === "channel") {
+        store.setChannel((value ?? "all") as MidiInputFilter["channel"]);
+        return;
+      }
+      throw new Error(`设置领域 "midiInput" 不支持字段: ${subPath}`);
+    },
+    getDefault(subPath) {
+      return readPath(defaults, subPath);
+    },
+    reset() {
+      useMidiInputFilterStore().reset();
+    },
+  };
+}
+
 function createScore3dAdapter(): SettingsDomainAdapter {
   const read = () => useScore3dStore().backgroundColor;
   return {
@@ -440,6 +489,7 @@ const adapters: Record<SettingsDomainId, SettingsDomainAdapter> = {
   },
   toneSource: createToneSourceAdapter(),
   vst: createVstAdapter(),
+  midiInput: createMidiInputAdapter(),
   waterfall: createWaterfallAdapter(),
   quiz: createQuizAdapter(),
   scoreScroll: createScoreScrollAdapter(),

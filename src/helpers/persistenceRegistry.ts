@@ -140,6 +140,16 @@ export const PERSISTENCE_REGISTRY: readonly PersistenceRegistryEntry[] = [
     description: "音源选择与发声开关",
   },
   {
+    key: "midi-jar-midi-input",
+    owner: "midiInput",
+    medium: "local",
+    envelope: "v-data",
+    version: 1,
+    backup: true,
+    cleanup: "managed",
+    description: "MIDI 输入设备与通道过滤",
+  },
+  {
     key: "midi-jar-satb-session",
     owner: "satbSession",
     medium: "local",

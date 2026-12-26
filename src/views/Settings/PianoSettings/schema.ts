@@ -2,6 +2,7 @@ import type {
   SettingsFieldOption,
   SettingsGroupSchema,
 } from "@/components/Settings/schema";
+import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
 export const noteOptions: SettingsFieldOption[] = (() => {
   const notes = [
     "C",
@@ -94,3 +95,18 @@ export const pianoGroups: readonly SettingsGroupSchema[] = [
   pianoColorsGroup,
   pianoAppearanceGroup,
 ];
+
+/** 设置页 schema：由 pianoGroups 派生，双滑块字段同时写入 from / to */
+export const pianoPageSchema: SettingsPageSchema = {
+  id: "piano",
+  sections: pianoGroups.map((group, index) => ({
+    id: group.titleKey.split(".").pop() ?? `group-${index}`,
+    titleKey: group.titleKey,
+    icon: group.icon,
+    fields: group.fields.map((field) => ({
+      ...field,
+      path: `piano.${field.key}`,
+      ...(field.dualToKey ? { dualToPath: `piano.${field.dualToKey}` } : {}),
+    })),
+  })),
+};

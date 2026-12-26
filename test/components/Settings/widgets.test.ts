@@ -61,12 +61,19 @@ describe("设置控件注册表", () => {
     ).toBeUndefined();
   });
 
-  it("内置控件注册包含 themePicker、toneSource 与 noteInput", () => {
+  it("内置控件注册包含主题、音源、谱面与数据面板控件", () => {
     registerBuiltinSettingsWidgets();
     expect(listSettingsWidgets().sort()).toEqual([
+      "backgroundImage",
+      "backupRestore",
+      "cacheManagement",
+      "chordAliasList",
+      "chordDisabledList",
+      "midiInputFilter",
       "noteInput",
       "themePicker",
       "toneSource",
+      "vstPlugin",
     ]);
     expect(
       resolveFieldWidget({

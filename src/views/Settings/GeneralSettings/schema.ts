@@ -3,8 +3,8 @@ import type { SettingsPageSchema } from "@/components/Settings/pageSchema";
 
 /**
  * 「通用」设置页 schema。
- * 语言/帧率走通用控件；主题与音源走控件注册表（widget）；
- * 每个字段通过统一设置服务路径（path）读写与重置。
+ * 语言/帧率走通用控件；主题走控件注册表（widget）；
+ * 音源已移至「声音与设备 → 音源」页面。每个字段通过统一设置服务路径读写与重置。
  */
 export const generalPageSchema: SettingsPageSchema = {
   id: "general",
@@ -48,22 +48,6 @@ export const generalPageSchema: SettingsPageSchema = {
           layout: "stack",
           hideLabel: true,
           descriptionKey: "themeHint",
-        },
-      ],
-    },
-    {
-      id: "toneSource",
-      titleKey: "settings.generalSettings.toneSource",
-      icon: "music",
-      fields: [
-        {
-          key: "toneSource",
-          path: "toneSource.toneSource",
-          control: "widget",
-          widget: "toneSource",
-          layout: "stack",
-          hideLabel: true,
-          descriptionKey: "toneSourceHint",
         },
       ],
     },

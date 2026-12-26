@@ -9,6 +9,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink } from "vue-router";
 import { useFilePicker } from "@/composables/useFilePicker";
 import { readCssVar } from "@/helpers/color";
 import VideoExportOverlay from "@/components/common/VideoExportOverlay.vue";
@@ -22,8 +23,6 @@ import {
 import ScoreViewport from "./components/ScoreViewport.vue";
 import SourcePanel from "./components/SourcePanel.vue";
 import TransportBar from "./components/TransportBar.vue";
-import ScoreDisplaySettings from "./components/ScoreDisplaySettings.vue";
-import ScoreAppearanceSettings from "./components/ScoreAppearanceSettings.vue";
 import VideoExportPanel from "./components/VideoExportPanel.vue";
 import { useVideoExport } from "./composables/useVideoExport";
 import {
@@ -267,27 +266,18 @@ watch(
           </div>
         </details>
 
-        <details open class="collapse collapse-arrow bg-base-200/40">
-          <summary
-            class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
+        <div
+          class="rounded-xl border border-base-content/10 bg-base-200/40 p-3 text-xs text-base-content/60"
+        >
+          <p class="mb-2">{{ t("settings.movedToSettings") }}</p>
+          <RouterLink
+            to="/settings/score"
+            class="btn btn-outline btn-sm w-full"
+            data-testid="score-settings-link"
           >
-            {{ t("scoreScroll.display.title") }}
-          </summary>
-          <div class="collapse-content px-0 pb-1">
-            <ScoreDisplaySettings />
-          </div>
-        </details>
-
-        <details open class="collapse collapse-arrow bg-base-200/40">
-          <summary
-            class="collapse-title min-h-0 py-2 text-sm font-bold text-base-content/80"
-          >
-            {{ t("scoreScroll.appearance.title") }}
-          </summary>
-          <div class="collapse-content px-0 pb-1">
-            <ScoreAppearanceSettings />
-          </div>
-        </details>
+            {{ t("settings.openFullSettings") }}
+          </RouterLink>
+        </div>
 
         <details open class="collapse collapse-arrow bg-base-200/40">
           <summary

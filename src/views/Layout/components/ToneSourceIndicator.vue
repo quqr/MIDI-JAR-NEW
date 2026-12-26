@@ -7,7 +7,7 @@ import { isMobilePlatform } from "@/utils/platform";
 import { isTauri } from "@/utils/tauri";
 const { t } = useI18n();
 const vstStore = useVstStore();
-const sourceLink = isTauri() ? "/vst" : "/settings/general";
+const sourceLink = isTauri() ? "/vst" : "/settings/sound";
 const label = computed(() => {
   switch (vstStore.toneSource) {
     case "vst":

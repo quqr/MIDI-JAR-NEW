@@ -74,20 +74,61 @@ describe("设置搜索索引", () => {
     const pageOnly = searchSettings("高级调试", translator);
     expect(
       pageOnly.some(
-        (entry) =>
-          entry.pageTo === "/settings/advanced-debug" && !entry.fieldKey,
+        (entry) => entry.pageTo === "/settings/data" && !entry.fieldKey,
       ),
     ).toBe(true);
     expect(searchSettings("不存在的设置项", translator)).toHaveLength(0);
   });
 
-  it("搜索“钢琴”定位到通用页的音源字段", () => {
-    const results = searchSettings("钢琴", translator);
+  it("搜索“钢琴”命中音源页，搜索“音源”定位到音源字段", () => {
+    const pageResults = searchSettings("钢琴", translator);
     expect(
-      results.some(
+      pageResults.some(
+        (entry) => entry.pageTo === "/settings/sound" && !entry.fieldKey,
+      ),
+    ).toBe(true);
+    const fieldResults = searchSettings("音源", translator);
+    expect(
+      fieldResults.some(
         (entry) =>
-          entry.pageTo === "/settings/general" &&
-          entry.fieldKey === "toneSource",
+          entry.pageTo === "/settings/sound" && entry.fieldKey === "toneSource",
+      ),
+    ).toBe(true);
+  });
+
+  it("新增页面字段可被搜索定位：谱面样式、练习设置、MIDI 输入、备份缓存", () => {
+    const score = searchSettings("扫描线位置", translator);
+    expect(
+      score.some(
+        (entry) =>
+          entry.pageTo === "/settings/score" &&
+          entry.fieldKey === "scanlinePosition",
+      ),
+    ).toBe(true);
+
+    const quiz = searchSettings("题数", translator);
+    expect(
+      quiz.some(
+        (entry) =>
+          entry.pageTo === "/settings/quiz" &&
+          entry.fieldKey === "questionCount",
+      ),
+    ).toBe(true);
+
+    const midi = searchSettings("MIDI 输入过滤", translator);
+    expect(
+      midi.some(
+        (entry) =>
+          entry.pageTo === "/settings/midi-input" &&
+          entry.fieldKey === "filter",
+      ),
+    ).toBe(true);
+
+    const backup = searchSettings("备份", translator);
+    expect(
+      backup.some(
+        (entry) =>
+          entry.pageTo === "/settings/data" && entry.fieldKey === "backup",
       ),
     ).toBe(true);
   });

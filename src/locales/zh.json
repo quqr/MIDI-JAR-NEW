@@ -69,7 +69,8 @@
     "connected": "已连接",
     "disconnected": "未连接",
     "back": "返回",
-    "retry": "重试"
+    "retry": "重试",
+    "delete": "删除"
   },
   "nav": {
     "home": "首页",
@@ -763,9 +764,71 @@
     "resetCurrentConfirmMessage": "确定要将「{section}」设置恢复为默认值吗？",
     "resetAllConfirmMessage": "确定要将所有设置恢复为默认值吗？此操作不可撤销。",
     "groups": {
-      "general": "通用",
-      "display": "显示",
-      "advanced": "高级"
+      "appearance": "外观与交互",
+      "score": "乐谱与和弦",
+      "sound": "声音与设备",
+      "practice": "练习与数据"
+    },
+    "score": "谱面样式",
+    "sound": "音源",
+    "midiInput": "MIDI 输入",
+    "quiz": "练习设置",
+    "data": "备份与缓存",
+    "openFullSettings": "打开完整设置",
+    "movedToSettings": "相关设置已移至设置页统一管理",
+    "pageDescriptions": {
+      "cursor": "自定义鼠标光标的外观、悬停反馈与动画",
+      "magic": "首页卡片与面板的鼠标交互特效",
+      "piano": "钢琴键盘的音域、标注、配色与外观",
+      "waterfall": "瀑布流钢琴的粒子、光晕、背景、流体与键盘外观",
+      "notation": "乐谱的调号、谱号、显示选项与布局样式",
+      "score": "乐谱滚动与三维乐谱的播放显示和外观",
+      "chords": "管理和弦显示模块及其显示选项",
+      "chordDictionary": "和弦词典的浏览方式、禁用和弦与首选记法",
+      "sound": "选择发声音源，并管理本机 VST 插件与扫描目录",
+      "routing": "配置 MIDI 输入设备到内部或输出设备的路由",
+      "midiInput": "按设备与通道筛选全局 MIDI 输入",
+      "quiz": "配置和弦练习的出题模式、难度与作答方式",
+      "debug": "实时查看 MIDI 与运行日志",
+      "data": "导出或导入设置备份，并管理本地缓存"
+    },
+    "soundSettings": {
+      "sectionSource": "音源",
+      "toneSource": "音源",
+      "toneSourceHint": "选择键盘与播放使用的发声方式（内置钢琴采样可离线使用）",
+      "sectionVst": "VST 插件",
+      "vstPlugin": "VST 插件与扫描目录",
+      "vstPluginHint": "管理本机 VST3 插件、扫描目录与重扫（仅桌面端可用）"
+    },
+    "midiInputSettings": {
+      "title": "MIDI 输入过滤",
+      "filterLabel": "设备与通道",
+      "filterHint": "只处理所选设备与通道的 MIDI 输入；其他设备的按键与控制器消息会被忽略。",
+      "deviceLabel": "输入设备",
+      "channelLabel": "MIDI 通道",
+      "allDevices": "全部设备",
+      "allChannels": "全部通道",
+      "channelOption": "通道 {n}",
+      "refreshDevices": "刷新设备"
+    },
+    "quizSettings": {
+      "sectionPractice": "出题",
+      "sectionDisplay": "作答与显示",
+      "mode": "练习模式",
+      "difficulty": "难度",
+      "difficultyHint": "难度越高，题目和弦越复杂、速度门槛越高",
+      "notesDisplay": "题面",
+      "questionCount": "题数",
+      "questionCountUnlimited": "不限",
+      "progressionStyle": "进行风格",
+      "progressionStyleHint": "仅在练习模式为「进行」时生效",
+      "includeLongProgressions": "包含 12 小节长进行",
+      "includeLongProgressionsHint": "把更长的和弦进行加入抽题池",
+      "keyboardRange": "键盘音域",
+      "showPiano": "显示钢琴键盘",
+      "showPianoHint": "关闭后改用 12 音级按钮作答",
+      "showIntervals": "实时显示音程",
+      "showIntervalsHint": "在答题区实时显示相对当前和弦根音的音程"
     },
     "magicSettings": {
       "title": "界面特效",
@@ -914,9 +977,18 @@
       "key": "调",
       "flat": "降号 - ♭",
       "sharp": "升号 - ♯",
+      "accidentalsOptions": {
+        "sharp": "升号 - ♯",
+        "flat": "降号 - ♭"
+      },
       "bassTreble": "低音 𝄢 + 高音 𝄞",
       "bass": "低音 𝄢",
       "treble": "高音  𝄞",
+      "staffClefOptions": {
+        "both": "低音 𝄢 + 高音 𝄞",
+        "bass": "低音 𝄢",
+        "treble": "高音  𝄞"
+      },
       "displayOptions": "显示选项",
       "showClef": "显示谱号",
       "showClefHint": "在五线谱开头显示谱号标记",
@@ -1020,6 +1092,7 @@
       }
     },
     "chordDisplaySettings": {
+      "moduleNotFound": "该和弦显示模块不存在，可能已被删除。",
       "chords": "和弦",
       "displayChord": "显示和弦",
       "displayChordHint": "检测到和弦时将显示",
@@ -1409,6 +1482,7 @@
     "recenter": "回到播放头",
     "viewHint": "中键拖拽旋转 · Shift+中键 / 右键拖拽平移 · 滚轮缩放",
     "settings": {
+      "title": "三维乐谱",
       "background": "背景颜色"
     }
   },
