@@ -13,6 +13,7 @@ import { initRustLogListener } from "@/composables/useDebuggerLogs";
 import { useBrowserSupport } from "@/composables/useBrowserSupport";
 import { installPersistenceFlush } from "@/helpers/persistenceLifecycle";
 import { vMagic } from "@/directives";
+import { registerBuiltinSettingsWidgets } from "@/components/Settings/builtinWidgets";
 const logger = createLogger("Main");
 const app = createApp(App);
 const pinia = createPinia();
@@ -60,5 +61,6 @@ if (isTauri()) {
 }
 void initPlatformDetection();
 installPersistenceFlush();
+registerBuiltinSettingsWidgets();
 app.mount("#app");
 scheduleIdle(() => void initializeMidi());

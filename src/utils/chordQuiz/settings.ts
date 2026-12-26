@@ -111,13 +111,18 @@ export function sanitizeQuizSettings(data: unknown): QuizSettings {
   };
 }
 
+/** 当前平台下的默认练习设置（供持久化默认值与统一设置服务重置共用） */
+export function createDefaultQuizSettings(): QuizSettings {
+  return {
+    ...DEFAULT_QUIZ_SETTINGS,
+    keyboardRange: defaultKeyboardRange(),
+  };
+}
+
 export const quizSettingsPersisted = createPersisted<QuizSettings>({
   key: QUIZ_SETTINGS_KEY,
   version: 3,
-  defaults: () => ({
-    ...DEFAULT_QUIZ_SETTINGS,
-    keyboardRange: defaultKeyboardRange(),
-  }),
+  defaults: () => createDefaultQuizSettings(),
   // 旧格式是裸对象，没有 {v,data} 信封；字段校验由 merge 承担
   readLegacy: (raw) => (isObject(raw) ? { data: raw, version: 1 } : null),
   migrations: {

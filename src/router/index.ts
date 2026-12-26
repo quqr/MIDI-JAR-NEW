@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory, RouteRecordRaw } from "vue-router";
 import AppLayout from "@/views/Layout/AppLayout.vue";
 import i18n from "@/locales/i18n";
 import { isMobilePlatform } from "@/utils/platform";
+import { createSettingsRoutes } from "@/settings/routes";
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
@@ -110,103 +111,11 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: "settings",
-        // 设置布局会引入瀑布流设置 store（含 PixiJS 相关依赖），
-        // 静态导入会把它拖进首屏；本路由已是懒加载，布局同样按需加载。
+        // 设置布局与页面均为懒加载；子路由由设置注册表统一生成。
         component: () => import("@/views/Settings/Layout/SettingsLayout.vue"),
         meta: { title: "settings.title", icon: "settings" },
         redirect: { name: "settings-general" },
-        children: [
-          {
-            path: "general",
-            name: "settings-general",
-            component: () =>
-              import("@/views/Settings/GeneralSettings/GeneralSettings.vue"),
-            meta: { title: "settings.general" },
-          },
-          {
-            path: "cursor",
-            name: "settings-cursor",
-            component: () =>
-              import("@/views/Settings/CursorSettings/CursorSettings.vue"),
-            meta: { title: "settings.cursor" },
-          },
-          {
-            path: "magic",
-            name: "settings-magic",
-            component: () =>
-              import("@/views/Settings/MagicSettings/MagicSettings.vue"),
-            meta: { title: "settings.magic" },
-          },
-          {
-            path: "routing",
-            name: "settings-routing",
-            component: () => import("@/views/Settings/Routing/Routing.vue"),
-            meta: { title: "settings.routing" },
-          },
-          {
-            path: "notation",
-            name: "settings-notation",
-            component: () =>
-              import("@/views/Settings/NotationSettings/NotationSettings.vue"),
-            meta: { title: "settings.musicNotation" },
-          },
-          {
-            path: "chord-dictionary",
-            name: "settings-chord-dictionary",
-            component: () =>
-              import("@/views/Settings/ChordDictionarySettings/ChordDictionarySettings.vue"),
-            meta: { title: "settings.chordDictionary" },
-          },
-          {
-            path: "chords",
-            name: "settings-chords",
-            component: () =>
-              import("@/views/Settings/ChordDisplaySettings/ChordDisplaySettings.vue"),
-            meta: { title: "settings.chordDisplay" },
-            redirect: { name: "settings-chords-index" },
-            children: [
-              {
-                path: "",
-                name: "settings-chords-index",
-                component: () =>
-                  import("@/views/Settings/ChordDisplaySettings/ChordDisplayList.vue"),
-              },
-              {
-                path: ":moduleId",
-                name: "settings-chords-module",
-                component: () =>
-                  import("@/views/Settings/ChordDisplaySettings/ChordDisplayModuleSettings.vue"),
-              },
-            ],
-          },
-          {
-            path: "debug",
-            name: "settings-debug",
-            component: () => import("@/views/Settings/Debugger/Debugger.vue"),
-            meta: { title: "settings.debugger" },
-          },
-          {
-            path: "advanced-debug",
-            name: "settings-advanced-debug",
-            component: () =>
-              import("@/views/Settings/AdvancedDebug/AdvancedDebug.vue"),
-            meta: { title: "settings.advancedDebug" },
-          },
-          {
-            path: "waterfall-piano",
-            name: "settings-waterfall-piano",
-            component: () =>
-              import("@/views/WaterfallPiano/WaterfallPianoSettings.vue"),
-            meta: { title: "settings.WaterfallPiano" },
-          },
-          {
-            path: "piano",
-            name: "settings-piano",
-            component: () =>
-              import("@/views/Settings/PianoSettings/PianoSettings.vue"),
-            meta: { title: "settings.piano" },
-          },
-        ],
+        children: createSettingsRoutes(),
       },
     ],
   },

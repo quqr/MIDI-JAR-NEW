@@ -11,6 +11,13 @@ export { default as SettingsRadioGroup } from "./SettingsRadioGroup.vue";
 export { default as SettingsFieldGroup } from "./SettingsFieldGroup.vue";
 export { default as ThemePicker } from "../ThemePicker.vue";
 export { getPathValue, labelBaseKey } from "./schema";
+export {
+  getSettingsWidget,
+  listSettingsWidgets,
+  registerSettingsWidget,
+  resolveFieldWidget,
+  unregisterSettingsWidget,
+} from "./widgets";
 export type {
   SettingsFieldControl,
   SettingsFieldOption,
@@ -18,3 +25,4 @@ export type {
   SettingsFieldSchema,
   SettingsGroupSchema,
 } from "./schema";
+export type { SettingsWidgetProps, SettingsWidgetId } from "./widgets";

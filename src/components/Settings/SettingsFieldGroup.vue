@@ -119,6 +119,15 @@
         :disabled="isDisabled(field)"
         @update:model-value="update(field, $event)"
       />
+      <component
+        :is="widgetOf(field)"
+        v-else-if="field.control === 'widget' && widgetOf(field)"
+        :data-setting-field="field.key"
+        :model-value="getPathValue(model, field.key)"
+        :field="field"
+        :disabled="isDisabled(field)"
+        @update:model-value="updateWidget(field, $event)"
+      />
     </template>
     <slot v-if="slotPosition !== 'before'" />
   </SettingsCollapse>
@@ -136,6 +145,7 @@ import SettingsTextInput from "./SettingsTextInput.vue";
 import SettingsThemeColorPicker from "./SettingsThemeColorPicker.vue";
 import SettingsToggle from "./SettingsToggle.vue";
 import { getPathValue, labelBaseKey } from "./schema";
+import { getSettingsWidget } from "./widgets";
 import type { IconName } from "@/components/Icon/types";
 import type {
   SettingsFieldModel,
@@ -264,6 +274,12 @@ function hookEmit(key: string, value: SettingsFieldValue | undefined): void {
 function update(field: SettingsFieldSchema, value: SettingsFieldValue): void {
   emit("update", field.key, value);
   field.onChange?.(value, props.model, hookEmit);
+}
+function updateWidget(field: SettingsFieldSchema, value: unknown): void {
+  update(field, value as SettingsFieldValue);
+}
+function widgetOf(field: SettingsFieldSchema) {
+  return field.widget ? getSettingsWidget(field.widget) : undefined;
 }
 function updateDualRange(
   field: SettingsFieldSchema,

@@ -177,15 +177,13 @@ import type { SearchTranslator, SettingsSearchEntry } from "./searchIndex";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter, RouterLink } from "vue-router";
 import { useSettingsStore } from "@/stores/settings";
-import { useThemeStore } from "@/stores/theme";
-import { useWaterfallPianoStore } from "@/views/WaterfallPiano/stores/WaterfallPiano";
+import { resetDomainsForRoute } from "@/settings/registry";
+import { resetAllSettings, resetSettingsDomains } from "@/settings/service";
 import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
 const route = useRoute();
 const router = useRouter();
 const { t, te } = useI18n();
 const settingsStore = useSettingsStore();
-const themeStore = useThemeStore();
-const WaterfallPianoStore = useWaterfallPianoStore();
 const resetDialog = ref<HTMLDialogElement>();
 const contentRef = ref<HTMLElement | null>(null);
 const resetTarget = ref<"current" | "all">("current");
@@ -310,16 +308,9 @@ function closeDialog() {
 }
 function confirmReset() {
   if (resetTarget.value === "all") {
-    settingsStore.resetSettings();
-    WaterfallPianoStore.resetSettings();
-    themeStore.setTheme("light");
+    resetAllSettings();
   } else {
-    const scope = currentResetScope.value;
-    if (scope?.kind === "waterfall") {
-      WaterfallPianoStore.resetSettings();
-    } else if (scope?.kind === "settings") {
-      settingsStore.resetSetting(scope.key);
-    }
+    resetSettingsDomains(resetDomainsForRoute(route.path));
   }
   closeDialog();
 }

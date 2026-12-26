@@ -8,7 +8,8 @@ export type SettingsFieldControl =
   | "radio"
   | "textInput"
   | "dualRange"
-  | "heading";
+  | "heading"
+  | "widget";
 export type SettingsFieldValue = boolean | number | string | null;
 export type SettingsFieldOption = {
   value: string | number;
@@ -19,6 +20,8 @@ export type SettingsFieldModel = Record<string, unknown>;
 export type SettingsFieldSchema = {
   key: string;
   control: SettingsFieldControl;
+  /** control 为 "widget" 时在控件注册表（widgets.ts）中查找的自定义控件 id */
+  widget?: string;
   labelKey?: string;
   labelPrefixKey?: string;
   descriptionKey?: string;

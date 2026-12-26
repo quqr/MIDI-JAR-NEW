@@ -117,6 +117,26 @@ export const useVstStore = defineStore("vst", () => {
       scannedAt: scannedAt.value,
     });
   }
+  /** 统一设置服务写入 VST 持久化状态（字段级更新后立即落盘） */
+  function updatePersistedState(patch: Partial<VstPersistedState>): void {
+    if ("selectedPluginPath" in patch) {
+      selectedPluginPath.value = patch.selectedPluginPath ?? null;
+    }
+    if ("customScanPaths" in patch) {
+      customScanPaths.value = [...(patch.customScanPaths ?? [])];
+    }
+    if ("scannedAt" in patch) {
+      scannedAt.value = patch.scannedAt ?? null;
+    }
+    persist();
+  }
+  function resetPersistedState(): void {
+    updatePersistedState({
+      selectedPluginPath: null,
+      customScanPaths: [],
+      scannedAt: null,
+    });
+  }
   const isRunning = computed(() => status.value.state === "running");
   const canSound = computed(() => {
     if (toneSource.value === "piano") {
@@ -372,6 +392,8 @@ export const useVstStore = defineStore("vst", () => {
     skippedByPath,
     selectedPlugin,
     isPluginUsable,
+    updatePersistedState,
+    resetPersistedState,
     setToneSource,
     refreshStatus,
     restoreScanPaths,

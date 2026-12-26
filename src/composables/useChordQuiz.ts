@@ -1,7 +1,7 @@
-import { computed, ref, watch } from "vue";
+import { computed, ref, toRef } from "vue";
 import { useVstAudio } from "./useVstAudio";
 import { useVstStore } from "@/stores/vst";
-import { quizSettingsPersisted as persisted } from "@/utils/chordQuiz/settings";
+import { useQuizSettingsStore } from "@/stores/quizSettings";
 import {
   createProgressionPickerState,
   generateProgressionQuestion,
@@ -46,7 +46,8 @@ import { GRADUATION_PER_DRILL } from "@/types";
 export type { DrillBreakdown, DrillSlice };
 
 export function useChordQuiz() {
-  const settings = ref<QuizSettings>(persisted.load().value);
+  const settingsStore = useQuizSettingsStore();
+  const settings = toRef(settingsStore, "settings");
   const progress = ref<QuizProgress>(quizProgressPersisted.load().value);
   const questions = ref<QuizQuestion[]>([]);
   const questionIndex = ref(0);
@@ -65,14 +66,6 @@ export function useChordQuiz() {
 
   const vstAudio = useVstAudio();
   const vstStore = useVstStore();
-
-  watch(
-    settings,
-    (value) => {
-      persisted.save(value);
-    },
-    { deep: true },
-  );
 
   function buildNextQuestion(forceDrill?: DrillKind): QuizQuestion | null {
     if (isDrillMode(sessionMode.value)) {
