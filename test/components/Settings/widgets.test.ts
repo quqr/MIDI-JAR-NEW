@@ -61,9 +61,13 @@ describe("设置控件注册表", () => {
     ).toBeUndefined();
   });
 
-  it("内置控件注册包含 themePicker 与 noteInput", () => {
+  it("内置控件注册包含 themePicker、toneSource 与 noteInput", () => {
     registerBuiltinSettingsWidgets();
-    expect(listSettingsWidgets().sort()).toEqual(["noteInput", "themePicker"]);
+    expect(listSettingsWidgets().sort()).toEqual([
+      "noteInput",
+      "themePicker",
+      "toneSource",
+    ]);
     expect(
       resolveFieldWidget({
         key: "theme",
