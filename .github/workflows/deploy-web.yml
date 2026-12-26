@@ -5,6 +5,8 @@
 #    依赖冲突由 --legacy-peer-deps 处理，安全覆盖由 package.json 的 overrides 保证。
 # 2. Pages 站点信息由 actions/configure-pages 注入；缺这一步时
 #    deploy-pages 会报 "Get Pages site failed"。
+# 3. 所有官方 action 固定到 Node 24 运行时大版本，避免 Node 20 弃用告警；
+#    GitHub 托管运行器需 >= v2.327.1（已满足）。
 name: Deploy Web
 
 on:
@@ -30,19 +32,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # 与本地/engines 对齐到 LTS，避免 Node 24 的早期兼容问题。
           node-version: 22
+          # 无锁文件且 package.json 声明了 packageManager: npm，
+          # 关闭 v6+ 的自动 npm 缓存，避免缓存键依赖不存在的 package-lock.json。
+          package-manager-cache: false
 
       - name: Toolchain versions
         run: node -v && npm -v
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # 无 lock 文件，使用 npm install；--legacy-peer-deps 处理 vite 与 sass@2 的 peer 声明冲突，
       # package.json 的 overrides 保证测试依赖链不引入已知漏洞版本。
@@ -58,7 +63,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -72,4 +77,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
